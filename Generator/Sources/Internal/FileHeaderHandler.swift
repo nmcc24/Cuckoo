@@ -12,13 +12,19 @@ struct FileHeaderHandler {
     }
 
     /// The imports of the mocks of `files`, each once: one file's, or every file's when they're joined into one.
+    /// - Parameters:
+    ///   - sourceImports: what the sources import, by default what `files` do.
+    ///   - ownModule: the module `files` belong to, whose types are imported by name in place of the same names
+    ///     from other modules, as its own declarations hide them in its source.
     static func imports(
         for files: [FileRepresentation],
+        sourceImports: [Import]? = nil,
         imports: [String],
         publicImports: [String],
         testableImports: [String],
         publicModules: Set<String>,
-        typesByModule: [String: [TopLevelType]] = [:]
+        typesByModule: [String: [TopLevelType]] = [:],
+        ownModule: String? = nil
     ) -> String {
         // `@_spi` groups per module: what the sources import, and for the mocked modules, every group the mocked
         // declarations use, because a testable import doesn't make SPI visible.
@@ -28,7 +34,7 @@ struct FileHeaderHandler {
                 spiGroups[module, default: []].append(group)
             }
         }
-        let sourceImports = files.flatMap(\.imports)
+        let sourceImports = sourceImports ?? files.flatMap(\.imports)
         for sourceImport in sourceImports {
             add(sourceImport.spiGroups, to: sourceImport.description)
         }
@@ -67,6 +73,7 @@ struct FileHeaderHandler {
         // A scoped import of each type the module declares beats every whole-module import, so the type's name
         // means it in the mocks even where another imported module declares the same name. Without a testable
         // import, only the public types are visible, and the `package` ones to mocks in the same package.
+        let ownNames = Set(ownModule.map { typesByModule[$0] ?? [] }?.map(\.name) ?? [])
         let scopedImports = (testableImports + publicImports + unconditionalImports).flatMap { module -> [String] in
             let testable = testableImports.contains(module)
             // The module's own import carries its `@_spi` groups, which also cover the scoped imports.
@@ -74,6 +81,7 @@ struct FileHeaderHandler {
                 : publicImports.contains(module) ? "public " : access(module)
             return (typesByModule[module] ?? [])
                 .filter { testable || $0.accessibility >= .package }
+                .filter { module == ownModule || !ownNames.contains($0.name) }
                 .map { type in
                     let line = "\(prefix)import \(type.kind) \(module).\(type.name)"
                     guard !type.compilationConditions.isEmpty else { return line }
