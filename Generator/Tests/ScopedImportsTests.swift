@@ -243,6 +243,34 @@ struct ScopedImportsTests {
         #expect(!output[1].contains("import "))
     }
 
+    /// Where a module's file imports another module that declares the same name, the name means the file's own
+    /// module's, as in its source. The build plugin's `--declarations-list` passes the modules' other files, so the
+    /// mocks import the own module's type by name even when the entry doesn't list the file declaring it.
+    @Test
+    func ownModuleTypesFromUnlistedFilesWinOverAnImport() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Accounts = ["Accounts/Repo.swift"], Savings = ["Savings/Repo.swift"] }
+                testableImports = ["Cuckoo", "Accounts", "Savings"]
+                """,
+            extraFiles: [
+                "Accounts/Entity.swift": "struct Entity {}\nstruct OnlyAccounts {}\n",
+                "Accounts/Repo.swift": "protocol AccountsRepository {\n    func load() -> Entity\n}\n",
+                "Savings/Entity.swift": "struct Entity {}\n",
+                "Savings/Repo.swift": "import Accounts\nprotocol SavingsRepository {\n    func load() -> Entity\n}\n",
+            ],
+            splitModules: ["Accounts", "Savings"],
+            declarations: ["Accounts/Entity.swift": "Accounts", "Savings/Entity.swift": "Savings", "Savings/Repo.swift": "Savings"]
+        )
+        let savings = try #require(output["Savings"])
+        #expect(savings.contains("@testable import Accounts\n"))
+        #expect(savings.contains("@testable import struct Savings.Entity\n"))
+        #expect(!savings.contains("Accounts.Entity") && !savings.contains("OnlyAccounts"))
+        // Accounts' file imports no other module, so its `Entity` isn't ambiguous and needs no import by name.
+        let accounts = try #require(output["Accounts"])
+        #expect(!accounts.contains("Savings") && !accounts.contains("import struct"))
+    }
+
     private func scopedImports(in output: String) -> [String] {
         output.lines.filter { line in
             line.hasPrefix("#if") || ["struct", "class", "enum", "protocol", "typealias"].contains { line.contains("import \($0) ") }
@@ -260,8 +288,9 @@ struct ScopedImportsTests {
     }
 
     /// The split output's contents by Swift module, and the rest under "".
-    private func generate(moduleKeys: String, extraFiles: [String: String], splitModules: [String]) async throws -> [String: String] {
-        let module = try await module(moduleKeys: moduleKeys, extraFiles: extraFiles)
+    /// - Parameter declarations: the files passed as `--declarations-list` lines, with their modules.
+    private func generate(moduleKeys: String, extraFiles: [String: String], splitModules: [String], declarations: [String: String] = [:]) async throws -> [String: String] {
+        let module = try await module(moduleKeys: moduleKeys, extraFiles: extraFiles, declarations: declarations)
         defer { try? FileManager.default.removeItem(at: module.directory) }
         let output = try await Generator.generateSplit(for: module.module, splitModules: splitModules, verbose: false)
         return output.byModule.merging(["": output.rest]) { $1 }
@@ -270,7 +299,8 @@ struct ScopedImportsTests {
     private func module(
         moduleKeys: String,
         sourceModuleName: String? = nil,
-        extraFiles: [String: String] = [:]
+        extraFiles: [String: String] = [:],
+        declarations: [String: String] = [:]
     ) async throws -> (module: Module, directory: URL) {
         let directory = FileManager.default.temporaryDirectory.appending(path: "CuckooScopedImports-\(UUID().uuidString)")
         for (path, source) in files.merging(extraFiles, uniquingKeysWith: { $1 }) {
@@ -287,7 +317,10 @@ struct ScopedImportsTests {
             configurationPath: Path(directory.appending(path: "Cuckoofile.toml").path(percentEncoded: false)),
             overriddenOutput: nil,
             requestedModuleName: nil,
-            sourceModule: sourceModuleName.map { Module.SourceModule(name: $0, directory: Path(directory.appending(path: $0).path(percentEncoded: false))) }
+            sourceModule: sourceModuleName.map { Module.SourceModule(name: $0, directory: Path(directory.appending(path: $0).path(percentEncoded: false))) },
+            declarationSources: declarations.map { path, swiftModule in
+                Module.PluginSource(path: Path(directory.appending(path: path).path(percentEncoded: false)), swiftModule: swiftModule)
+            }
         )
         return (try #require(modules.first), directory)
     }
