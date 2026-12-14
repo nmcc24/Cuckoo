@@ -22,6 +22,33 @@ struct CuckoofileScanTests {
         #expect(names == ["App", "Tools", "Kit", "Quoted.Name"])
     }
 
+    /// The plugin gives each Swift module the table form of `sources` names a mocks file of its own.
+    @Test
+    func sourceModulesComeFromTheSourcesTable() {
+        let configuration = """
+            [modules.Inline]
+            sources = { App = ["App/*.swift"], "Core" = ["Core/*.swift"] } # App and Core
+
+            [modules.Table.sources]
+            Kit = ["Kit/*.swift"]
+            Shared = [
+                "Shared/*.swift",
+            ]
+
+            [modules.Dotted]
+            sources.Feature = ["Feature/*.swift"]
+            sources.Domain = ["Domain/*.swift"]
+
+            [modules.Array]
+            sources = ["App/*.swift"]
+            """
+        #expect(cuckoofileSourceModules(of: "Inline", in: configuration) == ["App", "Core"])
+        #expect(cuckoofileSourceModules(of: "Table", in: configuration) == ["Kit", "Shared"])
+        #expect(cuckoofileSourceModules(of: "Dotted", in: configuration) == ["Feature", "Domain"])
+        #expect(cuckoofileSourceModules(of: "Array", in: configuration).isEmpty)
+        #expect(cuckoofileSourceModules(of: "Missing", in: configuration).isEmpty)
+    }
+
     @Test
     func commentsAndStringsDontHideOrAddEntries() {
         let names = cuckoofileModuleNames(in: #"""
