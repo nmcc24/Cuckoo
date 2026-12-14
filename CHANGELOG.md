@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- A Cuckoofile entry whose files belong to several modules no longer makes a type ambiguous in the mocks when two
+  of those modules declare it, as when a test target mocks a protocol of each of two modules that both declare a
+  `Receipt`. The build plugin writes each module's mocks to a file of their own, and a directory `output` writes
+  each source's, which imports that module and what its files import, but not the entry's other modules. Cuckoo 2
+  had one entry per module, so it never met this.
+
 ## 3.0.0-beta.6
 
 Fixes from three independent reviews of the whole codebase, and the last API decisions before 3.0.0: an unstubbed
