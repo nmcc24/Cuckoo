@@ -71,7 +71,8 @@ struct SnapshotTests {
 
     /// Under `InternalImportsByDefault`, a public mock needs public imports of the modules its declaration names,
     /// and a public import that nothing public uses is a warning. A file joined into one output shares one access
-    /// level per module, or the compiler warns about the conflicting ones.
+    /// level per module, or the compiler warns about the conflicting ones. A file without a public mock keeps its
+    /// public imports plain there, unless it declares a public typealias, which a public mock may name.
     @Test
     func publicImportsFollowPublicMocks() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "CuckooPublicImports-\(UUID().uuidString)")
@@ -79,12 +80,14 @@ struct SnapshotTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         try "public import Foundation\n\npublic protocol PublicService {\n    func url() -> URL\n}\n"
             .write(to: directory.appending(path: "A.swift"), atomically: true, encoding: .utf8)
-        try "import Dispatch\n\nprotocol InternalService {\n    func run()\n}\n"
+        try "public import Dispatch\n\nprotocol InternalService {\n    func run()\n}\n"
             .write(to: directory.appending(path: "B.swift"), atomically: true, encoding: .utf8)
+        try "public import Synchronization\n\npublic typealias Payload = Int\n"
+            .write(to: directory.appending(path: "C.swift"), atomically: true, encoding: .utf8)
         let sources = [directory.appending(path: "*.swift").path(percentEncoded: false)]
 
         let separate = try await generateFiles(sources: sources, testableImports: ["Sources"], singleFileOutput: false)
-        #expect(separate.count == 2)
+        #expect(separate.count == 3)
         let publicFile = separate.first { $0.contains("PublicService") } ?? ""
         let internalFile = separate.first { $0.contains("InternalService") } ?? ""
         for line in ["public import Cuckoo", "public import Foundation", "@testable public import Sources"] {
@@ -95,7 +98,8 @@ struct SnapshotTests {
         let joined = try await generateFiles(sources: sources, testableImports: ["Sources"], singleFileOutput: true)
         let importLines = Set(joined.joined().lines.filter { $0.hasPrefix("import ") || $0.contains(" import ") })
         #expect(importLines == [
-            "public import Cuckoo", "public import Foundation", "import Dispatch", "@testable public import Sources",
+            "public import Cuckoo", "public import Foundation", "import Dispatch", "public import Synchronization",
+            "@testable public import Sources",
         ])
     }
 
