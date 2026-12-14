@@ -253,6 +253,17 @@ private func commandsPerModule(
     let sourceModules = sourceModules.filter { seen.insert($0.name).inserted }
     return try sourceModules.map { sourceModule in
         let outputURL = derivedSourcesDir.appending(component: "GeneratedMocks_\(sourceModule.name).swift")
+        // The mocks of each Swift module get a file of their own, which imports only what that module's sources do,
+        // where the entry's files belong to several: a type two of them declare would be ambiguous in one file.
+        let listsOwnSources = cuckoofileEntry(named: sourceModule.name, listsSourcesIn: configuration)
+        let swiftModules = listsOwnSources
+            ? cuckoofileSourceModules(of: sourceModule.name, in: configuration)
+            : sourceModule.listedSources.compactMap(\.swiftModule).reduce(into: []) { modules, module in
+                if !modules.contains(module) { modules.append(module) }
+            }
+        let moduleOutputs = swiftModules.count < 2 ? [] : swiftModules.map { module in
+            (module: module, url: derivedSourcesDir.appending(component: "GeneratedMocks_\(sourceModule.name)+\(module).swift"))
+        }
         // The Cuckoofile module mocks these files unless it lists its own `sources`.
         let sourcesListURL = derivedSourcesDir.appending(component: "Sources_\(sourceModule.name).txt")
         let listing = try sourcesArguments(sourceModule.listedSources, listURL: sourcesListURL)
@@ -267,6 +278,9 @@ private func commandsPerModule(
             environment: [
                 "PROJECT_DIR": projectDir.path(percentEncoded: false),
                 "CUCKOO_OVERRIDE_OUTPUT": outputURL.path(percentEncoded: false),
+                "CUCKOO_MODULE_OUTPUTS": moduleOutputs.isEmpty ? nil : moduleOutputs
+                    .map { "\($0.module)\t\($0.url.path(percentEncoded: false))" }
+                    .joined(separator: "\n"),
                 "CUCKOO_MODULE_NAME": sourceModule.name,
                 // A generator built from source with code coverage (an Xcode scheme gathering it) writes its profile
                 // here: the sandbox lets it write only in the plugin's work directory.
@@ -278,8 +292,8 @@ private func commandsPerModule(
             // An entry that lists its own `sources` may read any of the project's files, so the command depends on all
             // of them; otherwise editing one wouldn't regenerate the mocks.
             inputFiles: [configurationURL] + listing.inputFiles + sourceModule.sources
-                + (cuckoofileEntry(named: sourceModule.name, listsSourcesIn: configuration) ? projectSources : []),
-            outputFiles: [outputURL]
+                + (listsOwnSources ? projectSources : []),
+            outputFiles: [outputURL] + moduleOutputs.map(\.url)
         )
     }
 }
