@@ -10,6 +10,9 @@ final class Module: Sendable {
     let swiftModules: [Path: String]
     /// The Swift module the build plugin generates for, which the files in its directory belong to.
     let sourceModule: SourceModule?
+    /// Every file of the modules the build plugin can see, each with its module: read only for the names of the
+    /// types they declare, so a type of a mocked module that another import declares too is imported by name.
+    let declarationSources: [PluginSource]
     let exclude: [String]
     /// Patterns a type's name must match one of to be mocked. Empty mocks every type.
     let regexes: [String]
@@ -33,6 +36,7 @@ final class Module: Sendable {
         overriddenOutput: String? = nil,
         sourceModule: SourceModule? = nil,
         pluginSources: [PluginSource]? = nil,
+        declarationSources: [PluginSource] = [],
         configurationPath: Path,
         dto: DTO
     ) throws {
@@ -45,6 +49,7 @@ final class Module: Sendable {
         }
 
         self.name = name
+        self.declarationSources = declarationSources
         self.projectDirectory = configurationPath.parent
         self.imports = dto.imports?.map(\.trimmed) ?? []
         self.publicImports = dto.publicImports?.map(\.trimmed) ?? []
