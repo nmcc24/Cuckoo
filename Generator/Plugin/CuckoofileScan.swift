@@ -112,6 +112,29 @@ func cuckoofileEntry(named name: String, listsSourcesIn configuration: String) -
     }
 }
 
+/// The Swift modules the table form of entry `name`'s `sources` names, in order: `App` and `Core` for
+/// `sources = { App = [...], Core = [...] }`, a `[modules.name.sources]` table or dotted `sources.App` keys. It
+/// reads the lines rather than the TOML, so it can miss a module, as in an inline table written inside another one:
+/// that module's mocks then share the entry's main file, as all of them do without a table.
+func cuckoofileSourceModules(of name: String, in configuration: String) -> [String] {
+    let sources = ["modules", name, "sources"]
+    var modules: [String] = []
+    for line in cuckoofileKeyLines(configuration) {
+        let value = withoutComment(line.value).drop { $0 == " " || $0 == "\t" }
+        let found = if line.key == sources {
+            value.first == "{" ? inlineTableKeys(value) : []
+        } else if line.key.count > sources.count, line.key.starts(with: sources) {
+            [line.key[sources.count]]
+        } else {
+            [String]()
+        }
+        for module in found where !modules.contains(module) {
+            modules.append(module)
+        }
+    }
+    return modules
+}
+
 /// Whether a line inside a multi-line string closes it: three of its quotes in a row, which up to two more may come
 /// before, as in `x""""`. In a basic string, `"""`, a backslash escapes the character after it, so `\"""` is an
 /// escaped quote and two more, while `\\"""` is an escaped backslash and the delimiter.
