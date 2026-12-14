@@ -118,6 +118,46 @@ struct ScopedImportsTests {
         #expect(output[""] == "")
     }
 
+    /// A mock has the members of the parents it inherits from, written with what the parents' files import: their
+    /// imports and modules come along, publicly where the mock is public. A module the file imports for other
+    /// reasons stays plain, as a public import nothing public uses is a warning. A name the file's own module
+    /// declares is imported by name from that module only, as its declaration hides another module's in the source.
+    @Test
+    func splitOutputKeepsWhatInheritedMembersNeed() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Kit = ["Kit/*.swift"], Child = ["Child/*.swift"], App = ["App/*.swift"] }
+                testableImports = ["Cuckoo", "Kit", "Child", "App", "Models"]
+                """,
+            extraFiles: [
+                "Kit/Base.swift": """
+                    import Models
+                    public protocol Base {
+                        func pay() -> Money
+                    }
+                    """,
+                "Child/Child.swift": """
+                    import App
+                    import Kit
+                    struct Namespace {}
+                    public protocol Child: Base {
+                        func count() -> Int
+                    }
+                    """,
+            ],
+            splitModules: ["Kit", "Child", "App"]
+        )
+        let child = try #require(output["Child"])
+        #expect(child.contains("@testable public import Models\n"))
+        // The mock names no type of Kit: its import is plain.
+        #expect(child.contains("@testable import Kit\n"))
+        #expect(child.contains("@testable import App\n"))
+        #expect(child.contains("@testable public import Child\n"))
+        #expect(child.contains("import struct Child.Namespace\n"))
+        #expect(!child.contains("App.Namespace"))
+        #expect(child.contains("class MockChild"))
+    }
+
     /// Without a testable import, only the public types are visible, and they're imported with the module's access level.
     @Test
     func plainImportsGetOnlyThePublicTypes() async throws {
