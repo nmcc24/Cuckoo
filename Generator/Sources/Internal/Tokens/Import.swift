@@ -12,6 +12,16 @@ struct Import: Hashable, CustomStringConvertible {
     /// The `@_spi` groups the source imports the module with.
     var spiGroups: [String] = []
 
+    /// The module it imports from: `App` for `import App` and for `import struct App.Store`.
+    var module: String {
+        switch target {
+        case .library(let name):
+            return name
+        case .component(_, let name):
+            return name.split(separator: ".").first.map(String.init) ?? name
+        }
+    }
+
     var description: String {
         switch target {
         case .library(let name):
