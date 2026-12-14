@@ -48,6 +48,9 @@ the plugin the first time it runs; on CI, pass `-skipPackagePluginValidation` to
 that module's name, plus one from the entry named after the test target itself. Each file is its own build step, so
 a change in one module regenerates and recompiles only that module's mocks, and the steps run in parallel. An entry
 that lists its own `sources` is the exception: it may read any file, so a change to any of them regenerates it.
+An entry whose files belong to several modules, the test target's own or one with a table of `sources`, gets one
+file per module, which imports only that module and what its files import. The plugin also passes the files of the
+modules it can see, which the generator reads only for the names of their types.
 
 A release's plugin runs a prebuilt generator, on macOS and on Linux (x86_64 and arm64), so your build doesn't compile
 swift-syntax: a release doesn't even declare the generator's dependencies, so its swift-syntax doesn't constrain the

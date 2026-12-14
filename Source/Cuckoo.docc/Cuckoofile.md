@@ -62,6 +62,15 @@ the plugin with no entry it can generate fails with a message saying so, and so 
   sources = { App = ["Sources/App/**/*.swift"], Core = ["Sources/Core/**/*.swift"] }
   ```
 
+  With the build plugin, and with a directory `output`, each module's mocks also go in a file of their own, which
+  imports that module, what its files import and what the files of the parents its types inherit from import, but
+  not the entry's other modules. So a type that two of the modules declare, even in a file the entry doesn't list,
+  means in each module's mocks what it means in that module's code. Where a module's files import another module
+  that declares the same name, the module's own type is imported by name: the build plugin passes the files of
+  every module it can see (the test target's package dependencies, and an Xcode project's targets by name), which
+  the generator reads only for the names they declare. Run by hand, list the file declaring the module's own
+  type. A single output file imports every module: there, give such modules an entry each.
+
   In a package, the build plugin lets you leave `sources` out to mock the files of the test target's dependency
   that has the entry's name. The entry named after the test target mocks its dependencies among the package's own
   targets; another package's modules get an entry of their own, or are listed in `sources`. The plugin lists the target's own files, so this follows the target's membership, and
