@@ -9,3 +9,7 @@ struct Stopwatch {
         clock.now() - start
     }
 }
+
+protocol ReceiptArchive {
+    func latest() -> Receipt
+}
