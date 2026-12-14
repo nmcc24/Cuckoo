@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- A `Sendable` mock of a member whose only parameter is `AnyObject`, such as `stopObserving(owner: AnyObject)`,
+  compiles: its stubbing proxy matched the argument through the key path `\.self`, which can't be rooted at
+  `AnyObject`. A lone parameter now takes the matcher's own `Sendable` matcher, without a key path.
+- A joined mocks file, such as the build plugin's, makes a source's `public import` public only when that source
+  declares a public mocked type or a public typealias, which a public mock may name. Another source no longer adds
+  a public import that no public mock uses, which warns under `InternalImportsByDefault`.
+- The Swift 5 language mode needs `InferSendableFromCaptures` for `Sendable` mocks, which match a parameter beside
+  others with a key path literal that's `Sendable` only with it. The Swift 6 mode has it, and so does Xcode's
+  Approachable Concurrency setting; the requirements say so.
+
 ## 3.0.0-beta.6
 
 Fixes from three independent reviews of the whole codebase, and the last API decisions before 3.0.0: an unstubbed
