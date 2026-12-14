@@ -1,3 +1,6 @@
+// Core declares a `Receipt` too: in this file, `Receipt` is Shop's own.
+import Core
+
 enum PaymentError: Error, Equatable {
     case declined
 }
@@ -25,4 +28,8 @@ final class Checkout {
         view.show(total: cents)
         return try? await payments.charge(cents: cents)
     }
+}
+
+protocol ReceiptPrinter {
+    func printReceipt(_ receipt: Receipt)
 }
