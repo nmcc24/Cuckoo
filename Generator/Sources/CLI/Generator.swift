@@ -25,17 +25,38 @@ final class Generator {
         let defaults: GeneratedDefaults
         /// The files that declare a public top-level typealias, which a public mock may name or expand.
         let publicTypealiasFiles: Set<String>
+        /// The Swift module of each file, by its path, where it's known.
+        let swiftModules: [String: String]
 
         /// The imports the mocks of `files` need, each once.
+        ///
+        /// Where `files` all belong to one Swift module the entry knows, their mocks import what that module's sources
+        /// see: its testable imports are only that module, Cuckoo and the modules the files import, and the other
+        /// imports leave out the entry's other Swift modules unless the files import them. A type that two of those
+        /// modules declare would otherwise be ambiguous in the mocks, where the source means its own module's.
         func imports(for files: [FileRepresentation]) -> String {
-            FileHeaderHandler.imports(
+            let scope = moduleScope(of: files)
+            func kept(_ module: String) -> Bool {
+                scope?.excluded.contains(module) != true
+            }
+            return FileHeaderHandler.imports(
                 for: files,
-                imports: module.imports,
-                publicImports: module.publicImports,
-                testableImports: module.testableImports,
-                publicModules: Generator.publicModules(in: files, module: module, publicTypealiasFiles: publicTypealiasFiles),
+                imports: module.imports.filter(kept),
+                publicImports: module.publicImports.filter(kept),
+                testableImports: module.testableImports.filter { scope?.testable.contains($0) ?? true },
+                publicModules: Generator.publicModules(in: files, module: module, publicTypealiasFiles: publicTypealiasFiles).filter(kept),
                 typesByModule: typesByModule
             )
+        }
+
+        /// Where `files` all belong to one Swift module the entry knows, the modules their testable imports may name,
+        /// that one, Cuckoo and what the files import, and the entry's other Swift modules, which the files don't
+        /// import. Nil when they belong to several, or to none the entry knows.
+        private func moduleScope(of files: [FileRepresentation]) -> (testable: Set<String>, excluded: Set<String>)? {
+            let modules = Set(files.map { swiftModules[$0.file.path.standardRawValue] })
+            guard modules.count == 1, let own = modules.first ?? nil else { return nil }
+            let imported = Set(files.flatMap(\.imports).map(\.module))
+            return (imported.union([own, "Cuckoo"]), Set(swiftModules.values).subtracting(imported).subtracting([own]))
         }
     }
 
@@ -45,6 +66,28 @@ final class Generator {
         // A single file has every file's imports once, at its top.
         let sharedImports = singleFileOutput ? prepared.imports(for: prepared.files) : nil
         return try await render(prepared, sharedImports: sharedImports, verbose: verbose)
+    }
+
+    /// The mocks of a module whose sources belong to several Swift modules, as the build plugin writes them: each of
+    /// `splitModules` gets a file of its own, which imports only that module's sources' imports and the entry's
+    /// imports other than its other Swift modules, so a name means in the mocks what it means in the source. The
+    /// files of the other modules, or of none the entry knows, share `rest`.
+    /// - Returns: the contents of each of `splitModules`, empty for a module without mocks, and of the rest.
+    static func generateSplit(for module: Module, splitModules: [String], verbose: Bool) async throws -> (rest: String, byModule: [String: String]) {
+        let prepared = try await prepare(module)
+        let split = Set(splitModules)
+        func splitModule(of file: FileRepresentation) -> String? {
+            prepared.swiftModules[file.file.path.standardRawValue].flatMap { split.contains($0) ? $0 : nil }
+        }
+        func contents(of files: [FileRepresentation]) async throws -> String {
+            guard !files.isEmpty else { return "" }
+            return try await render(prepared, files: files, sharedImports: prepared.imports(for: files), verbose: verbose).map(\.contents).joinedByBlankLines()
+        }
+        var byModule: [String: String] = [:]
+        for name in splitModules {
+            byModule[name] = try await contents(of: prepared.files.filter { splitModule(of: $0) == name })
+        }
+        return (try await contents(of: prepared.files.filter { splitModule(of: $0) == nil }), byModule)
     }
 
     /// The mocks of several modules joined into one file, as the build plugins and a shared `output` write them. The
@@ -210,7 +253,7 @@ final class Generator {
             defaultIsolation: module.options.defaultIsolation
         )
         let publicTypealiasFiles = Set(crawled.filter { $0.file.tokens.contains { ($0 as? Typealias)?.isPublic == true } }.map(\.file.file.path.standardRawValue))
-        return PreparedModule(module: module, files: mockableFiles, typesByModule: typesByModule, defaults: defaults, publicTypealiasFiles: publicTypealiasFiles)
+        return PreparedModule(module: module, files: mockableFiles, typesByModule: typesByModule, defaults: defaults, publicTypealiasFiles: publicTypealiasFiles, swiftModules: swiftModules)
     }
 
     /// The container with a typealias for each type its parent's enclosing scopes declare, `Model = Feature.Model`
@@ -292,11 +335,13 @@ final class Generator {
 
     /// - Parameter sharedImports: the imports of a single output file, which go at the top of its first file; without
     ///   them, every file has its own.
-    private static func render(_ prepared: PreparedModule, sharedImports: String?, verbose: Bool) async throws -> [GeneratedFile] {
+    /// - Parameter files: the files to render, by default all of the module's.
+    private static func render(_ prepared: PreparedModule, files: [FileRepresentation]? = nil, sharedImports: String?, verbose: Bool) async throws -> [GeneratedFile] {
         let module = prepared.module
         let timestamp = verbose ? Date().description : nil
-        let firstPath = prepared.files.first?.file.path
-        return try await prepared.files.concurrentMap { file in
+        let files = files ?? prepared.files
+        let firstPath = files.first?.file.path
+        return try await files.concurrentMap { file in
             GeneratedFile(
                 path: file.file.path,
                 contents: [

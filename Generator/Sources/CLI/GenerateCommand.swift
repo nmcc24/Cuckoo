@@ -49,7 +49,7 @@ struct GenerateCommand: AsyncParsableCommand {
     }
 
     /// Generates with `environment` as the process's: the build plugins pass `PROJECT_DIR`, `CUCKOO_OVERRIDE_OUTPUT`,
-    /// `CUCKOO_MODULE_NAME` and `CUCKOO_SOURCE_MODULE`(`_DIRECTORY`) this way.
+    /// `CUCKOO_MODULE_OUTPUTS`, `CUCKOO_MODULE_NAME` and `CUCKOO_SOURCE_MODULE`(`_DIRECTORY`) this way.
     func run(environment: [String: String]) async throws {
         try await Logger.$level.withValue(verbose ? .verbose : .info) {
             try await generate(environment: environment)
@@ -89,6 +89,15 @@ struct GenerateCommand: AsyncParsableCommand {
         log(.info, message: "Using configuration file at path:", configurationFile.path)
 
         let overriddenOutput = environment["CUCKOO_OVERRIDE_OUTPUT"]
+        // The plugin's file for the mocks of each of these Swift modules, one per line: the module, a tab and the path.
+        // The plugin declares them as outputs, so each is written, empty when the module has no mocks.
+        let moduleOutputs: [(module: String, path: Path)] = overriddenOutput == nil ? [] : (environment["CUCKOO_MODULE_OUTPUTS"] ?? "")
+            .split(whereSeparator: \.isNewline)
+            .compactMap { line in
+                let parts = line.split(separator: "\t", maxSplits: 1)
+                guard parts.count == 2 else { return nil }
+                return (String(parts[0]), Path(String(parts[1]), expandingTilde: true))
+            }
         let requestedModuleName = environment["CUCKOO_MODULE_NAME"]
         let sourceModule = environment["CUCKOO_SOURCE_MODULE"].flatMap { name in
             environment["CUCKOO_SOURCE_MODULE_DIRECTORY"].map { Module.SourceModule(name: name, directory: Path($0)) }
@@ -117,11 +126,15 @@ struct GenerateCommand: AsyncParsableCommand {
             if let requestedModuleName {
                 log(.info, message: "No module named '\(requestedModuleName)' found in Cuckoofile, skipping generation.")
             }
-            if let outputPath = overriddenOutput {
-                let path = Path(outputPath, expandingTilde: true)
+            for path in (overriddenOutput.map { [Path($0, expandingTilde: true)] } ?? []) + moduleOutputs.map(\.path) {
                 try? path.parent.createDirectory(withIntermediateDirectories: true)
                 try? TextFile(path: path).write("")
             }
+            return
+        }
+
+        if let outputPath = overriddenOutput, !moduleOutputs.isEmpty, let module = modules.first, modules.count == 1 {
+            try await generateSplit(module, output: Path(outputPath, expandingTilde: true), moduleOutputs: moduleOutputs)
             return
         }
 
@@ -211,6 +224,27 @@ struct GenerateCommand: AsyncParsableCommand {
                 printToStandardError("error: \(failure)\n")
             }
             throw ExitCode.failure
+        }
+    }
+
+    /// Writes the mocks of `module` to `output`, except those of each of `moduleOutputs`' Swift modules, which go to
+    /// its own file. A failure writes nothing, so a build doesn't go on with stale mocks.
+    private func generateSplit(_ module: Module, output: Path, moduleOutputs: [(module: String, path: Path)]) async throws {
+        let generated: (rest: String, byModule: [String: String])
+        do {
+            generated = try await Generator.generateSplit(for: module, splitModules: moduleOutputs.map(\.module), verbose: verbose)
+        } catch {
+            printToStandardError("error: Failed to generate mocks for module \(module.name): \(error)\n")
+            throw ExitCode.failure
+        }
+        for (path, contents) in [(output, generated.rest)] + moduleOutputs.map({ ($0.path, generated.byModule[$0.module] ?? "") }) {
+            do {
+                try path.parent.createDirectory(withIntermediateDirectories: true)
+                try TextFile(path: path).write(contents)
+            } catch {
+                printToStandardError("error: Failed to write to file '\(path)': \(error)\n")
+                throw ExitCode.failure
+            }
         }
     }
 
