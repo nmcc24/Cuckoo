@@ -43,7 +43,8 @@ put a protocol in front of them.
 
 ## Requirements
 - Swift 6.2 or later (Xcode 26 or later). The Swift 6 language mode is recommended; the mocks also compile in
-  the Swift 5 mode, which CI doesn't test.
+  the Swift 5 mode, which CI doesn't test, with the `InferSendableFromCaptures` upcoming feature (which Xcode's
+  Approachable Concurrency setting turns on) when concurrency checking is complete.
 - iOS 17, macOS 14, tvOS 17 or watchOS 10, or Linux.
 
 ## Documentation
