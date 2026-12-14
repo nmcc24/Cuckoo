@@ -12,6 +12,13 @@
 - The Swift 5 language mode needs `InferSendableFromCaptures` for `Sendable` mocks, which match a parameter beside
   others with a key path literal that's `Sendable` only with it. The Swift 6 mode has it, and so does Xcode's
   Approachable Concurrency setting; the requirements say so.
+- A Cuckoofile entry whose files belong to several modules no longer makes a type ambiguous in the mocks when two
+  of those modules declare it, as when a test target mocks a protocol of each of two modules that both declare a
+  `Receipt`. The build plugin writes each module's mocks to a file of their own, and a directory `output` writes
+  each source's, which imports that module, what its files import and what their parents' files import, but not
+  the entry's other modules. Where a module's files import another module declaring the same name, the mocks import
+  the module's own type by name, which the plugin finds in the files of the modules it can see. Cuckoo 2 had one
+  entry per module, so it never met this.
 
 ## 3.0.0-beta.6
 
