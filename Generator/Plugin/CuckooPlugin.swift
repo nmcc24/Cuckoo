@@ -73,6 +73,7 @@ struct CuckooPlugin: BuildToolPlugin {
 
         return try commandsPerModule(
             sourceModules: sourceModules + [selfModule],
+            declarationSources: declarationSources(of: target.recursiveTargetDependencies),
             executableFactory: context.tool(named:),
             targetName: target.name,
             projectDir: context.package.directoryURL,
@@ -83,6 +84,18 @@ struct CuckooPlugin: BuildToolPlugin {
                 .flatMap { $0.sourceFiles.filter { $0.type == .source }.map(\.url) }
         )
     }
+}
+
+/// The Swift files of `targets`, each with its module, which the generator reads for the names of the types they
+/// declare.
+private func declarationSources(of targets: [Target]) -> [ListedSource] {
+    var seen: Set<String> = []
+    return targets
+        .compactMap { $0 as? SwiftSourceModuleTarget }
+        .filter { seen.insert($0.moduleName).inserted }
+        .flatMap { module in
+            module.sourceFiles.filter { $0.type == .source }.map { ListedSource(swiftModule: module.moduleName, url: $0.url) }
+        }
 }
 
 /// Whether a target depends on Cuckoo, as one that compiles mocks does.
@@ -188,8 +201,19 @@ extension CuckooPlugin: XcodeBuildToolPlugin {
         )
         allSourceModules.append(selfModule)
 
+        // The project's targets, by the name the Cuckoofile's `sources` table gives their module, and the targets of
+        // the packages the test target uses.
+        let productTargets = target.dependencies.flatMap { dependency -> [Target] in
+            guard case .product(let product) = dependency else { return [] }
+            return product.targets + product.targets.flatMap(\.recursiveTargetDependencies)
+        }
+        let projectDeclarations = context.xcodeProject.targets.flatMap { projectTarget in
+            projectTarget.inputFiles.filter(isSwiftSource).map { ListedSource(swiftModule: projectTarget.displayName, url: $0.url) }
+        }
+
         return try commandsPerModule(
             sourceModules: allSourceModules,
+            declarationSources: projectDeclarations + declarationSources(of: productTargets),
             executableFactory: context.tool(named:),
             targetName: target.displayName,
             projectDir: projectDir,
@@ -238,6 +262,7 @@ struct SourceModule {
 
 private func commandsPerModule(
     sourceModules: [SourceModule],
+    declarationSources: [ListedSource],
     executableFactory: (String) throws -> PluginContext.Tool,
     targetName: String,
     projectDir: URL,
@@ -248,6 +273,8 @@ private func commandsPerModule(
     let configurationURL = projectDir.appending(path: "Cuckoofile.toml")
     let executable = try executableFactory("CuckooGenerator").url
 
+    // One list for every command: each reads the modules its own files need.
+    let declarations = try declarationsArguments(declarationSources, listURL: derivedSourcesDir.appending(component: "Declarations.txt"))
     // Two products may share a target: its module is generated once.
     var seen: Set<String> = []
     let sourceModules = sourceModules.filter { seen.insert($0.name).inserted }
@@ -290,11 +317,11 @@ private func commandsPerModule(
             displayName: "Generate Cuckoo mocks for \(sourceModule.name) in \(targetName)",
             executable: executable,
             // The Cuckoofile is named outright, so the generator doesn't depend on finding it through `PROJECT_DIR`.
-            arguments: ["--configuration", configurationURL.path(percentEncoded: false)] + listing.arguments,
+            arguments: ["--configuration", configurationURL.path(percentEncoded: false)] + listing.arguments + declarations.arguments,
             environment: environment.compactMapValues { $0 },
             // An entry that lists its own `sources` may read any of the project's files, so the command depends on all
             // of them; otherwise editing one wouldn't regenerate the mocks.
-            inputFiles: [configurationURL] + listing.inputFiles + sourceModule.sources
+            inputFiles: [configurationURL] + listing.inputFiles + declarations.inputFiles + sourceModule.sources
                 + (listsOwnSources ? projectSources : []),
             outputFiles: [outputURL] + moduleOutputs.map(\.url)
         )
