@@ -60,6 +60,7 @@ targets:
     settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: org.cuckoo.fixture.shoptests}}
     dependencies:
       - target: Shop
+      - target: Core
       - package: Cuckoo
         product: Cuckoo
     buildToolPlugins:
@@ -69,7 +70,8 @@ schemes:
   XApp:
     build: {targets: {Shop: all, Shop Tests: [test], Core: all, CoreTests: [test], Ledger: all, LedgerTests: [test]}}
     test: {targets: [Shop Tests, CoreTests, LedgerTests]}
-  # Builds one framework and its tests alone, so a test target that got another's mocks fails to build.
+  # Builds Shop's tests without the other test targets, so one that got another's mocks fails to build. They
+  # also mock Core, which Xcode builds as their dependency.
   ShopOnly:
     build: {targets: {Shop: all, Shop Tests: [test]}}
     test: {targets: [Shop Tests]}

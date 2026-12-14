@@ -1,5 +1,6 @@
 import Cuckoo
 import Testing
+@testable import Core
 @testable import Shop
 
 @MainActor
@@ -34,4 +35,21 @@ func aDeclinedPaymentGivesNoReceipt() async {
     }
 
     #expect(await Checkout(view: view, payments: payments).pay(cents: 100) == nil)
+}
+
+// Shop and Core both declare `Receipt`: each module's mocks are in a file that imports only that module.
+@Test(.cuckoo())
+func mocksOfTwoModulesUseTheirOwnSameNamedType() {
+    let printer = MockReceiptPrinter()
+    let archive = MockReceiptArchive()
+    stub(printer) { stub in
+        when(stub.printReceipt(any())).thenDoNothing()
+    }
+    stub(archive) { stub in
+        when(stub.latest()).thenReturn(Core.Receipt(number: 7))
+    }
+
+    printer.printReceipt(Shop.Receipt(code: "A1"))
+    #expect(archive.latest() == Core.Receipt(number: 7))
+    verify(printer).printReceipt(equal(to: Shop.Receipt(code: "A1")))
 }

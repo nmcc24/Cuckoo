@@ -26,3 +26,7 @@ final class Checkout {
         return try? await payments.charge(cents: cents)
     }
 }
+
+protocol ReceiptPrinter {
+    func printReceipt(_ receipt: Receipt)
+}
