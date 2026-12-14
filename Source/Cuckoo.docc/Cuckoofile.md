@@ -67,9 +67,13 @@ the plugin with no entry it can generate fails with a message saying so, and so 
   not the entry's other modules. So a type that two of the modules declare, even in a file the entry doesn't list,
   means in each module's mocks what it means in that module's code. Where a module's files import another module
   that declares the same name, the module's own type is imported by name: the build plugin passes the files of
-  every module it can see (the test target's package dependencies, and an Xcode project's targets by name), which
-  the generator reads only for the names they declare. Run by hand, list the file declaring the module's own
-  type. A single output file imports every module: there, give such modules an entry each.
+  every module it can see (the test target's package dependencies, and an Xcode project's targets, by the module
+  name Xcode gives the target's name), which the generator reads only for the names they declare. Those files
+  aren't inputs of the build step, so a same-named type added to another module shows in the mocks when the
+  entry's own files or the list of files change. Run by hand, list the file declaring the module's own type. A
+  member a mock inherits from another module's protocol is written as that protocol writes it, so it can't name
+  a type that the mock's own module also declares. A single output file imports every module: there, give such
+  modules an entry each.
 
   In a package, the build plugin lets you leave `sources` out to mock the files of the test target's dependency
   that has the entry's name. The entry named after the test target mocks its dependencies among the package's own
