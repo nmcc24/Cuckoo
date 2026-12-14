@@ -140,6 +140,42 @@ struct GenerateCommandTests {
         }
     }
 
+    /// `CUCKOO_MODULE_OUTPUTS` gives the mocks of each listed Swift module a file of its own. Each one the plugin
+    /// declared is written, empty for a module without mocks, as is the main output, which here gets none.
+    @Test
+    func pluginModuleOutputsSplitTheMocksByModule() async throws {
+        try await withPackage(output: "Unused.swift", sources: #"{ App = ["App/*.swift"], Core = ["Core/*.swift"] }"#) { directory in
+            try FileManager.default.createDirectory(at: directory.appending(path: "Core"), withIntermediateDirectories: true)
+            try "protocol Store {\n    func load() -> Int\n}\n"
+                .write(to: directory.appending(path: "Core/Store.swift"), atomically: true, encoding: .utf8)
+            let derived = directory.appending(path: "Derived")
+            let output = derived.appending(path: "Mocks.swift")
+            let outputs = ["App", "Core", "Empty"].map { ($0, derived.appending(path: "Mocks+\($0).swift")) }
+            try await GenerateCommand.parse([]).run(environment: [
+                "PROJECT_DIR": directory.path(percentEncoded: false),
+                "CUCKOO_OVERRIDE_OUTPUT": output.path(percentEncoded: false),
+                "CUCKOO_MODULE_NAME": "App",
+                "CUCKOO_MODULE_OUTPUTS": outputs.map { "\($0.0)\t\($0.1.path(percentEncoded: false))" }.joined(separator: "\n"),
+            ])
+            let contents = try outputs.map { try String(contentsOf: $0.1, encoding: .utf8) }
+            #expect(contents[0].contains("class MockGreeter") && !contents[0].contains("Store"))
+            #expect(contents[1].contains("class MockStore") && !contents[1].contains("Greeter"))
+            #expect(contents[2].isEmpty)
+            #expect(try String(contentsOf: output, encoding: .utf8).isEmpty)
+
+            // A module the Cuckoofile doesn't have leaves every declared output empty.
+            try await GenerateCommand.parse([]).run(environment: [
+                "PROJECT_DIR": directory.path(percentEncoded: false),
+                "CUCKOO_OVERRIDE_OUTPUT": output.path(percentEncoded: false),
+                "CUCKOO_MODULE_NAME": "Other",
+                "CUCKOO_MODULE_OUTPUTS": outputs.map { "\($0.0)\t\($0.1.path(percentEncoded: false))" }.joined(separator: "\n"),
+            ])
+            for (_, url) in outputs {
+                #expect(try String(contentsOf: url, encoding: .utf8).isEmpty)
+            }
+        }
+    }
+
     /// The plugins run the generator once per module of the Cuckoofile; a module it doesn't have generates nothing,
     /// and the output it was given is left empty, so the build has the file it expects.
     @Test
@@ -213,7 +249,7 @@ struct GenerateCommandTests {
         }
     }
 
-    private func withPackage(output: String, extraKeys: String = "", _ body: (URL) async throws -> Void) async throws {
+    private func withPackage(output: String, extraKeys: String = "", sources: String = #"["App/*.swift"]"#, _ body: (URL) async throws -> Void) async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "CuckooCommand-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         try FileManager.default.createDirectory(at: directory.appending(path: "App"), withIntermediateDirectories: true)
@@ -223,7 +259,7 @@ struct GenerateCommandTests {
             [modules.App]
             output = "\(output)"
             testableImports = ["App"]
-            sources = ["App/*.swift"]
+            sources = \(sources)
             \(extraKeys)
             """
             .write(to: directory.appending(path: "Cuckoofile.toml"), atomically: true, encoding: .utf8)
