@@ -629,7 +629,7 @@ nonisolated final class MockSendableLookup: SendableLookup, nonisolated Cuckoo.P
         }
 
         subscript <__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> __Subscript1 where __M1.MatchedType == String {
-            let matchers: [Cuckoo.SendableMatcher<(String)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(String)>] = [p0.sendableMatcher]
             return .init(cuckooManager: cuckooManager, matchers: matchers)
         }
 
@@ -728,7 +728,7 @@ actor MockActorStore: ActorStore, Cuckoo.ProtocolMock {
         }
 
         subscript <__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> __Subscript1 where __M1.MatchedType == String {
-            let matchers: [Cuckoo.SendableMatcher<(String)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(String)>] = [p0.sendableMatcher]
             return .init(cuckooManager: cuckooManager, matchers: matchers)
         }
 

@@ -2233,7 +2233,7 @@ nonisolated final class MockConcurrentCounter: ConcurrentCounter, nonisolated Cu
         }
 
         func count<__M1: Cuckoo._SendableMatchable>(characters p0: __M1) -> Cuckoo.ProtocolStubFunction<(String), Int, @Sendable ((String)) -> Int, Cuckoo.StubSharing.Shared> where __M1.MatchedType == String {
-            let matchers: [Cuckoo.SendableMatcher<(String)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(String)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockConcurrentCounter.self,
                 method: "count(characters p0: String) -> Int",
                 parameterMatchers: matchers

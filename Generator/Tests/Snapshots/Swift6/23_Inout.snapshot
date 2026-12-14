@@ -370,7 +370,7 @@ actor MockAccumulatorActor: AccumulatorActor, Cuckoo.ProtocolMock {
         }
 
         func load<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<([UInt8]), Int, @Sendable (isolated MockAccumulatorActor, inout [UInt8]) async -> Int, Cuckoo.StubSharing.Shared> where __M1.MatchedType == [UInt8] {
-            let matchers: [Cuckoo.SendableMatcher<([UInt8])>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<([UInt8])>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockAccumulatorActor.self,
                 method: "load(_ p0: inout [UInt8]) async -> Int",
                 parameterMatchers: matchers

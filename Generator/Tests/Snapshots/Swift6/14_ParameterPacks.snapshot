@@ -333,7 +333,7 @@ actor MockActorCombiner: ActorCombiner, Cuckoo.ProtocolMock {
         }
 
         func count<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Cuckoo.ParameterPack), Int, @Sendable (isolated MockActorCombiner, Cuckoo.ParameterPack) -> Int, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Cuckoo.ParameterPack {
-            let matchers: [Cuckoo.SendableMatcher<(Cuckoo.ParameterPack)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Cuckoo.ParameterPack)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockActorCombiner.self,
                 method: "count<each T> (_ p0: repeat each T) -> Int",
                 parameterMatchers: matchers
