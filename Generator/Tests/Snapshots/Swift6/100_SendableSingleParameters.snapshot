@@ -1,0 +1,346 @@
+import Cuckoo
+import Foundation
+
+// MARK: - Mocks generated from file: 'Fixtures/Swift6/100_SendableSingleParameters.swift'
+
+nonisolated final class MockObserving: Observing, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = any Observing
+    typealias CuckooStubbing = __StubbingProxy_Observing
+    typealias CuckooVerification = __VerificationProxy_Observing
+
+    // Original typealiases
+
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
+
+    nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any Observing>()
+
+    nonisolated func enableDefaultImplementation(_ stub: any Observing) {
+        cuckooDefaultImplementation.value = stub
+        cuckooManager.enableDefaultImplementation()
+    }
+
+    func stopObserving(owner p0: ObserverOwner) {
+        return cuckooManager.call(
+            "stopObserving(owner p0: ObserverOwner)",
+            parameters: (p0),
+            escapingParameters: (p0),
+            invoke: { (implementation: @Sendable ((ObserverOwner)) -> Void, arguments) in
+                implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooDefaultImplementation.value.stopObserving(owner: p0)
+        )
+    }
+
+    func stop(owner p0: AnyObject?) {
+        return cuckooManager.call(
+            "stop(owner p0: AnyObject?)",
+            parameters: (p0),
+            escapingParameters: (p0),
+            invoke: { (implementation: @Sendable ((AnyObject?)) -> Void, arguments) in
+                implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooDefaultImplementation.value.stop(owner: p0)
+        )
+    }
+
+    func observe(owner p0: ObserverOwner, handler p1: @escaping @Sendable () -> Void) {
+        return cuckooManager.call(
+            "observe(owner p0: ObserverOwner, handler p1: @escaping @Sendable () -> Void)",
+            parameters: (p0, p1),
+            escapingParameters: (p0, p1),
+            invoke: { (implementation: @Sendable ((ObserverOwner, @Sendable () -> Void)) -> Void, arguments) in
+                implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooDefaultImplementation.value.observe(owner: p0, handler: p1)
+        )
+    }
+
+    func name(_ p0: String) -> String {
+        return cuckooManager.call(
+            "name(_ p0: String) -> String",
+            parameters: (p0),
+            escapingParameters: (p0),
+            invoke: { (implementation: @Sendable ((String)) -> String, arguments) in
+                implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooDefaultImplementation.value.name(p0)
+        )
+    }
+
+    func fail(_ p0: any Error) {
+        return cuckooManager.call(
+            "fail(_ p0: any Error)",
+            parameters: (p0),
+            escapingParameters: (p0),
+            invoke: { (implementation: @Sendable ((any Error)) -> Void, arguments) in
+                implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooDefaultImplementation.value.fail(p0)
+        )
+    }
+
+    subscript(_ p0: AnyObject) -> Int {
+        get {
+            return cuckooManager.call(
+                "subscript(_ p0: AnyObject) -> Int#get",
+                parameters: (p0),
+                escapingParameters: (p0),
+                invoke: { (implementation: @Sendable ((AnyObject)) -> Int, arguments) in
+                    implementation(arguments)
+                },
+                superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+                defaultCall: cuckooDefaultImplementation.value[p0]
+            )
+        }
+        set(p1) {
+            return cuckooManager.call(
+                "subscript(_ p0: AnyObject) -> Int#set",
+                parameters: (p0, p1),
+                escapingParameters: (p0, p1),
+                invoke: { (implementation: @Sendable ((AnyObject, Int)) -> Void, arguments) in
+                    implementation(arguments)
+                },
+                superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+                defaultCall: cuckooDefaultImplementation.value[p0] = p1
+            )
+        }
+    }
+
+    nonisolated struct __StubbingProxy_Observing: Cuckoo.StubbingProxy {
+        private let cuckooManager: Cuckoo.MockManager
+
+        init(manager: Cuckoo.MockManager) {
+            self.cuckooManager = manager
+        }
+
+        func stopObserving<__M1: Cuckoo._SendableMatchable>(owner p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(ObserverOwner), @Sendable ((ObserverOwner)) -> Void, Cuckoo.StubSharing.Shared> where __M1.MatchedType == ObserverOwner {
+            let matchers: [Cuckoo.SendableMatcher<(ObserverOwner)>] = [p0.sendableMatcher]
+            return .init(stub: cuckooManager.createStub(for: MockObserving.self,
+                method: "stopObserving(owner p0: ObserverOwner)",
+                parameterMatchers: matchers
+            ))
+        }
+
+        func stop<__M1: Cuckoo._SendableOptionalMatchable>(owner p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(AnyObject?), @Sendable ((AnyObject?)) -> Void, Cuckoo.StubSharing.Shared> where __M1.OptionalMatchedType == AnyObject {
+            let matchers: [Cuckoo.SendableMatcher<(AnyObject?)>] = [p0.sendableOptionalMatcher]
+            return .init(stub: cuckooManager.createStub(for: MockObserving.self,
+                method: "stop(owner p0: AnyObject?)",
+                parameterMatchers: matchers
+            ))
+        }
+
+        func observe<__M1: Cuckoo._SendableMatchable, __M2: Cuckoo._SendableMatchable>(owner p0: __M1, handler p1: __M2) -> Cuckoo.ProtocolStubNoReturnFunction<(ObserverOwner, @Sendable () -> Void), @Sendable ((ObserverOwner, @Sendable () -> Void)) -> Void, Cuckoo.StubSharing.Shared> where __M1.MatchedType == ObserverOwner, __M2.MatchedType == @Sendable () -> Void {
+            let matchers: [Cuckoo.SendableMatcher<(ObserverOwner, @Sendable () -> Void)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.0), Cuckoo.__cuckooWrap(matchable: p1, at: \.1)]
+            return .init(stub: cuckooManager.createStub(for: MockObserving.self,
+                method: "observe(owner p0: ObserverOwner, handler p1: @escaping @Sendable () -> Void)",
+                parameterMatchers: matchers
+            ))
+        }
+
+        func name<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(String), String, @Sendable ((String)) -> String, Cuckoo.StubSharing.Shared> where __M1.MatchedType == String {
+            let matchers: [Cuckoo.SendableMatcher<(String)>] = [p0.sendableMatcher]
+            return .init(stub: cuckooManager.createStub(for: MockObserving.self,
+                method: "name(_ p0: String) -> String",
+                parameterMatchers: matchers
+            ))
+        }
+
+        func fail<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(any Error), @Sendable ((any Error)) -> Void, Cuckoo.StubSharing.Shared> where __M1.MatchedType == any Error {
+            let matchers: [Cuckoo.SendableMatcher<(any Error)>] = [p0.sendableMatcher]
+            return .init(stub: cuckooManager.createStub(for: MockObserving.self,
+                method: "fail(_ p0: any Error)",
+                parameterMatchers: matchers
+            ))
+        }
+
+        subscript <__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> __Subscript1 where __M1.MatchedType == AnyObject {
+            let matchers: [Cuckoo.SendableMatcher<(AnyObject)>] = [p0.sendableMatcher]
+            return .init(cuckooManager: cuckooManager, matchers: matchers)
+        }
+
+        nonisolated struct __Subscript1 {
+            fileprivate let cuckooManager: Cuckoo.MockManager
+            fileprivate let matchers: [Cuckoo.SendableMatcher<(AnyObject)>]
+
+            var get: Cuckoo.ProtocolStubFunction<(AnyObject), Int, @Sendable ((AnyObject)) -> Int, Cuckoo.StubSharing.Shared> {
+                return .init(stub: cuckooManager.createStub(for: MockObserving.self,
+                    method: "subscript(_ p0: AnyObject) -> Int#get",
+                    parameterMatchers: matchers
+                ))
+            }
+
+            func set<__M2: Cuckoo._SendableMatchable>(_ p1: __M2) -> Cuckoo.ProtocolStubNoReturnFunction<(AnyObject, Int), @Sendable ((AnyObject, Int)) -> Void, Cuckoo.StubSharing.Shared> where __M2.MatchedType == Int {
+                let matchers: [Cuckoo.SendableMatcher<(AnyObject, Int)>] = self.matchers.map { matcher in
+                    Cuckoo.SendableMatcher {
+                        matcher.matches($0.0)
+                    }
+                } + [Cuckoo.__cuckooWrap(matchable: p1, at: \.1)]
+                return .init(stub: cuckooManager.createStub(for: MockObserving.self,
+                    method: "subscript(_ p0: AnyObject) -> Int#set",
+                    parameterMatchers: matchers
+                ))
+            }
+        }
+    }
+
+    nonisolated struct __VerificationProxy_Observing: Cuckoo.VerificationProxy {
+        private let cuckooManager: Cuckoo.MockManager
+        private let cuckooCallMatcher: Cuckoo.CallMatcher
+        private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+            self.cuckooManager = manager
+            self.cuckooCallMatcher = callMatcher
+            self.cuckooSourceLocation = sourceLocation
+        }
+
+        @discardableResult
+        func stopObserving<__M1: Cuckoo._Matchable>(owner p0: __M1) -> Cuckoo.VerifiedCall<(ObserverOwner), Void> where __M1.MatchedType == ObserverOwner {
+            let matchers: [Cuckoo.ParameterMatcher<(ObserverOwner)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "stopObserving(owner p0: ObserverOwner)",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func stop<__M1: Cuckoo._OptionalMatchable>(owner p0: __M1) -> Cuckoo.VerifiedCall<(AnyObject?), Void> where __M1.OptionalMatchedType == AnyObject {
+            let matchers: [Cuckoo.ParameterMatcher<(AnyObject?)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "stop(owner p0: AnyObject?)",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func observe<__M1: Cuckoo._Matchable, __M2: Cuckoo._Matchable>(owner p0: __M1, handler p1: __M2) -> Cuckoo.VerifiedCall<(ObserverOwner, @Sendable () -> Void), Void> where __M1.MatchedType == ObserverOwner, __M2.MatchedType == @Sendable () -> Void {
+            let matchers: [Cuckoo.ParameterMatcher<(ObserverOwner, @Sendable () -> Void)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0.0
+                }, Cuckoo.__cuckooWrap(matchable: p1) {
+                    $0.1
+                }]
+            return cuckooManager.verify(
+                "observe(owner p0: ObserverOwner, handler p1: @escaping @Sendable () -> Void)",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func name<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(String), String> where __M1.MatchedType == String {
+            let matchers: [Cuckoo.ParameterMatcher<(String)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "name(_ p0: String) -> String",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func fail<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(any Error), Void> where __M1.MatchedType == any Error {
+            let matchers: [Cuckoo.ParameterMatcher<(any Error)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "fail(_ p0: any Error)",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        subscript <__M1: Cuckoo._Matchable>(_ p0: __M1) -> __Subscript1 where __M1.MatchedType == AnyObject {
+            let matchers: [Cuckoo.ParameterMatcher<(AnyObject)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(cuckooManager: cuckooManager, cuckooCallMatcher: cuckooCallMatcher, cuckooSourceLocation: cuckooSourceLocation, matchers: matchers)
+        }
+
+        nonisolated struct __Subscript1 {
+            fileprivate let cuckooManager: Cuckoo.MockManager
+            fileprivate let cuckooCallMatcher: Cuckoo.CallMatcher
+            fileprivate let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+            fileprivate let matchers: [Cuckoo.ParameterMatcher<(AnyObject)>]
+
+            @discardableResult
+            func get() -> Cuckoo.VerifiedCall<(AnyObject), Int> {
+                return cuckooManager.verify(
+                    "subscript(_ p0: AnyObject) -> Int#get",
+                    callMatcher: cuckooCallMatcher,
+                    parameterMatchers: matchers,
+                    sourceLocation: cuckooSourceLocation
+                )
+            }
+
+            @discardableResult
+            func set<__M2: Cuckoo._Matchable>(_ p1: __M2) -> Cuckoo.VerifiedCall<(AnyObject, Int), Void> where __M2.MatchedType == Int {
+                let matchers: [Cuckoo.ParameterMatcher<(AnyObject, Int)>] = self.matchers.map { matcher in
+                    Cuckoo.ParameterMatcher {
+                        matcher.matches($0.0)
+                    }
+                } + [Cuckoo.__cuckooWrap(matchable: p1) {
+                        $0.1
+                    }]
+                return cuckooManager.verify(
+                    "subscript(_ p0: AnyObject) -> Int#set",
+                    callMatcher: cuckooCallMatcher,
+                    parameterMatchers: matchers,
+                    sourceLocation: cuckooSourceLocation
+                )
+            }
+        }
+    }
+}
+
+nonisolated final class ObservingStub: Observing {
+    func stopObserving(owner p0: ObserverOwner) {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    func stop(owner p0: AnyObject?) {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    func observe(owner p0: ObserverOwner, handler p1: @escaping @Sendable () -> Void) {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    func name(_ p0: String) -> String {
+        typealias __CuckooDefault = String
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    func fail(_ p0: any Error) {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    subscript(_ p0: AnyObject) -> Int {
+        get {
+            typealias __CuckooDefault = Int
+            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+        }
+        set {
+        }
+    }
+}

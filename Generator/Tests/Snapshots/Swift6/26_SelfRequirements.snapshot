@@ -581,7 +581,7 @@ nonisolated final class MockAsyncCloner: AsyncCloner, nonisolated Cuckoo.Protoco
         }
 
         func compare<__M1: Cuckoo._SendableMatchable>(with p0: __M1) -> Cuckoo.ProtocolStubFunction<(__CuckooSelf), Bool, nonisolated(nonsending) @Sendable ((__CuckooSelf)) async -> Bool, Cuckoo.StubSharing.Shared> where __M1.MatchedType == __CuckooSelf {
-            let matchers: [Cuckoo.SendableMatcher<(__CuckooSelf)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(__CuckooSelf)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockAsyncCloner.self,
                 method: "compare(with p0: Self) async -> Bool",
                 parameterMatchers: matchers

@@ -173,9 +173,13 @@ struct GeneratorHelper {
 
     /// The matcher of the call's argument tuple for one parameter: a key path into the tuple for a `Sendable` mock's
     /// stubbing proxy, which a `@Sendable` closure can't be over a non-`Sendable` generic type, otherwise a closure.
-    static func parameterMatcher(name: String, index: Int, count: Int, sendable: Bool) -> String {
+    /// A `Sendable` mock's only parameter is the whole argument, so it takes the matchable's own matcher: `\.self`
+    /// can't be rooted at `AnyObject`, and in the Swift 5 mode with complete concurrency checking, a key path literal
+    /// is `Sendable` only with the `InferSendableFromCaptures` feature.
+    static func parameterMatcher(name: String, index: Int, count: Int, isOptional: Bool, sendable: Bool) -> String {
         if sendable {
-            return "Cuckoo.__cuckooWrap(matchable: \(name), at: \\.\(count > 1 ? "\(index)" : "self"))"
+            guard count > 1 else { return "\(name).\(isOptional ? "sendableOptionalMatcher" : "sendableMatcher")" }
+            return "Cuckoo.__cuckooWrap(matchable: \(name), at: \\.\(index))"
         }
         return "Cuckoo.__cuckooWrap(matchable: \(name)) { $0\(count > 1 ? ".\(index)" : "") }"
     }
@@ -188,7 +192,7 @@ struct GeneratorHelper {
         let matchers = parameters
             .enumerated()
             .map { index, parameter in
-                parameterMatcher(name: escapeReservedKeywords(for: parameter.usableName), index: index, count: parameters.count, sendable: sendable)
+                parameterMatcher(name: escapeReservedKeywords(for: parameter.usableName), index: index, count: parameters.count, isOptional: parameter.matchedType.isOptional, sendable: sendable)
             }
             .joined(separator: ", ")
         return "let matchers: [\(type)<(\(genericSafeType(from: tupleType)))>] = [\(matchers)]"

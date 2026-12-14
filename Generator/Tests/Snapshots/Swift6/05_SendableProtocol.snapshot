@@ -62,7 +62,7 @@ nonisolated final class MockNetworking: Networking, nonisolated Cuckoo.ProtocolM
         }
 
         func get<__M1: Cuckoo._SendableMatchable>(url p0: __M1) -> Cuckoo.ProtocolStubThrowingFunction<(String), String, any Swift.Error, nonisolated(nonsending) @Sendable ((String)) async throws -> String, Cuckoo.StubSharing.Shared> where __M1.MatchedType == String {
-            let matchers: [Cuckoo.SendableMatcher<(String)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(String)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockNetworking.self,
                 method: "get(url p0: String) async throws -> String",
                 parameterMatchers: matchers
@@ -210,7 +210,7 @@ nonisolated final class MockKeyValueStore<Key: Hashable & Sendable>: KeyValueSto
         }
 
         func value<__M1: Cuckoo._SendableMatchable>(for p0: __M1) -> Cuckoo.ProtocolStubFunction<(Key), String?, @Sendable ((Key)) -> String?, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Key {
-            let matchers: [Cuckoo.SendableMatcher<(Key)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Key)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockKeyValueStore.self,
                 method: "value(for p0: Key) -> String?",
                 parameterMatchers: matchers

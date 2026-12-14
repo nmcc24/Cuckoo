@@ -56,7 +56,7 @@ final class MockReporter: Reporter, nonisolated Cuckoo.ProtocolMock {
         }
 
         func make<__M1: Cuckoo._SendableOptionalMatchable>(isolation p0: __M1) -> Cuckoo.ProtocolStubFunction<((any Actor)?), Report, nonisolated(nonsending) @Sendable (((any Actor)?)) async -> Report, Cuckoo.StubSharing.Shared> where __M1.OptionalMatchedType == (any Actor) {
-            let matchers: [Cuckoo.SendableMatcher<((any Actor)?)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<((any Actor)?)>] = [p0.sendableOptionalMatcher]
             return .init(stub: cuckooManager.createStub(for: MockReporter.self,
                 method: "make(isolation p0: isolated (any Actor)?) async -> Report",
                 parameterMatchers: matchers
@@ -169,7 +169,7 @@ actor MockReportingActor: ReportingActor, Cuckoo.ProtocolMock {
         }
 
         func make<__M1: Cuckoo._SendableOptionalMatchable>(isolation p0: __M1) -> Cuckoo.ProtocolStubFunction<((any Actor)?), Report, nonisolated(nonsending) @Sendable (((any Actor)?)) async -> Report, Cuckoo.StubSharing.Shared> where __M1.OptionalMatchedType == (any Actor) {
-            let matchers: [Cuckoo.SendableMatcher<((any Actor)?)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<((any Actor)?)>] = [p0.sendableOptionalMatcher]
             return .init(stub: cuckooManager.createStub(for: MockReportingActor.self,
                 method: "make(isolation p0: isolated (any Actor)?) async -> Report",
                 parameterMatchers: matchers
@@ -177,7 +177,7 @@ actor MockReportingActor: ReportingActor, Cuckoo.ProtocolMock {
         }
 
         func count<__M1: Cuckoo._SendableOptionalMatchable>(isolation p0: __M1) -> Cuckoo.ProtocolStubFunction<((any Actor)?), Int, nonisolated(nonsending) @Sendable (((any Actor)?)) async -> Int, Cuckoo.StubSharing.Shared> where __M1.OptionalMatchedType == (any Actor) {
-            let matchers: [Cuckoo.SendableMatcher<((any Actor)?)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<((any Actor)?)>] = [p0.sendableOptionalMatcher]
             return .init(stub: cuckooManager.createStub(for: MockReportingActor.self,
                 method: "count(isolation p0: isolated (any Actor)?) async -> Int",
                 parameterMatchers: matchers
@@ -291,7 +291,7 @@ nonisolated final class MockForwarding: Forwarding, nonisolated Cuckoo.ProtocolM
         }
 
         func send<__M1: Cuckoo._SendableOptionalMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Report?), @Sendable ((Report?)) -> Void, Cuckoo.StubSharing.Shared> where __M1.OptionalMatchedType == Report {
-            let matchers: [Cuckoo.SendableMatcher<(Report?)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Report?)>] = [p0.sendableOptionalMatcher]
             return .init(stub: cuckooManager.createStub(for: MockForwarding.self,
                 method: "send(_ p0: sending Report?)",
                 parameterMatchers: matchers
@@ -299,7 +299,7 @@ nonisolated final class MockForwarding: Forwarding, nonisolated Cuckoo.ProtocolM
         }
 
         func update<__M1: Cuckoo._SendableOptionalMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Int?), @Sendable (inout Int?) -> Void, Cuckoo.StubSharing.Shared> where __M1.OptionalMatchedType == Int {
-            let matchers: [Cuckoo.SendableMatcher<(Int?)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Int?)>] = [p0.sendableOptionalMatcher]
             return .init(stub: cuckooManager.createStub(for: MockForwarding.self,
                 method: "update(_ p0: inout Int?)",
                 parameterMatchers: matchers

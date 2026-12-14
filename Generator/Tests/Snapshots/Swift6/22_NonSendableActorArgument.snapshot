@@ -107,7 +107,7 @@ actor MockBoxActor: BoxActor, Cuckoo.ProtocolMock {
         }
 
         func take<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Box), Int, @Sendable (isolated MockBoxActor, Box) -> Int, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Box {
-            let matchers: [Cuckoo.SendableMatcher<(Box)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Box)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockBoxActor.self,
                 method: "take(_ p0: Box) -> Int",
                 parameterMatchers: matchers
@@ -123,7 +123,7 @@ actor MockBoxActor: BoxActor, Cuckoo.ProtocolMock {
         }
 
         func load<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Box), Int, @Sendable (isolated MockBoxActor, Box) async -> Int, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Box {
-            let matchers: [Cuckoo.SendableMatcher<(Box)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Box)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockBoxActor.self,
                 method: "load(_ p0: Box) async -> Int",
                 parameterMatchers: matchers
@@ -131,7 +131,7 @@ actor MockBoxActor: BoxActor, Cuckoo.ProtocolMock {
         }
 
         subscript <__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> __Subscript1 where __M1.MatchedType == Box {
-            let matchers: [Cuckoo.SendableMatcher<(Box)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Box)>] = [p0.sendableMatcher]
             return .init(cuckooManager: cuckooManager, matchers: matchers)
         }
 
