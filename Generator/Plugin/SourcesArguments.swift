@@ -21,6 +21,15 @@ func sourcesArguments(_ sources: [ListedSource], listURL: URL) throws -> (argume
     return (["--sources-list", listURL.path(percentEncoded: false)], [listURL])
 }
 
+/// The generator's `--declarations-list`: the files of every module the plugin can see, which it reads only for the
+/// names of the types they declare. The list is a file of the command's inputs; the files it names aren't, so a
+/// change to one of them alone doesn't rerun every generator, and the list is rewritten only when it changes.
+func declarationsArguments(_ sources: [ListedSource], listURL: URL) throws -> (arguments: [String], inputFiles: [URL]) {
+    guard !sources.isEmpty else { return ([], []) }
+    try writeSourcesList(sources.map { "\($0.swiftModule ?? "")\t\($0.url.path(percentEncoded: false))" }, to: listURL)
+    return (["--declarations-list", listURL.path(percentEncoded: false)], [listURL])
+}
+
 /// Well under macOS's 1 MiB limit on a command's arguments and environment together.
 private let maximumInlineSourcesLength = 256 * 1024
 
