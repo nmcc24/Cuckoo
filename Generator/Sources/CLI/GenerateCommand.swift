@@ -41,6 +41,16 @@ struct GenerateCommand: AsyncParsableCommand {
     )
     var sourceEntries: [String] = []
 
+    @Option(
+        name: [.customLong("declarations-list")],
+        help: """
+            A file listing the source files of the Swift modules the build plugin can see, in the form of \
+            `--sources-list` lines, read only for the names of the types each module declares.
+            """,
+        completion: .file()
+    )
+    var declarationsListPath: String?
+
     @Flag(help: "Include extra information during generation and in the generated code.")
     var verbose = false
 
@@ -119,7 +129,8 @@ struct GenerateCommand: AsyncParsableCommand {
             overriddenOutput: overriddenOutput,
             requestedModuleName: requestedModuleName,
             sourceModule: sourceModule,
-            pluginSources: pluginSources
+            pluginSources: pluginSources,
+            declarationSources: try declarationsListPath.map(Self.sourcesList(at:)) ?? []
         )
 
         if modules.isEmpty {
