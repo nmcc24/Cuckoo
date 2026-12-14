@@ -463,7 +463,7 @@ actor MockLoggerActor: LoggerActor, Cuckoo.ProtocolMock {
         }
 
         func log<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<([String]), @Sendable (isolated MockLoggerActor, [String]) -> Void, Cuckoo.StubSharing.Shared> where __M1.MatchedType == [String] {
-            let matchers: [Cuckoo.SendableMatcher<([String])>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<([String])>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockLoggerActor.self,
                 method: "log(_ p0: String...)",
                 parameterMatchers: matchers

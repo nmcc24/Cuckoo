@@ -40,7 +40,7 @@ nonisolated final class MockTokenCache: TokenCache, nonisolated Cuckoo.ProtocolM
         }
 
         func store<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Token), @Sendable ((Token)) -> Void, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Token {
-            let matchers: [Cuckoo.SendableMatcher<(Token)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Token)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockTokenCache.self,
                 method: "store(_ p0: Token)",
                 parameterMatchers: matchers

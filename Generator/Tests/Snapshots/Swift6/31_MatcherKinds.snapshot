@@ -186,7 +186,7 @@ nonisolated final class MockProfileCache: ProfileCache, nonisolated Cuckoo.Proto
         }
 
         func names<__M1: Cuckoo._SendableMatchable>(matching p0: __M1) -> Cuckoo.ProtocolStubFunction<([String]), [String], @Sendable (([String])) -> [String], Cuckoo.StubSharing.Shared> where __M1.MatchedType == [String] {
-            let matchers: [Cuckoo.SendableMatcher<([String])>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<([String])>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockProfileCache.self,
                 method: "names(matching p0: [String]) -> [String]",
                 parameterMatchers: matchers

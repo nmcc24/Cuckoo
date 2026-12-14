@@ -196,7 +196,7 @@ extension Subscript {
     }
 
     func newValueMatcher(sendable: Bool) -> String {
-        GeneratorHelper.parameterMatcher(name: newValueName, index: parameters.count, count: parameters.count + 1, sendable: sendable)
+        GeneratorHelper.parameterMatcher(name: newValueName, index: parameters.count, count: parameters.count + 1, isOptional: matchedNewValueType.isOptional, sendable: sendable)
     }
 }
 

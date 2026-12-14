@@ -1550,7 +1550,7 @@ nonisolated final class MockSharedLoading: SharedLoading, nonisolated Cuckoo.Pro
         }
 
         func load<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Int), String, @Sendable ((Int)) -> String, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Int {
-            let matchers: [Cuckoo.SendableMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Int)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockSharedLoading.self,
                 method: "load(_ p0: Int) -> String",
                 parameterMatchers: matchers
@@ -1566,7 +1566,7 @@ nonisolated final class MockSharedLoading: SharedLoading, nonisolated Cuckoo.Pro
             fileprivate let cuckooManager: Cuckoo.MockManager
 
             func load<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Int), String, nonisolated(nonsending) @Sendable ((Int)) async -> String, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Int {
-                let matchers: [Cuckoo.SendableMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+                let matchers: [Cuckoo.SendableMatcher<(Int)>] = [p0.sendableMatcher]
                 return .init(stub: cuckooManager.createStub(for: MockSharedLoading.self,
                     method: "load(_ p0: Int) async -> String",
                     parameterMatchers: matchers

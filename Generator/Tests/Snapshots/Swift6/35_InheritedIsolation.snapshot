@@ -895,7 +895,7 @@ actor MockActorChild: ActorChild, Cuckoo.ProtocolMock {
         }
 
         func increment<__M1: Cuckoo._SendableMatchable>(by p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Int), @Sendable (isolated MockActorChild, Int) -> Void, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Int {
-            let matchers: [Cuckoo.SendableMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Int)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockActorChild.self,
                 method: "increment(by p0: Int)",
                 parameterMatchers: matchers
@@ -1086,7 +1086,7 @@ nonisolated final class MockSendableChild: SendableChild, nonisolated Cuckoo.Pro
         }
 
         func update<__M1: Cuckoo._SendableMatchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Int), @Sendable ((Int)) -> Void, Cuckoo.StubSharing.Shared> where __M1.MatchedType == Int {
-            let matchers: [Cuckoo.SendableMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0, at: \.self)]
+            let matchers: [Cuckoo.SendableMatcher<(Int)>] = [p0.sendableMatcher]
             return .init(stub: cuckooManager.createStub(for: MockSendableChild.self,
                 method: "update(_ p0: Int)",
                 parameterMatchers: matchers
