@@ -128,6 +128,13 @@ private func isSwiftSource(_ file: File) -> Bool {
     file.type == .source && file.url.pathExtension == "swift"
 }
 
+/// The module name Xcode gives a target unless `PRODUCT_MODULE_NAME` sets another, which the plugin can't see: its
+/// name with each character a Swift identifier can't have replaced by `_`, and `_` before a leading digit.
+private func defaultModuleName(of name: String) -> String {
+    let name = String(name.map { $0.isLetter || $0.isNumber || $0 == "_" ? $0 : "_" })
+    return name.first?.isNumber == true ? "_" + name : name
+}
+
 extension CuckooPlugin: XcodeBuildToolPlugin {
     func createBuildCommands(context: XcodePluginContext, target: XcodeTarget) throws -> [Command] {
         let projectDir = context.xcodeProject.directoryURL
@@ -208,7 +215,7 @@ extension CuckooPlugin: XcodeBuildToolPlugin {
             return product.targets + product.targets.flatMap(\.recursiveTargetDependencies)
         }
         let projectDeclarations = context.xcodeProject.targets.flatMap { projectTarget in
-            projectTarget.inputFiles.filter(isSwiftSource).map { ListedSource(swiftModule: projectTarget.displayName, url: $0.url) }
+            projectTarget.inputFiles.filter(isSwiftSource).map { ListedSource(swiftModule: defaultModuleName(of: projectTarget.displayName), url: $0.url) }
         }
 
         return try commandsPerModule(

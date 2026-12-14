@@ -80,9 +80,9 @@ struct ScopedImportsTests {
         #expect(!core.contains("App"))
     }
 
-    /// The build plugin's split output: each module's mocks import that module and what its sources import, so a
-    /// type that another of the entry's modules declares too, even in a file the entry doesn't list, isn't
-    /// ambiguous. The rest, here a file of no module the entry knows, keep every import.
+    /// The build plugin's split output: each module's mocks import that module and what its sources import, but
+    /// not the entry's other modules, so a type that another of them declares too, even in a file the entry doesn't
+    /// list, isn't ambiguous. The rest, here a file of no module the entry knows, keep every import.
     @Test
     func splitOutputImportsEachModuleOnlyInItsFile() async throws {
         let output = try await generate(
@@ -104,15 +104,15 @@ struct ScopedImportsTests {
             splitModules: ["App", "Core", "Feature", "Empty"]
         )
         let app = try #require(output["App"])
-        #expect(app.hasPrefix("import Foundation\n@testable import Cuckoo\n@testable import App\n@testable import struct App.Namespace\n"))
-        #expect(!app.contains("Core") && !app.contains("Feature") && !app.contains("Elsewhere"))
+        // A testable import that isn't one of the entry's modules stays, as in one file.
+        #expect(app.hasPrefix("import Foundation\n@testable import Cuckoo\n@testable import App\n@testable import Elsewhere\n@testable import struct App.Namespace\n"))
+        #expect(!app.contains("Core") && !app.contains("Feature"))
         #expect(app.contains("class MockScreen"))
         let core = try #require(output["Core"])
         #expect(!core.contains("App") && !core.contains("Feature"))
         #expect(core.contains("class MockStore"))
         let feature = try #require(output["Feature"])
-        #expect(feature.contains("@testable import App\n@testable import Core\n@testable import Feature\n"))
-        #expect(!feature.contains("Elsewhere"))
+        #expect(feature.contains("@testable import App\n@testable import Core\n@testable import Feature\n@testable import Elsewhere\n"))
         #expect(feature.contains("class MockFlow"))
         #expect(output["Empty"] == "")
         #expect(output[""] == "")
@@ -269,6 +269,60 @@ struct ScopedImportsTests {
         // Accounts' file imports no other module, so its `Entity` isn't ambiguous and needs no import by name.
         let accounts = try #require(output["Accounts"])
         #expect(!accounts.contains("Savings") && !accounts.contains("import struct"))
+    }
+
+    /// An entry of one module keeps its testable imports, public as in one file, where its public mocks can name
+    /// their types: under `InternalImportsByDefault`, a plain import of a module a public mock names fails.
+    @Test
+    func aSingleModuleEntryKeepsItsTestableImportsPublic() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Kit = ["Kit/*.swift"] }
+                testableImports = ["Kit", "Models"]
+                """,
+            extraFiles: ["Kit/Base.swift": "import Models\npublic protocol Base {\n    func pay() -> Money\n}\n"],
+            splitModules: []
+        )
+        let rest = try #require(output[""])
+        #expect(rest.contains("@testable public import Kit\n@testable public import Models\n"))
+    }
+
+    /// A parent's public import is public in the mocks that inherit its members.
+    @Test
+    func aParentsPublicImportStaysPublic() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Kit = ["Kit/*.swift"], Child = ["Child/*.swift"] }
+                testableImports = ["Kit", "Child"]
+                """,
+            extraFiles: [
+                "Kit/Base.swift": "public import Models\npublic protocol Base {\n    func pay() -> Money\n}\n",
+                "Child/Child.swift": "import Kit\npublic protocol Child: Base {\n    func count() -> Int\n}\n",
+            ],
+            splitModules: ["Kit", "Child"]
+        )
+        let child = try #require(output["Child"])
+        #expect(child.contains("public import Models\n"))
+        #expect(child.contains("@testable import Kit\n"))
+    }
+
+    /// A source's import of another module's type by name loses to its own module's type of that name.
+    @Test
+    func aScopedSourceImportOfAnOwnNameIsLeftOut() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Accounts = ["Accounts/*.swift"], Savings = ["Savings/*.swift"] }
+                testableImports = ["Accounts", "Savings"]
+                """,
+            extraFiles: [
+                "Accounts/Entity.swift": "struct Entity {}\n",
+                "Savings/Repo.swift": "import struct Accounts.Entity\nstruct Entity {}\nprotocol SavingsRepository {\n    func load() -> Entity\n}\n",
+            ],
+            splitModules: ["Accounts", "Savings"]
+        )
+        let savings = try #require(output["Savings"])
+        #expect(savings.contains("import struct Savings.Entity\n"))
+        #expect(!savings.contains("Accounts.Entity"))
     }
 
     private func scopedImports(in output: String) -> [String] {
