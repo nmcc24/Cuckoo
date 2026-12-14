@@ -21,7 +21,8 @@ final class Generator {
         let files: [FileRepresentation]
         /// Every type the sources of a known Swift module declare, which the generated files import by name.
         let typesByModule: [String: [TopLevelType]]
-        /// Every type the sources' modules and their imports declare, as far as the build plugin passes their files.
+        /// Every type the entry's modules declare, and the types of their imports named like one, as far as the build
+        /// plugin passes their files.
         let moduleTypes: [String: [TopLevelType]]
         /// The default values the module's mocks build themselves.
         let defaults: GeneratedDefaults
@@ -36,10 +37,11 @@ final class Generator {
         ///
         /// Where `files` all belong to one Swift module the entry knows, their mocks import what that module's sources
         /// see, so a type that two of the entry's modules declare means in the mocks what it means in the source. The
-        /// testable imports are only that module, Cuckoo, the modules the files import, and those of the parents
-        /// they inherit members from, with the imports of the parents' files; the other imports leave out the
-        /// entry's other modules. That module's types are imported by name ahead of the same names in other modules.
-        /// - Parameter mocks: the mocks' code, which tells which of the parents' modules their public declarations name.
+        /// entry's other modules are left out unless the files, or the files declaring the parents they inherit
+        /// members from, import them, and those files' imports are added. That module's types that another import
+        /// also declares are imported by name, as its own declarations hide the others in its source.
+        /// - Parameter mocks: the mocks' code, which tells which of the entry's other modules their public
+        ///   declarations name.
         func imports(for files: [FileRepresentation], mocks: String? = nil) -> String {
             guard let scope = moduleScope(of: files) else {
                 return FileHeaderHandler.imports(
@@ -54,25 +56,34 @@ final class Generator {
             func kept(_ module: String) -> Bool {
                 !scope.excluded.contains(module)
             }
-            // A module is public only where the public mocks can name its types: their own module's, what the
-            // parents' files import, a parent's module whose types the mocks name, and what the sources import
-            // publicly. Another would be a public import no declaration uses.
-            let publicModules = Generator.publicModules(in: files, module: module)
-            let publicSourceImports = scope.importing.flatMap(\.imports).filter(\.isPublic).map(\.module)
-            // A name the own module declares too means the own module's.
-            let ownNames = Set((moduleTypes[scope.own] ?? []).map { Substring($0.name) })
-            let identifiers = mocks.map { Set($0.split { !($0.isLetter || $0.isNumber || $0 == "_") }).subtracting(ownNames) }
-            let namedParentModules = scope.parentModules.filter { parentModule in
-                guard let identifiers else { return true }
-                return identifiers.contains(Substring(parentModule))
-                    || (moduleTypes[parentModule] ?? []).contains { identifiers.contains(Substring($0.name)) }
+            let ownTypes = moduleTypes[scope.own] ?? []
+            let ownNames = Set(ownTypes.map(\.name))
+            // Public as in one file, where the public mocks can name a module's types, except that another of the
+            // entry's modules is public only where they do: a public import no declaration uses is a warning. Its
+            // types are known; a name the own module declares too means the own module's. The file headers name
+            // paths, not types.
+            let entryModules = Set(swiftModules.values)
+            let publicSourceImports = Set(scope.importing.flatMap(\.imports).filter(\.isPublic).map(\.module))
+            let identifiers = mocks.map { mocks in
+                Set(mocks.split(whereSeparator: \.isNewline).filter { !$0.hasPrefix("// MARK: - Mocks generated from file:") }
+                    .flatMap { $0.split { !($0.isLetter || $0.isNumber || $0 == "_") } }
+                    .map(String.init))
+                    .subtracting(ownNames)
             }
-            // A name of the file's own module that a file the entry doesn't list declares, and that another module
-            // the file imports declares too, is imported by name from the file's own module, as in its source.
-            let otherModules = scope.testable.union(scope.importing.flatMap(\.imports).map(\.module)).union(module.imports).subtracting([scope.own])
-            let otherNames = Set(otherModules.flatMap { moduleTypes[$0] ?? [] }.map(\.name))
+            let hasPublicMocks = !Generator.publicModules(in: files, module: module).isEmpty
+            let publicModules: Set<String> = !hasPublicMocks ? [] : Generator.publicModules(in: scope.importing, module: module).filter { candidate in
+                guard kept(candidate) else { return false }
+                guard candidate != scope.own, entryModules.contains(candidate), !publicSourceImports.contains(candidate), let identifiers else { return true }
+                return identifiers.contains(candidate) || (moduleTypes[candidate] ?? []).contains { identifiers.contains($0.name) }
+            }
+            // The own module's types that another import declares too, also in files the entry doesn't list.
+            let importedModules = Set(module.testableImports + module.imports + module.publicImports)
+                .union(scope.importing.flatMap(\.imports).map(\.module))
+                .filter(kept)
+                .subtracting([scope.own])
+            let otherNames = Set(importedModules.flatMap { moduleTypes[$0] ?? [] }.map(\.name))
             let listedOwnTypes = typesByModule[scope.own] ?? []
-            let clashingOwnTypes = (moduleTypes[scope.own] ?? []).filter { type in
+            let clashingOwnTypes = ownTypes.filter { type in
                 otherNames.contains(type.name) && !listedOwnTypes.contains { $0.name == type.name }
             }
             var scopedTypes = typesByModule
@@ -82,27 +93,24 @@ final class Generator {
                 sourceImports: scope.importing.flatMap(\.imports),
                 imports: module.imports.filter(kept),
                 publicImports: module.publicImports.filter(kept),
-                testableImports: module.testableImports.filter(scope.testable.contains),
-                publicModules: publicModules.intersection(scope.publicModules.union(namedParentModules).union(publicSourceImports)),
+                testableImports: module.testableImports.filter(kept),
+                publicModules: publicModules,
                 typesByModule: scopedTypes,
                 ownModule: scope.own
             )
         }
 
         /// Where `files` all belong to one Swift module the entry knows: that module, the files and those declaring the
-        /// parents they inherit from, the modules a testable import may name, those it may name publicly besides the
-        /// parents' modules, the parents' modules, and the entry's other modules, which none of them import. Nil when the files belong to several modules, or to none
-        /// the entry knows.
-        private func moduleScope(of files: [FileRepresentation]) -> (own: String, importing: [FileRepresentation], testable: Set<String>, publicModules: Set<String>, parentModules: Set<String>, excluded: Set<String>)? {
+        /// parents they inherit from, and the entry's other modules, which none of those import. Nil when the files
+        /// belong to several modules, or to none the entry knows.
+        private func moduleScope(of files: [FileRepresentation]) -> (own: String, importing: [FileRepresentation], excluded: Set<String>)? {
             let modules = Set(files.map { swiftModules[$0.file.path.standardRawValue] })
             guard modules.count == 1, let own = modules.first ?? nil else { return nil }
             let parents = parentFiles(of: files, own: own)
             let importing = files + parents
-            let parentModules = Set(parents.compactMap { swiftModules[$0.file.path.standardRawValue] }).subtracting([own])
-            let testable = Set(importing.flatMap(\.imports).map(\.module)).union(parentModules).union([own, "Cuckoo"])
-            let parentImports = parents.flatMap(\.imports).map(\.module)
-            let publicModules = Set(parentImports).subtracting(parentModules).union([own, "Cuckoo"])
-            return (own, importing, testable, publicModules, parentModules, Set(swiftModules.values).subtracting(testable))
+            let parentModules = parents.compactMap { swiftModules[$0.file.path.standardRawValue] }
+            let used = Set(importing.flatMap(\.imports).map(\.module)).union(parentModules).union([own])
+            return (own, importing, Set(swiftModules.values).subtracting(used))
         }
 
         /// The files of other modules declaring the protocols and classes the types of `files` inherit from, directly or
@@ -289,22 +297,30 @@ final class Generator {
             log(.verbose, message: "Successfully processed file: \(file.path)")
             return (FileRepresentation(file: file, imports: crawler.imports, tokens: crawler.tokens), crawler.unmockedProtocols)
         }
-        // The types of the sources' modules and of what they import, also in files the entry doesn't list, which
-        // tell where a name of the file's own module clashes with an import's.
-        let neededModules = Set(swiftModules.values)
-            .union(crawled.flatMap { $0.file.imports.map(\.module) })
-            .union(module.testableImports + module.imports + module.publicImports)
+        // Every type of the entry's modules, also in files it doesn't list, and the same names in the modules they
+        // import, which the build plugin passes the files of: a module's own type hides an import's of its name.
+        let entryModules = Set(swiftModules.values)
         let listedPaths = Set(sortedInputPathValues)
-        let declarationFiles = module.declarationSources.filter { source in
-            source.swiftModule.map(neededModules.contains) == true && !listedPaths.contains(source.path.standardRawValue)
-        }
-        let moduleTypes = await declarationFiles.concurrentMap { source -> (String, [TopLevelType]) in
-            let types = (try? String(contentsOf: source.path.url, encoding: .utf8)).map(Crawler.topLevelTypes(in:)) ?? []
-            return (source.swiftModule ?? "", types)
-        }
-        .reduce(into: typesByModule) { declared, file in
-            declared[file.0, default: []] += file.1
-        }
+        let ownTypes = await module.declarationSources
+            .filter { source in source.swiftModule.map(entryModules.contains) == true && !listedPaths.contains(source.path.standardRawValue) }
+            .concurrentMap { source -> (module: String, types: [TopLevelType]) in
+                (source.swiftModule ?? "", (try? String(contentsOf: source.path.url, encoding: .utf8)).map(Crawler.topLevelTypes(in:)) ?? [])
+            }
+            .reduce(into: typesByModule) { types, file in types[file.module, default: []] += file.types }
+        let ownNames = Set(ownTypes.filter { entryModules.contains($0.key) }.values.flatMap { $0.map(\.name) })
+        let importedModules = Set(crawled.flatMap { $0.file.imports.map(\.module) } + module.testableImports + module.imports + module.publicImports)
+            .subtracting(entryModules)
+        // Most files of an imported module declare none of the names, which a look at their words tells without
+        // parsing them.
+        let moduleTypes = await module.declarationSources
+            .filter { source in source.swiftModule.map(importedModules.contains) == true }
+            .concurrentMap { source -> (module: String, types: [TopLevelType]) in
+                guard let text = try? String(contentsOf: source.path.url, encoding: .utf8), mayDeclare(ownNames, in: text) else {
+                    return (source.swiftModule ?? "", [])
+                }
+                return (source.swiftModule ?? "", Crawler.topLevelTypes(in: text).filter { ownNames.contains($0.name) })
+            }
+            .reduce(into: ownTypes) { types, file in types[file.module, default: []] += file.types }
         let flatMappedFiles = withoutDescendants(
             of: crawled.reduce(into: Set<String>()) { $0.formUnion($1.unmockedProtocols) },
             in: crawled.map { $0.file.flatMappingMemberContainers() }
@@ -370,6 +386,20 @@ final class Generator {
             sourceFiles: Dictionary(flatMappedFiles.map { ($0.file.path.standardRawValue, $0) }) { first, _ in first },
             declaringPaths: declaringPaths
         )
+    }
+
+    /// Whether `source` may declare a type named one of `names`: a declaration keyword followed by the name.
+    private static func mayDeclare(_ names: Set<String>, in source: String) -> Bool {
+        guard !names.isEmpty else { return false }
+        let keywords: Set<Substring> = ["struct", "class", "enum", "protocol", "actor", "typealias"]
+        var previous: Substring = ""
+        for word in source.split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "_") }) {
+            if keywords.contains(previous), names.contains(String(word)) {
+                return true
+            }
+            previous = word
+        }
+        return false
     }
 
     /// The container with a typealias for each type its parent's enclosing scopes declare, `Model = Feature.Model`
