@@ -18,13 +18,16 @@ enum Cuckoofile {
     ///     modules in `sources` keeps its own.
     ///   - pluginSources: The source files the build plugin passes with `--sources-list`, which modules without
     ///     `sources` mock.
+    ///   - declarationSources: The files the build plugin passes with `--declarations-list`, read only for the
+    ///     names of the types their modules declare.
     static func modules(
         from contents: String,
         configurationPath: Path,
         overriddenOutput: String?,
         requestedModuleName: String?,
         sourceModule: Module.SourceModule? = nil,
-        pluginSources: [Module.PluginSource]? = nil
+        pluginSources: [Module.PluginSource]? = nil,
+        declarationSources: [Module.PluginSource] = []
     ) throws -> [Module] {
         let file: File
         do {
@@ -44,6 +47,7 @@ enum Cuckoofile {
                     overriddenOutput: overriddenOutput,
                     sourceModule: sourceModule,
                     pluginSources: pluginSources,
+                    declarationSources: declarationSources,
                     configurationPath: configurationPath,
                     dto: dto
                 )
