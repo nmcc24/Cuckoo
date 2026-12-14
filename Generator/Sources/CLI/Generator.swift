@@ -23,6 +23,8 @@ final class Generator {
         let typesByModule: [String: [TopLevelType]]
         /// The default values the module's mocks build themselves.
         let defaults: GeneratedDefaults
+        /// The files that declare a public top-level typealias, which a public mock may name or expand.
+        let publicTypealiasFiles: Set<String>
 
         /// The imports the mocks of `files` need, each once.
         func imports(for files: [FileRepresentation]) -> String {
@@ -31,7 +33,7 @@ final class Generator {
                 imports: module.imports,
                 publicImports: module.publicImports,
                 testableImports: module.testableImports,
-                publicModules: Generator.publicModules(in: files, module: module),
+                publicModules: Generator.publicModules(in: files, module: module, publicTypealiasFiles: publicTypealiasFiles),
                 typesByModule: typesByModule
             )
         }
@@ -57,7 +59,7 @@ final class Generator {
             imports: OrderedSet(prepared.flatMap(\.module.imports)).values,
             publicImports: OrderedSet(prepared.flatMap(\.module.publicImports)).values,
             testableImports: OrderedSet(prepared.flatMap(\.module.testableImports)).values,
-            publicModules: prepared.reduce(into: Set<String>()) { $0.formUnion(publicModules(in: $1.files, module: $1.module)) },
+            publicModules: prepared.reduce(into: Set<String>()) { $0.formUnion(publicModules(in: $1.files, module: $1.module, publicTypealiasFiles: $1.publicTypealiasFiles)) },
             typesByModule: prepared.reduce(into: [String: [TopLevelType]]()) { typesByModule, module in
                 typesByModule.merge(module.typesByModule) { existing, added in existing + added.filter { !existing.contains($0) } }
             }
@@ -207,7 +209,8 @@ final class Generator {
             fileValues: scannedFiles.map { file in (file.values, file.swiftModule.map(module.testableImports.contains)) },
             defaultIsolation: module.options.defaultIsolation
         )
-        return PreparedModule(module: module, files: mockableFiles, typesByModule: typesByModule, defaults: defaults)
+        let publicTypealiasFiles = Set(crawled.filter { $0.file.tokens.contains { ($0 as? Typealias)?.isPublic == true } }.map(\.file.file.path.standardRawValue))
+        return PreparedModule(module: module, files: mockableFiles, typesByModule: typesByModule, defaults: defaults, publicTypealiasFiles: publicTypealiasFiles)
     }
 
     /// The container with a typealias for each type its parent's enclosing scopes declare, `Model = Feature.Model`
@@ -321,18 +324,20 @@ final class Generator {
     }
 
     /// The modules a public mock's declaration can name: Cuckoo, the module of the mocked types, which is one of the
-    /// testable imports, and whatever the sources import publicly. Under `InternalImportsByDefault`, a plain import
-    /// is internal and a public mock can't use its types. Where no mock is public, every import stays plain, because
-    /// a public import that no public declaration uses is a warning.
-    fileprivate static func publicModules(in files: [FileRepresentation], module: Module) -> Set<String> {
-        let hasPublicMocks = files.contains { file in
+    /// testable imports, and whatever the files declaring a public mocked type or a public typealias, which a public
+    /// mock may name or expand, import publicly. Under `InternalImportsByDefault`, a plain import is internal and a
+    /// public mock can't use its types. Every other import stays plain, because a public import that no public
+    /// declaration uses is a warning: in a joined output, the other files don't make their public imports public.
+    fileprivate static func publicModules(in files: [FileRepresentation], module: Module, publicTypealiasFiles: Set<String>) -> Set<String> {
+        func declaresPublicMock(_ file: FileRepresentation) -> Bool {
             file.tokens.contains { token in
                 guard let token = token as? any HasAccessibility else { return false }
                 return token.accessibility == .public || token.accessibility == .open
             }
         }
-        guard hasPublicMocks else { return [] }
-        return Set(["Cuckoo"] + module.testableImports + files.flatMap { $0.imports.filter(\.isPublic).map(\.description) })
+        guard files.contains(where: declaresPublicMock) else { return [] }
+        let publicFiles = files.filter { declaresPublicMock($0) || publicTypealiasFiles.contains($0.file.path.standardRawValue) }
+        return Set(["Cuckoo"] + module.testableImports + publicFiles.flatMap { $0.imports.filter(\.isPublic).map(\.description) })
     }
 
     /// The files without the protocols that refine an unmocked one, directly or through others: their mocks would
