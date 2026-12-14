@@ -58,20 +58,64 @@ struct ScopedImportsTests {
         #expect(scopedImports(in: output[1]).isEmpty)
     }
 
+    /// Each file of a directory output imports what its source sees: its own module, not the entry's other ones,
+    /// so a type both declare means its own module's.
     @Test
-    func everyFileOfADirectoryOutputImportsTheTypes() async throws {
+    func everyFileOfADirectoryOutputImportsItsOwnModule() async throws {
         let output = try await generate(
             moduleKeys: """
                 sources = { App = ["App/*.swift"], Core = ["Core/*.swift"] }
-                testableImports = ["App", "Core"]
+                testableImports = ["Cuckoo", "App", "Core"]
                 """,
             singleFileOutput: false
         )
         #expect(output.count == 2)
-        for file in output {
-            #expect(file.contains(" import struct App.Namespace\n"))
-            #expect(file.contains(" import protocol Core.Store\n"))
-        }
+        let app = try #require(output.first { $0.contains("'App/Screen.swift'") })
+        let core = try #require(output.first { $0.contains("'Core/Store.swift'") })
+        #expect(app.contains("@testable import Cuckoo\n@testable import App\n"))
+        #expect(app.contains(" import struct App.Namespace\n"))
+        #expect(!app.contains("Core"))
+        #expect(core.contains("@testable public import Core\n"))
+        #expect(core.contains(" import protocol Core.Store\n"))
+        #expect(!core.contains("App"))
+    }
+
+    /// The build plugin's split output: each module's mocks import that module and what its sources import, so a
+    /// type that another of the entry's modules declares too, even in a file the entry doesn't list, isn't
+    /// ambiguous. The rest, here a file of no module the entry knows, keep every import.
+    @Test
+    func splitOutputImportsEachModuleOnlyInItsFile() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { App = ["App/*.swift"], Core = ["Core/*.swift"], Feature = ["Feature/*.swift"] }
+                testableImports = ["Cuckoo", "App", "Core", "Feature", "Elsewhere"]
+                imports = ["Foundation"]
+                """,
+            extraFiles: [
+                // Refers to `Core.Store` and to App's `Namespace`: it imports both.
+                "Feature/Flow.swift": """
+                    import App
+                    import Core
+                    protocol Flow {
+                        func run(_ store: any Store, in namespace: Namespace)
+                    }
+                    """,
+            ],
+            splitModules: ["App", "Core", "Feature", "Empty"]
+        )
+        let app = try #require(output["App"])
+        #expect(app.hasPrefix("import Foundation\n@testable import Cuckoo\n@testable import App\n@testable import struct App.Namespace\n"))
+        #expect(!app.contains("Core") && !app.contains("Feature") && !app.contains("Elsewhere"))
+        #expect(app.contains("class MockScreen"))
+        let core = try #require(output["Core"])
+        #expect(!core.contains("App") && !core.contains("Feature"))
+        #expect(core.contains("class MockStore"))
+        let feature = try #require(output["Feature"])
+        #expect(feature.contains("@testable import App\n@testable import Core\n@testable import Feature\n"))
+        #expect(!feature.contains("Elsewhere"))
+        #expect(feature.contains("class MockFlow"))
+        #expect(output["Empty"] == "")
+        #expect(output[""] == "")
     }
 
     /// Without a testable import, only the public types are visible, and they're imported with the module's access level.
@@ -170,9 +214,26 @@ struct ScopedImportsTests {
         sourceModuleName: String? = nil,
         singleFileOutput: Bool = true
     ) async throws -> [String] {
+        let module = try await module(moduleKeys: moduleKeys, sourceModuleName: sourceModuleName)
+        defer { try? FileManager.default.removeItem(at: module.directory) }
+        return try await Generator.generate(for: module.module, singleFileOutput: singleFileOutput, verbose: false).map(\.contents)
+    }
+
+    /// The split output's contents by Swift module, and the rest under "".
+    private func generate(moduleKeys: String, extraFiles: [String: String], splitModules: [String]) async throws -> [String: String] {
+        let module = try await module(moduleKeys: moduleKeys, extraFiles: extraFiles)
+        defer { try? FileManager.default.removeItem(at: module.directory) }
+        let output = try await Generator.generateSplit(for: module.module, splitModules: splitModules, verbose: false)
+        return output.byModule.merging(["": output.rest]) { $1 }
+    }
+
+    private func module(
+        moduleKeys: String,
+        sourceModuleName: String? = nil,
+        extraFiles: [String: String] = [:]
+    ) async throws -> (module: Module, directory: URL) {
         let directory = FileManager.default.temporaryDirectory.appending(path: "CuckooScopedImports-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: directory) }
-        for (path, source) in files {
+        for (path, source) in files.merging(extraFiles, uniquingKeysWith: { $1 }) {
             let url = directory.appending(path: path)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try source.write(to: url, atomically: true, encoding: .utf8)
@@ -188,7 +249,6 @@ struct ScopedImportsTests {
             requestedModuleName: nil,
             sourceModule: sourceModuleName.map { Module.SourceModule(name: $0, directory: Path(directory.appending(path: $0).path(percentEncoded: false))) }
         )
-        let module = try #require(modules.first)
-        return try await Generator.generate(for: module, singleFileOutput: singleFileOutput, verbose: false).map(\.contents)
+        return (try #require(modules.first), directory)
     }
 }
