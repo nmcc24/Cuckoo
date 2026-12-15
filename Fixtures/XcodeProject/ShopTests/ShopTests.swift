@@ -53,3 +53,17 @@ func mocksOfTwoModulesUseTheirOwnSameNamedType() {
     #expect(archive.latest() == Core.Receipt(number: 7))
     verify(printer).printReceipt(equal(to: Shop.Receipt(code: "A1")))
 }
+
+// A mock in Shop's file inherits a member naming Core's `Receipt`, which the generator writes qualified.
+@Test(.cuckoo())
+func anInheritedMemberKeepsItsModulesType() {
+    let book = MockReceiptBook()
+    stub(book) { stub in
+        when(stub.receipt(number: 3)).thenReturn(Core.Receipt(number: 3))
+        when(stub.add(any())).thenDoNothing()
+    }
+
+    book.add(Shop.Receipt(code: "B2"))
+    #expect(book.receipt(number: 3) == Core.Receipt(number: 3))
+    verify(book).add(equal(to: Shop.Receipt(code: "B2")))
+}
