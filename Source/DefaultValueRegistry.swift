@@ -73,7 +73,7 @@ public enum DefaultValueRegistry {
     
     /// The value the current configuration or the registry holds for exactly `type`.
     private static func defaultValueOrNil<T>(for type: T.Type) -> T? {
-        if let value = CuckooConfiguration.current.defaultValues.value(for: type) {
+        if let value = CuckooConfiguration.scoped.value.defaultValues.value(for: type) {
             return value
         }
         return registeredTypes.withLock({ $0[ObjectIdentifier(type)] })?.make(type)

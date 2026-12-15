@@ -39,7 +39,7 @@ public final class ArgumentCaptor<T> {
 
     /// Captures `value` once the matching in progress takes the call, or at once outside a stub or `verify`.
     fileprivate func record(_ value: T) {
-        guard let pending = PendingCaptures.current else {
+        guard let pending = PendingCaptures.current.value else {
             values.withLock { $0.append(value) }
             return
         }

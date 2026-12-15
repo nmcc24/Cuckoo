@@ -34,6 +34,10 @@ public struct CuckooConfiguration: Sendable {
 
     /// The configuration for the current task.
     @TaskLocal public static var current = CuckooConfiguration()
+
+    /// `current`, as the runtime reads and binds it around the synchronous calls inside a mock, such as giving a
+    /// default implementation the mock's default values.
+    static let scoped = SynchronousTaskLocal($current)
 }
 
 /// Default values for unstubbed calls, keyed by type.
@@ -114,7 +118,7 @@ struct CreatingTest: Sendable {
 /// with no test at all, current or creating, goes to XCTest only: XCTest doesn't say which test is running, and
 /// Xcode's interop reports an issue recorded during an XCTest test as a second failure of that test.
 func reportFailure(_ message: String, at sourceLocation: CuckooSourceLocation?, creatingTest: CreatingTest? = nil) {
-    if let handler = CuckooConfiguration.current.failureHandler {
+    if let handler = CuckooConfiguration.scoped.value.failureHandler {
         handler(ReportedFailure(message: message, sourceLocation: sourceLocation, creatingTest: creatingTest))
         return
     }
