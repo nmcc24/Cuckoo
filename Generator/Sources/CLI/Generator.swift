@@ -323,20 +323,19 @@ final class Generator {
                 return (source.swiftModule ?? "", Crawler.topLevelTypes(in: text).filter { ownNames.contains($0.name) })
             }
             .reduce(into: ownTypes) { types, file in types[file.module, default: []] += file.types }
-        let unqualifiedFiles = withoutDescendants(
+        let flatMappedFiles = withoutDescendants(
             of: crawled.reduce(into: Set<String>()) { $0.formUnion($1.unmockedProtocols) },
             in: crawled.map { $0.file.flatMappingMemberContainers() }
         )
-        // A member a mock in another module's file inherits names its own module's types.
-        let qualification = ModuleQualification.qualifying(unqualifiedFiles, swiftModules: swiftModules, moduleTypes: moduleTypes, nominalTypes: declaredNames.nominalTypes)
-        for warning in qualification.warnings {
-            printToStandardError("warning: cuckoo: \(warning)\n")
-        }
-        let flatMappedFiles = qualification.files
         for warning in duplicateDeclarationWarnings(flatMappedFiles) {
             printToStandardError("warning: cuckoo: \(warning)\n")
         }
-        let inheritedFiles = mergingAndBinding(flatMappedFiles, defaultIsolation: module.options.defaultIsolation, typealiases: declaredNames.typealiases, types: declaredNames.publicTypes.union(declaredNames.nonPublicTypes), nominalTypes: declaredNames.nominalTypes, sourceModules: Set(swiftModules.values))
+        // What a type inherits from another module names that module's types as the type's module reads them.
+        let qualification = ModuleQualification(files: flatMappedFiles, swiftModules: swiftModules, moduleTypes: moduleTypes, nominalTypes: declaredNames.nominalTypes)
+        for warning in qualification.warnings {
+            printToStandardError("warning: cuckoo: \(warning)\n")
+        }
+        let inheritedFiles = mergingAndBinding(flatMappedFiles, defaultIsolation: module.options.defaultIsolation, typealiases: declaredNames.typealiases, types: declaredNames.publicTypes.union(declaredNames.nonPublicTypes), nominalTypes: declaredNames.nominalTypes, sourceModules: Set(swiftModules.values), qualification: qualification)
         let finalFiles = inheritedFiles.map { file in file.replacing(tokens: file.tokens.map { $0.resolvingSelf() }) }
 
         // filter classes/protocols based on the settings passed to the generator
@@ -597,8 +596,9 @@ final class Generator {
 
     /// The files with each protocol and class merged with what it inherits, then each protocol bound to the class
     /// it requires, both resolved by scope as Swift does.
-    private static func mergingAndBinding(_ files: [FileRepresentation], defaultIsolation: Isolation?, typealiases: [String: String], types: Set<String>, nominalTypes: Set<String>, sourceModules: Set<String>) -> [FileRepresentation] {
-        let names = TypeNames(typealiases: typealiases, types: types, files: files, sourceModules: sourceModules)
+    private static func mergingAndBinding(_ files: [FileRepresentation], defaultIsolation: Isolation?, typealiases: [String: String], types: Set<String>, nominalTypes: Set<String>, sourceModules: Set<String>, qualification: ModuleQualification) -> [FileRepresentation] {
+        var names = TypeNames(typealiases: typealiases, types: types, files: files, sourceModules: sourceModules)
+        names.qualification = qualification
         let merged = Method.Signature.$declaredTypes.withValue(nominalTypes) {
             files.map { $0.mergingInheritance(with: files, names: names, defaultIsolation: defaultIsolation) }
         }

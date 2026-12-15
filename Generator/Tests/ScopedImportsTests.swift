@@ -352,7 +352,7 @@ struct ScopedImportsTests {
         )
         let shop = try #require(output["Shop"])
         #expect(shop.contains("func print(_ p0: Core.Receipt) -> [Core.Receipt?]"))
-        #expect(shop.contains("func total(_ p0: Shop.Receipt) -> Int"))
+        #expect(shop.contains("func total(_ p0: Receipt) -> Int"))
         #expect(shop.contains("func make<Receipt> (_ p0: Receipt) -> Receipt"))
         #expect(shop.contains("var last: Core.Receipt.Line?"))
     }
@@ -393,6 +393,60 @@ struct ScopedImportsTests {
         let shop = try #require(output["Shop"])
         #expect(shop.contains("func print(_ p0: Receipt)"))
         #expect(!shop.contains("Core.Receipt"))
+    }
+
+    /// A module that reads the name as the parent's module does keeps it as written, so its own override matches.
+    @Test
+    func aModuleWithoutTheNameKeepsItAsWritten() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"], App = ["App/*.swift"] }
+                testableImports = ["Core", "Shop", "App"]
+                """,
+            extraFiles: [
+                "Core/Printer.swift": "struct Receipt {}\nclass BasePrinter {\n    func print(_ receipt: Receipt) {}\n}\n",
+                "Shop/Receipt.swift": "struct Receipt {}\n",
+                "App/App.swift": "import Core\nclass AppPrinter: BasePrinter {\n    override func print(_ receipt: Receipt) {}\n}\n",
+            ],
+            splitModules: ["Core", "Shop", "App"]
+        )
+        let app = try #require(output["App"])
+        // The mock's override and the stub's.
+        #expect(app.matches(of: "override func print(_ p0: Receipt)").count == 2)
+        #expect(!app.contains("p0: Core.Receipt"))
+    }
+
+    /// Constraints and associated types name the parent module's types, but not what a parent's associated type is.
+    @Test
+    func constraintsAndAssociatedTypesNameTheirModulesTypes() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Store.swift": """
+                    protocol Entity {}
+                    struct Item {}
+                    protocol Repository {
+                        associatedtype Model: Entity
+                        associatedtype Item
+                    }
+                    protocol Store: Repository {
+                        func add<T: Entity>(_ value: T)
+                        func item(_ item: Item) -> Model
+                    }
+
+                    """,
+                "Shop/Shop.swift": "import Core\nprotocol Entity {}\nstruct Item {}\nprotocol ShopStore: Store {}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("func add<T: Core.Entity>"))
+        #expect(shop.contains("Model: Core.Entity"))
+        #expect(shop.contains("func item(_ p0: Item) -> Model"))
+        #expect(!shop.contains("Core.Item"))
     }
 
     private func scopedImports(in output: String) -> [String] {
