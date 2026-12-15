@@ -10,14 +10,8 @@ import Testing
 ///
 /// The suite's default values make its mocks keep the defaults of the scope they were created in, so a default
 /// implementation runs inside a binding of them, which it skips when there are none.
-@Suite(.cuckoo(defaultValues: TaskGroupBodyTests.fortyTwo))
+@Suite(.cuckoo(defaultValues: fortyTwoDefaults))
 struct TaskGroupBodyTests {
-    static let fortyTwo: DefaultValues = {
-        var values = DefaultValues()
-        values.register(42)
-        return values
-    }()
-
     /// Matching a stub, capturing an argument and verifying, before and after adding a child task.
     @Test
     func stubCaptureAndVerify() async {
@@ -46,7 +40,7 @@ struct TaskGroupBodyTests {
     @Test
     func unstubbedCallAndDefaultImplementation() async {
         let failures = Locked(0)
-        let configuration = CuckooConfiguration(defaultValues: Self.fortyTwo) { _ in
+        let configuration = CuckooConfiguration(defaultValues: fortyTwoDefaults) { _ in
             failures.withLock { $0 += 1 }
         }
         let unstubbed = MockTestedProtocol()
@@ -92,3 +86,10 @@ struct TaskGroupBodyTests {
         #expect(count == 3)
     }
 }
+
+/// At file level: a static of the suite named in its own `@Suite` attribute is a circular reference.
+private let fortyTwoDefaults: DefaultValues = {
+    var values = DefaultValues()
+    values.register(42)
+    return values
+}()
