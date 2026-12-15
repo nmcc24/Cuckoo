@@ -68,7 +68,11 @@ the plugin with no entry it can generate fails with a message saying so, and so 
   means in each module's mocks what it means in that module's code. Where a module's files import another module
   that declares the same name, the module's own type is imported by name: the build plugin passes the files of
   every module it can see (the test target's package dependencies, and an Xcode project's targets, by the module
-  name Xcode gives the target's name), which the generator reads only for the names they declare. Those files
+  name Xcode gives the target's name), which the generator reads only for the names they declare. The plugin
+  can't read an Xcode target's build settings, so a target renamed with `PRODUCT_MODULE_NAME` gets its module
+  from the `sources` table: a target holding a file the table lists under `Payments` is `Payments`, whatever its
+  name. A renamed target the entry only imports isn't matched, so its same-named type can stay ambiguous: name
+  the target after its module, or list the file declaring that type in the table under its module. Those files
   aren't inputs of the build step, so a same-named type added to another module shows in the mocks when the
   entry's own files or the list of files change. Run by hand, list the file declaring the module's own type. A
   member a mock inherits from another module's protocol is written as that protocol writes it, so it can't name

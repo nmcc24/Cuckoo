@@ -17,8 +17,9 @@
   `Receipt`. The build plugin writes each module's mocks to a file of their own, and a directory `output` writes
   each source's, which imports that module, what its files import and what their parents' files import, but not
   the entry's other modules. Where a module's files import another module declaring the same name, the mocks import
-  the module's own type by name, which the plugin finds in the files of the modules it can see. Cuckoo 2 had one
-  entry per module, so it never met this.
+  the module's own type by name, which the plugin finds in the files of the modules it can see. In an Xcode
+  project, a target renamed with `PRODUCT_MODULE_NAME` is matched by the files the `sources` table lists for it.
+  Cuckoo 2 had one entry per module, so it never met this.
 
 ## 3.0.0-beta.6
 

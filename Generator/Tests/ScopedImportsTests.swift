@@ -271,6 +271,47 @@ struct ScopedImportsTests {
         #expect(!accounts.contains("Savings") && !accounts.contains("import struct"))
     }
 
+    /// An Xcode target renamed with `PRODUCT_MODULE_NAME`: the plugin guesses its module from the target's name,
+    /// and a file the `sources` table lists puts the target's other files in the table's module.
+    @Test
+    func aGuessedModuleNameTakesTheTablesNameForItsFiles() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Accounts = ["Accounts/Repo.swift"], Savings = ["Savings/Repo.swift"] }
+                testableImports = ["Cuckoo", "Accounts", "Savings"]
+                """,
+            extraFiles: [
+                "Accounts/Entity.swift": "struct Entity {}\n",
+                "Accounts/Repo.swift": "protocol AccountsRepository {\n    func load() -> Entity\n}\n",
+                "Savings/Entity.swift": "struct Entity {}\n",
+                "Savings/Repo.swift": "import Accounts\nprotocol SavingsRepository {\n    func load() -> Entity\n}\n",
+            ],
+            splitModules: ["Accounts", "Savings"],
+            declarations: [
+                "Accounts/Entity.swift": "Accounts",
+                "Accounts/Repo.swift": "Accounts",
+                "Savings/Entity.swift": "Savings_Feature",
+                "Savings/Repo.swift": "Savings_Feature",
+            ]
+        )
+        let savings = try #require(output["Savings"])
+        #expect(savings.contains("@testable import struct Savings.Entity\n"))
+        #expect(!savings.contains("Savings_Feature"))
+    }
+
+    @Test
+    func aGuessThatIsATableModuleIsKept() {
+        let sources = [
+            Module.PluginSource(path: Path("/p/A/One.swift"), swiftModule: "A"),
+            Module.PluginSource(path: Path("/p/A/Two.swift"), swiftModule: "A"),
+            Module.PluginSource(path: Path("/p/C/Three.swift"), swiftModule: "C_Kit"),
+            Module.PluginSource(path: Path("/p/C/Four.swift"), swiftModule: "C_Kit"),
+        ]
+        // `A/One.swift` listed under B leaves A alone, since A is one of the table's modules too.
+        let renamed = Generator.declarationSources(sources, namedBy: ["/p/A/One.swift": "B", "/p/A/Five.swift": "A", "/p/C/Three.swift": "C"])
+        #expect(renamed.map(\.swiftModule) == ["A", "A", "C", "C"])
+    }
+
     /// An entry of one module keeps its testable imports, public as in one file, where its public mocks can name
     /// their types: under `InternalImportsByDefault`, a plain import of a module a public mock names fails.
     @Test
