@@ -1,5 +1,6 @@
 import Cuckoo
 import Testing
+@testable import Billing
 @testable import Core
 @testable import Shop
 
@@ -52,4 +53,17 @@ func mocksOfTwoModulesUseTheirOwnSameNamedType() {
     printer.printReceipt(Shop.Receipt(code: "A1"))
     #expect(archive.latest() == Core.Receipt(number: 7))
     verify(printer).printReceipt(equal(to: Shop.Receipt(code: "A1")))
+}
+
+// The target "Billing Kit" builds the module Billing, which declares a `Receipt` as Core does: the plugin reads its
+// files as Billing's, so Billing's mocks import its own `Receipt` by name.
+@Test(.cuckoo())
+func mocksOfARenamedTargetUseItsOwnSameNamedType() {
+    let sender = MockInvoiceSender()
+    stub(sender) { stub in
+        when(stub.send(any())).thenReturn(true)
+    }
+
+    #expect(sender.send(Billing.Receipt(total: 3)))
+    verify(sender).send(equal(to: Billing.Receipt(total: 3)))
 }
