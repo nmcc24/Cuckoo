@@ -86,10 +86,15 @@ the plugin with no entry it can generate fails with a message saying so, and so 
   that has the entry's name. The entry named after the test target mocks its dependencies among the package's own
   targets; another package's modules get an entry of their own, or are listed in `sources`. The plugin lists the target's own files, so this follows the target's membership, and
   tells the generator which module the files belong to, as the table form does. An Xcode project's entries list
-  their `sources`. An entry that sets `sources` is regenerated when any source file of the package or Xcode
-  project, or of the test target's dependencies, changes, since its patterns may match any of them. A file they
-  don't include, such as one in a folder or package outside them that a pattern reaches, isn't an input of the
-  build: editing it leaves the mocks stale until another change regenerates them.
+  their `sources`. An entry that sets `sources` is regenerated when a file its mocks can use changes, since its
+  patterns may match any of them: in a package, a file of the test target or of the package's targets it depends on,
+  directly or not, and of the entry's own module, which for the entry named after the test target is every direct
+  dependency; in an Xcode project, which doesn't say which targets a test target depends on, a file of any of the
+  project's targets or of the test target's package dependencies. A file they don't include, such as one in a
+  folder or package outside them that a pattern reaches, isn't an input of the build: editing it leaves the mocks
+  stale until another change regenerates them. So in a package, leave `sources`
+  out of an entry named after a dependency unless it picks some of the module's files: the entry then depends on
+  that module's files alone.
 - term `exclude`: Names of types not to mock, such as `["AppDelegate", "LegacyService"]`.
 - term `regex`: Mock only the protocols and classes whose name matches one of these regular expressions:
   `regex = ["Service$", "^Repository"]`. A single pattern needs no array: `regex = "Service$"`.
