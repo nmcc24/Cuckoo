@@ -1,0 +1,22 @@
+// The concrete store needs Foundation publicly, its protocol doesn't: the mocks import Foundation plainly.
+public import Foundation
+
+public struct Item: Equatable, Sendable {
+    public let name: String
+    public init(name: String) { self.name = name }
+}
+
+public struct Money: Equatable, Sendable {
+    public let cents: Int
+    public init(cents: Int) { self.cents = cents }
+}
+
+public protocol ItemStore {
+    func item(at index: Int) -> Item
+}
+
+public struct DefaultItemStore: ItemStore {
+    public let created: Date
+    public init(created: Date) { self.created = created }
+    public func item(at index: Int) -> Item { Item(name: "\(index)") }
+}
