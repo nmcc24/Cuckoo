@@ -447,6 +447,51 @@ struct ScopedImportsTests {
         #expect(shop.contains("@testable import Core\n"))
     }
 
+    /// A name means what the file can see: another module's type or a member typealias of the same name doesn't
+    /// stand for the SDK's, whose public import stays. A source's public import of one declaration stays public too.
+    @Test
+    func aNameTheFileCantSeeKeepsTheSDKImportPublic() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Date.swift": "public struct Date {}\n",
+                "Shop/Parser.swift": "struct Parser {\n    typealias URL = String\n}\n",
+                "Shop/Clock.swift": "public import Foundation\npublic protocol Clock {\n    func now() -> Date\n    func home() -> URL\n}\n",
+                "Shop/Timer.swift": "public import struct Foundation.TimeZone\npublic protocol Timer {\n    func zone() -> TimeZone\n}\n",
+            ],
+            splitModules: ["Core", "Shop"],
+            declarations: ["Core/Date.swift": "Core", "Shop/Parser.swift": "Shop", "Shop/Clock.swift": "Shop", "Shop/Timer.swift": "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("public import Foundation\n"))
+        #expect(shop.contains("public import struct Foundation.TimeZone\n"))
+        #expect(!shop.contains("Core"))
+    }
+
+    /// The standard library's global actor is no SDK type: a `@MainActor` mock naming nothing else unknown leaves the
+    /// source's SDK import plain.
+    @Test
+    func aMainActorMockKeepsAnUnusedSDKImportPlain() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Item.swift": "public struct Item {}\n",
+                "Shop/Screen.swift": "public import Foundation\n@MainActor public protocol Screen {\n    func show(_ title: String)\n}\npublic struct Stamp { public let date: Date }\n",
+            ],
+            splitModules: ["Core", "Shop"],
+            declarations: ["Core/Item.swift": "Core", "Shop/Screen.swift": "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("@MainActor"))
+        #expect(shop.contains("\nimport Foundation\n"))
+    }
+
     /// Swift requires a public import of the module of the type a typealias stands for, where it's a named type, as
     /// `Money` and not `[Money]`.
     @Test

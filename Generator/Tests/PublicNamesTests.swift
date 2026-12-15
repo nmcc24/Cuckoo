@@ -38,9 +38,10 @@ struct PublicNamesTests {
                 public func extra() -> Extended { fatalError() }
             }
             """)
-        // An extension counts as public, as far as the type it extends is: its own header names that type.
-        #expect(names.types == ["Element", "Shown", "PublicMock", "Extended"])
-        #expect(names.declared == ["InternalMock", "PublicMock", "Nested", "Proxy", "Element"])
+        // An extension counts as public, as far as the type it extends is: its own header names that type. `Element`
+        // is `Proxy`'s own.
+        #expect(names.types == ["Shown", "PublicMock", "Extended"])
+        #expect(names.declared == ["InternalMock", "PublicMock"])
     }
 
     @Test
@@ -52,7 +53,34 @@ struct PublicNamesTests {
             }
             """)
         #expect(names.values == ["Inlined"])
+        // Attribute names count as types: a custom attribute names a declaration.
         #expect(names.types == ["inlinable", "available"])
+    }
+
+    /// A generic parameter or member type means its declaration only inside it, so another member naming the same
+    /// type, `Data`, names an import's.
+    @Test
+    func namesDeclaredInsideADeclarationAreLocal() {
+        let names = PublicNames(in: """
+            public final class MockStore {
+                public typealias Key = String
+                public func put<Data>(_ value: Data, for key: Key) {}
+                public func read() -> Data { fatalError() }
+            }
+            """)
+        #expect(names.types == ["String", "Data"])
+        #expect(names.declared == ["MockStore"])
+    }
+
+    @Test
+    func conditionsOfIfConfigNameNothing() {
+        let names = PublicNames(in: """
+            #if canImport(UIKit)
+            public final class MockScreen: Screen {}
+            #endif
+            """)
+        #expect(names.types == ["Screen"])
+        #expect(names.values.isEmpty)
     }
 
     @Test
