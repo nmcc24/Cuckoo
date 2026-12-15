@@ -50,8 +50,11 @@ struct FileHeaderHandler {
         func spi(_ module: String) -> String {
             spiGroups[module, default: []].map { "@_spi(\($0)) " }.joined()
         }
+        // A source's import of one declaration, `class Foundation.NSArray`, takes its module's access level: Swift
+        // warns where two imports of a module have different ones.
+        let modules = Dictionary(sourceImports.map { ($0.description, $0.module) }) { first, _ in first }
         func access(_ module: String) -> String {
-            publicModules.contains(module) ? "public " : ""
+            publicModules.contains(modules[module] ?? module) ? "public " : ""
         }
         // A module imports once, with the strongest form asked for: testable, then public, then plain.
         let unconditionalImports = OrderedSet(
