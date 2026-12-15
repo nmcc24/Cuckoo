@@ -348,7 +348,7 @@ struct CuckoofileTests {
             configurationPath: Path(url.path(percentEncoded: false)),
             overriddenOutput: "/derived/GeneratedMocks.swift"
         )
-        #expect(modules.keys.sorted() == ["CuckooMainActorTestSources", "CuckooPluginTestSources", "CuckooTestSources"])
+        #expect(modules.keys.sorted() == ["CuckooMainActorTestSources", "CuckooPluginTestSources", "CuckooSplitMocks", "CuckooTestSources"])
         #expect(modules["CuckooPluginTestSources"]?.sources == nil)
         #expect(modules["CuckooMainActorTestSources"]?.sources == nil)
         #expect(modules["CuckooMainActorTestSources"]?.options.defaultIsolation == .globalActor("MainActor"))

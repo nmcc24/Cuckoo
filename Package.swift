@@ -126,14 +126,17 @@ let package = Package(
             name: "CuckooTests",
             dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooMocks"],
             path: "Tests",
-            exclude: ["Swift/Source", "Swift/Mocks", "Plugin/Source", "MainActor", "SingleFile"],
+            exclude: ["Swift/Source", "Swift/Mocks", "Plugin/Source", "MainActor", "SingleFile", "Split"],
             swiftSettings: swiftSettings
         ),
         // A test-only plugin generates every Cuckoofile module into one file, as the generator does for modules that
         // share an `output`, which merges the imports of all the sources.
         .target(
             name: "CuckooSingleFileMocks",
-            dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources"],
+            dependencies: [
+                "Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources",
+                "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay",
+            ],
             path: "Tests/SingleFile/Mocks",
             swiftSettings: swiftSettings,
             plugins: ["CuckooSingleFileTestPlugin"]
@@ -143,6 +146,25 @@ let package = Package(
             dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooSingleFileMocks"],
             path: "Tests/SingleFile",
             exclude: ["Mocks", "Plugin"],
+            swiftSettings: swiftSettings
+        ),
+        // An entry whose sources span three modules gets one mocks file per module, which must build without a
+        // warning: under `InternalImportsByDefault`, each import is public only where a public mock needs it. Swift 5
+        // mode with the upcoming features, as many apps' test targets are.
+        .target(name: "CuckooSplitCore", path: "Tests/Split/Core", swiftSettings: swiftSettings),
+        .target(name: "CuckooSplitShop", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Shop", swiftSettings: swiftSettings),
+        .target(name: "CuckooSplitPay", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Pay", swiftSettings: swiftSettings),
+        .target(
+            name: "CuckooSplitMocks",
+            dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay"],
+            path: "Tests/Split/Mocks",
+            swiftSettings: swiftSettings + [.swiftLanguageMode(.v5)],
+            plugins: ["CuckooPlugin"]
+        ),
+        .testTarget(
+            name: "CuckooSplitTests",
+            dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay", "CuckooSplitMocks"],
+            path: "Tests/Split/Tests",
             swiftSettings: swiftSettings
         ),
         .plugin(

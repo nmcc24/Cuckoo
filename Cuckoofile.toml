@@ -29,3 +29,9 @@ testableImports = ["Cuckoo", "CuckooMainActorTestSources"]
 
 [modules.CuckooMainActorTestSources.options]
 defaultIsolation = "MainActor"
+
+# One entry for three modules, so the plugin writes each module's mocks to a file of its own. The target builds them
+# with every warning an error, which an unused public import would be.
+[modules.CuckooSplitMocks]
+testableImports = ["CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay"]
+sources = { CuckooSplitCore = ["Tests/Split/Core/*.swift"], CuckooSplitShop = ["Tests/Split/Shop/*.swift"], CuckooSplitPay = ["Tests/Split/Pay/*.swift"] }
