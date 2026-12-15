@@ -79,9 +79,7 @@ struct CuckooPlugin: BuildToolPlugin {
             projectDir: context.package.directoryURL,
             configuration: configuration,
             derivedSourcesDir: context.pluginWorkDirectoryURL,
-            projectSources: context.package.targets
-                .compactMap { $0 as? SwiftSourceModuleTarget }
-                .flatMap { $0.sourceFiles.filter { $0.type == .source }.map(\.url) }
+            projectSources: reachableSources(of: target, in: context.package)
         )
     }
 }
@@ -96,6 +94,18 @@ private func declarationSources(of targets: [Target]) -> [ListedSource] {
         .flatMap { module in
             module.sourceFiles.filter { $0.type == .source }.map { ListedSource(swiftModule: module.moduleName, url: $0.url) }
         }
+}
+
+/// The Swift files of the package's own targets that `target`'s mocks can use: its own and those of the targets it
+/// depends on, directly or not. An entry's `sources` may name any file, but a mock of a type in a module the test
+/// target can't import doesn't compile, so the package's other targets, its other test targets among them, aren't
+/// inputs of the target's commands.
+private func reachableSources(of target: Target, in package: Package) -> [URL] {
+    let reachable = Set([target.id] + target.recursiveTargetDependencies.map(\.id))
+    return package.targets
+        .filter { reachable.contains($0.id) }
+        .compactMap { $0 as? SwiftSourceModuleTarget }
+        .flatMap { $0.sourceFiles.filter { $0.type == .source }.map(\.url) }
 }
 
 /// Whether a target depends on Cuckoo, as one that compiles mocks does.
@@ -331,8 +341,9 @@ private func commandsPerModule(
             // The Cuckoofile is named outright, so the generator doesn't depend on finding it through `PROJECT_DIR`.
             arguments: ["--configuration", configurationURL.path(percentEncoded: false)] + listing.arguments + declarations.arguments,
             environment: environment.compactMapValues { $0 },
-            // An entry that lists its own `sources` may read any of the project's files, so the command depends on all
-            // of them; otherwise editing one wouldn't regenerate the mocks.
+            // An entry that lists its own `sources` may read any file its mocks can use, so the command depends on all
+            // of them, `projectSources`: otherwise editing one wouldn't regenerate the mocks. In an Xcode project,
+            // which doesn't say which targets a test target depends on, those are every target's files.
             inputFiles: [configurationURL] + listing.inputFiles + declarations.inputFiles + sourceModule.sources
                 + (listsOwnSources ? projectSources : []),
             outputFiles: [outputURL] + moduleOutputs.map(\.url)
