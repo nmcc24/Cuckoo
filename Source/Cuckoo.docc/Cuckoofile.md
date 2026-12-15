@@ -154,6 +154,14 @@ out with `exclude`, or mock a protocol that doesn't refine it.
 
 The generated file always imports `Cuckoo`.
 
+Where the mocks are public, as those of public types are, an import is `public` only where a public declaration of
+the mocks uses the module: Swift warns about a `public import` that none uses, such as a source's `public import
+SwiftUI` that only the protocol's concrete type needs. A module of the `sources` is public where the mocks name one of
+its types, also through a typealias of one. Another module, such as the SDK's, stays public where they name a type
+that neither the standard library nor the `sources`' modules declare, which may be that module's. The build plugin
+knows every type of the modules it passes; elsewhere, a type of a module's file that `sources` doesn't list is known
+only where a source imports that module publicly.
+
 ### Output
 
 - term `output`: Where to write the module's mocks. A path with a file extension is one file; modules with the

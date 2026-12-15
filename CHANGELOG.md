@@ -21,6 +21,13 @@
   project, a target is matched by its product's name, which `PRODUCT_NAME` sets, and one renamed with
   `PRODUCT_MODULE_NAME` alone by the files the `sources` table lists for it.
   Cuckoo 2 had one entry per module, so it never met this.
+- Public mocks no longer warn about unused public imports under `InternalImportsByDefault`. An import is public
+  only where a public declaration of the mocks uses its module: a type they name in a signature, not in a body, also
+  through a typealias of one. A testable module of the entry whose types no public mock names, a source's public
+  import that only the protocol's concrete type needs, and every scoped import of such a module stay plain. A module
+  the generator doesn't know the types of, such as SwiftUI, stays public only where a public mock names a type that
+  neither the standard library nor the entry's modules declare. A source's import of one declaration, such as
+  `import class Foundation.NSArray`, takes its module's access level, as Swift warns where two differ.
 
 ## 3.0.0-beta.6
 
