@@ -1,7 +1,8 @@
-# The Xcode project CI builds to cover the plugin's Xcode entry point: three frameworks, each with a test target whose
-# Cuckoofile entry lists its sources, one of them named with a space. Ledger and LedgerTests use synchronized folders,
-# the default for a new Xcode project, whose files Xcode reads from disk: CI adds a file to each and builds again. XApp.xcodeproj is generated from this file
-# with XcodeGen (`xcodegen` in this folder); regenerate it after changing this file.
+# The Xcode project CI builds to cover the plugin's Xcode entry point: frameworks with test targets whose Cuckoofile
+# entries list their sources, one of them named with a space, and a framework named unlike its module. Ledger and
+# LedgerTests use synchronized folders, the default for a new Xcode project, whose files Xcode reads from disk: CI
+# adds a file to each and builds again. XApp.xcodeproj is generated from this file with XcodeGen (`xcodegen` in this
+# folder); regenerate it after changing this file.
 name: XApp
 options:
   deploymentTarget: {macOS: "14.0"}
@@ -21,6 +22,36 @@ targets:
     settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: org.cuckoo.fixture.shop, ENABLE_TESTABILITY: "YES"}}
     dependencies:
       - target: Core
+  # Named unlike its module, Billing, which PRODUCT_NAME sets, as the docs advise: Xcode doesn't find a module
+  # renamed with PRODUCT_MODULE_NAME alone.
+  Billing Kit:
+    type: framework
+    platform: macOS
+    sources: [Billing]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: org.cuckoo.fixture.billing, PRODUCT_NAME: Billing, ENABLE_TESTABILITY: "YES"}}
+    dependencies:
+      - target: Core
+  Orders:
+    type: framework
+    platform: macOS
+    sources: [Orders]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: org.cuckoo.fixture.orders, ENABLE_TESTABILITY: "YES"}}
+    dependencies:
+      - target: Billing Kit
+  OrdersTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [OrdersTests]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: org.cuckoo.fixture.orderstests}}
+    dependencies:
+      - target: Orders
+      - target: Billing Kit
+      - target: Core
+      - package: Cuckoo
+        product: Cuckoo
+    buildToolPlugins:
+      - plugin: CuckooPlugin
+        package: Cuckoo
   Core:
     type: framework
     platform: macOS
@@ -63,6 +94,7 @@ targets:
     dependencies:
       - target: Shop
       - target: Core
+      - target: Billing Kit
       - package: Cuckoo
         product: Cuckoo
     buildToolPlugins:
@@ -70,10 +102,10 @@ targets:
         package: Cuckoo
 schemes:
   XApp:
-    build: {targets: {Shop: all, Shop Tests: [test], Core: all, CoreTests: [test], Ledger: all, LedgerTests: [test]}}
-    test: {targets: [Shop Tests, CoreTests, LedgerTests]}
+    build: {targets: {Shop: all, Shop Tests: [test], Core: all, CoreTests: [test], Ledger: all, LedgerTests: [test], Billing Kit: all, Orders: all, OrdersTests: [test]}}
+    test: {targets: [Shop Tests, CoreTests, LedgerTests, OrdersTests]}
   # Builds Shop's tests without the other test targets, so one that got another's mocks fails to build. They
-  # also mock Core, which Xcode builds as their dependency.
+  # also mock Core and Billing Kit, which Xcode builds as their dependencies.
   ShopOnly:
     build: {targets: {Shop: all, Shop Tests: [test]}}
     test: {targets: [Shop Tests]}
