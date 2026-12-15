@@ -3,15 +3,16 @@
 /// Generated code that names only these and the types of known modules uses no other module in its public
 /// declarations.
 ///
-/// The types are what `scripts/standard-library-names.sh` prints with each supported toolchain (Swift 6.2 to 6.4).
-/// A type a later Swift adds and this list lacks only keeps an import public, which then warns as unused.
+/// The types are what `scripts/standard-library-names.sh` prints with each supported toolchain (Swift 6.2 to 6.4):
+/// run it again when a Swift version is added. The keywords and attributes are kept by hand. A name these lack only
+/// keeps an import public, which then warns as unused.
 enum StandardLibrary {
     static let names: Set<String> = types.union(keywords).union(attributes)
 
     private static let keywords: Set<String> = ["Any", "Self"]
 
-    /// The attributes that aren't declarations, which an attribute's name otherwise is: a global actor, a property
-    /// wrapper, a result builder or a macro.
+    /// Built-in attributes that mocks may carry. Any other attribute's name counts as a declaration's, as a global
+    /// actor's, a property wrapper's, a result builder's or a macro's is.
     private static let attributes: Set<String> = [
         "autoclosure", "available", "backDeployed", "concurrent", "convention", "diagnose", "discardableResult",
         "dynamicCallable", "dynamicMemberLookup", "escaping", "frozen", "globalActor", "inlinable", "isolated",
@@ -56,28 +57,30 @@ enum StandardLibrary {
         "KeyedEncodingContainer", "KeyedEncodingContainerProtocol", "LazyCollection", "LazyCollectionProtocol",
         "LazyDropWhileCollection", "LazyDropWhileSequence", "LazyFilterCollection", "LazyFilterSequence",
         "LazyMapCollection", "LazyMapSequence", "LazyPrefixWhileCollection", "LazyPrefixWhileSequence",
-        "LazySequence", "LazySequenceProtocol", "LosslessStringConvertible", "MainExecutor", "ManagedBufferPointer",
-        "MemoryLayout", "Mirror", "MirrorPath", "MutableCollection", "MutableRawSpan", "MutableRef", "MutableSpan",
-        "Never", "Numeric", "ObjectIdentifier", "OpaquePointer", "OptionSet", "Optional", "OutputRawSpan",
-        "OutputSpan", "PartialAsyncTask", "PartialKeyPath", "PartialRangeFrom", "PartialRangeThrough",
-        "PartialRangeUpTo", "PlatformExecutorFactory", "PlaygroundQuickLook", "PrefixSequence",
-        "RandomAccessCollection", "RandomNumberGenerator", "Range", "RangeExpression", "RangeReplaceableCollection",
-        "RangeSet", "RawRepresentable", "RawSpan", "Ref", "ReferenceID", "ReferenceWritableKeyPath", "Regex",
-        "RegexComponent", "RegexRepetitionBehavior", "RegexSemanticLevel", "RegexWordBoundaryKind", "Repeated",
-        "Result", "ReversedCollection", "RunLoopExecutor", "SIMD", "SIMD16", "SIMD2", "SIMD3", "SIMD32", "SIMD4",
-        "SIMD64", "SIMD8", "SIMDMask", "SIMDScalar", "SIMDStorage", "SchedulingExecutor", "Sendable",
-        "SendableMetatype", "Sequence", "SerialExecutor", "Set", "SetAlgebra", "SetIndex", "SetIterator",
-        "SignedInteger", "SignedNumeric", "SingleValueDecodingContainer", "SingleValueEncodingContainer", "Slice",
-        "Span", "StaticBigInt", "StaticString", "StrideThrough", "StrideThroughIterator", "StrideTo",
-        "StrideToIterator", "Strideable", "String", "StringInterpolationProtocol", "StringLiteralType",
-        "StringProtocol", "Substring", "SuspendingClock", "SystemRandomNumberGenerator", "Task", "TaskExecutor",
-        "TaskGroup", "TaskPriority", "TextOutputStream", "TextOutputStreamable", "ThrowingDiscardingTaskGroup",
-        "ThrowingTaskGroup", "UInt", "UInt128", "UInt16", "UInt32", "UInt64", "UInt8", "UTF16", "UTF32", "UTF8",
-        "UTF8Span", "UnboundedRange", "UnfoldFirstSequence", "UnfoldSequence", "Unicode", "UnicodeCodec",
-        "UnicodeDecodingResult", "UnicodeScalar", "UnicodeScalarType", "UniqueArray", "UniqueBox",
-        "UnkeyedDecodingContainer", "UnkeyedEncodingContainer", "Unmanaged", "UnownedJob", "UnownedSerialExecutor",
-        "UnownedTaskExecutor", "UnsafeBufferPointer", "UnsafeConcurrentValue", "UnsafeContinuation",
-        "UnsafeCurrentTask", "UnsafeMutableBufferPointer", "UnsafeMutablePointer", "UnsafeMutableRawBufferPointer",
+        "LazySequence", "LazySequenceProtocol", "LosslessStringConvertible", "MainActor", "MainExecutor",
+        "ManagedBuffer", "ManagedBufferPointer", "MemoryLayout", "Mirror", "MirrorPath", "MutableCollection",
+        "MutableRawSpan", "MutableRef", "MutableSpan", "Never", "Numeric", "ObjectIdentifier", "OpaquePointer",
+        "OptionSet", "Optional", "OutputRawSpan", "OutputSpan", "PartialAsyncTask", "PartialKeyPath",
+        "PartialRangeFrom", "PartialRangeThrough", "PartialRangeUpTo", "PlatformExecutorFactory",
+        "PlaygroundQuickLook", "PrefixSequence", "RandomAccessCollection", "RandomNumberGenerator", "Range",
+        "RangeExpression", "RangeReplaceableCollection", "RangeSet", "RawRepresentable", "RawSpan", "Ref",
+        "ReferenceID", "ReferenceWritableKeyPath", "Regex", "RegexComponent", "RegexRepetitionBehavior",
+        "RegexSemanticLevel", "RegexWordBoundaryKind", "Repeated", "Result", "ReversedCollection", "RunLoopExecutor",
+        "SIMD", "SIMD16", "SIMD2", "SIMD3", "SIMD32", "SIMD4", "SIMD64", "SIMD8", "SIMDMask", "SIMDScalar",
+        "SIMDStorage", "SchedulingExecutor", "Sendable", "SendableMetatype", "Sequence", "SerialExecutor", "Set",
+        "SetAlgebra", "SetIndex", "SetIterator", "SignedInteger", "SignedNumeric", "SingleValueDecodingContainer",
+        "SingleValueEncodingContainer", "Slice", "Span", "StaticBigInt", "StaticString", "StrideThrough",
+        "StrideThroughIterator", "StrideTo", "StrideToIterator", "Strideable", "String",
+        "StringInterpolationProtocol", "StringLiteralType", "StringProtocol", "Substring", "SuspendingClock",
+        "SystemRandomNumberGenerator", "Task", "TaskExecutor", "TaskGroup", "TaskLocal", "TaskPriority",
+        "TextOutputStream", "TextOutputStreamable", "ThrowingDiscardingTaskGroup", "ThrowingTaskGroup", "UInt",
+        "UInt128", "UInt16", "UInt32", "UInt64", "UInt8", "UTF16", "UTF32", "UTF8", "UTF8Span", "UnboundedRange",
+        "UnboundedRange_", "UnfoldFirstSequence", "UnfoldSequence", "Unicode", "UnicodeCodec",
+        "UnicodeDecodingResult", "UnicodeScalar", "UnicodeScalarType", "UnimplementedMainExecutor",
+        "UnimplementedTaskExecutor", "UniqueArray", "UniqueBox", "UnkeyedDecodingContainer",
+        "UnkeyedEncodingContainer", "Unmanaged", "UnownedJob", "UnownedSerialExecutor", "UnownedTaskExecutor",
+        "UnsafeBufferPointer", "UnsafeConcurrentValue", "UnsafeContinuation", "UnsafeCurrentTask",
+        "UnsafeMutableBufferPointer", "UnsafeMutablePointer", "UnsafeMutableRawBufferPointer",
         "UnsafeMutableRawPointer", "UnsafePointer", "UnsafeRawBufferPointer", "UnsafeRawPointer", "UnsafeSendable",
         "UnsafeThrowingContinuation", "UnsignedInteger", "Void", "WritableKeyPath", "Zip2Sequence",
     ]
