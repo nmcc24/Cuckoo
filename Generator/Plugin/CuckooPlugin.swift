@@ -129,7 +129,8 @@ private func isSwiftSource(_ file: File) -> Bool {
 }
 
 /// The module name Xcode gives a target unless `PRODUCT_MODULE_NAME` sets another, which the plugin can't see: its
-/// name with each character a Swift identifier can't have replaced by `_`, and `_` before a leading digit.
+/// name with each character a Swift identifier can't have replaced by `_`, and `_` before a leading digit. The
+/// generator puts a target whose files the Cuckoofile's `sources` table lists in that table's module instead.
 private func defaultModuleName(of name: String) -> String {
     let name = String(name.map { $0.isLetter || $0.isNumber || $0 == "_" ? $0 : "_" })
     return name.first?.isNumber == true ? "_" + name : name
