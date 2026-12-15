@@ -71,9 +71,12 @@ the plugin with no entry it can generate fails with a message saying so, and so 
   name Xcode gives the target's name), which the generator reads only for the names they declare. Those files
   aren't inputs of the build step, so a same-named type added to another module shows in the mocks when the
   entry's own files or the list of files change. Run by hand, list the file declaring the module's own type. A
-  member a mock inherits from another module's protocol is written as that protocol writes it, so it can't name
-  a type that the mock's own module also declares. A single output file imports every module: there, give such
-  modules an entry each.
+  member a mock inherits from another module's protocol or class names that module's types: where another module
+  declares the same name, the generator writes it qualified, `Core.Receipt`. A module that also declares a type of
+  its own name can't be named in front of its types, in your code or the mocks, so the generator warns and writes
+  them as the member does; nor can a name the module takes from another import, such as Foundation's, which the
+  member then writes qualified itself. A single output file imports every module: there, give such modules an
+  entry each.
 
   In a package, the build plugin lets you leave `sources` out to mock the files of the test target's dependency
   that has the entry's name. The entry named after the test target mocks its dependencies among the package's own

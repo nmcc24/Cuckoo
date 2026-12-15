@@ -19,6 +19,11 @@
   the entry's other modules. Where a module's files import another module declaring the same name, the mocks import
   the module's own type by name, which the plugin finds in the files of the modules it can see. Cuckoo 2 had one
   entry per module, so it never met this.
+- A mock that inherits a member from another module's protocol or class, which names a type that the mock's own
+  module also declares, compiles: the generator writes the inherited module's type qualified, `Core.Receipt`, in the
+  member, its stubbing and verification, also inside generic arguments, closures, `where` clauses, typealiases,
+  typed throws and an override's default values. A module that declares a type of its own name can't be named so:
+  the generator warns and leaves its names as written.
 
 ## 3.0.0-beta.6
 
