@@ -229,6 +229,25 @@ final class Generator {
         return (expanded, warnings)
     }
 
+    /// The plugin's declaration files, with a module the `sources` table names for one of its files in place of the
+    /// name the plugin gave it. In an Xcode project the plugin can only guess a target's module from its name, which
+    /// `PRODUCT_MODULE_NAME` can change: a file the table lists under `Payments` puts all of its target's files,
+    /// guessed as `Payments_Feature`, in `Payments`. A guess that is itself one of the table's modules is kept.
+    static func declarationSources(_ sources: [Module.PluginSource], namedBy swiftModules: [String: String]) -> [Module.PluginSource] {
+        let tableModules = Set(swiftModules.values)
+        var renamed: [String: String] = [:]
+        for source in sources {
+            guard let guessed = source.swiftModule, !tableModules.contains(guessed), renamed[guessed] == nil,
+                  let named = swiftModules[source.path.standardRawValue] else { continue }
+            renamed[guessed] = named
+        }
+        guard !renamed.isEmpty else { return sources }
+        return sources.map { source in
+            guard let named = source.swiftModule.flatMap({ renamed[$0] }) else { return source }
+            return Module.PluginSource(path: source.path, swiftModule: named)
+        }
+    }
+
     private static func prepare(_ module: Module) async throws -> PreparedModule {
         let (expandedSources, warnings) = expandSources(of: module)
         for warning in warnings {
@@ -303,7 +322,8 @@ final class Generator {
         // import, which the build plugin passes the files of: a module's own type hides an import's of its name.
         let entryModules = Set(swiftModules.values)
         let listedPaths = Set(sortedInputPathValues)
-        let ownTypes = await module.declarationSources
+        let declarationSources = declarationSources(module.declarationSources, namedBy: swiftModules)
+        let ownTypes = await declarationSources
             .filter { source in source.swiftModule.map(entryModules.contains) == true && !listedPaths.contains(source.path.standardRawValue) }
             .concurrentMap { source -> (module: String, types: [TopLevelType]) in
                 (source.swiftModule ?? "", (try? String(contentsOf: source.path.url, encoding: .utf8)).map(Crawler.topLevelTypes(in:)) ?? [])
@@ -314,7 +334,7 @@ final class Generator {
             .subtracting(entryModules)
         // Most files of an imported module declare none of the names, which a look at their words tells without
         // parsing them.
-        let moduleTypes = await module.declarationSources
+        let moduleTypes = await declarationSources
             .filter { source in source.swiftModule.map(importedModules.contains) == true }
             .concurrentMap { source -> (module: String, types: [TopLevelType]) in
                 guard let text = try? String(contentsOf: source.path.url, encoding: .utf8), mayDeclare(ownNames, in: text) else {
