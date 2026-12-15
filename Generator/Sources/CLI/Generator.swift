@@ -323,10 +323,16 @@ final class Generator {
                 return (source.swiftModule ?? "", Crawler.topLevelTypes(in: text).filter { ownNames.contains($0.name) })
             }
             .reduce(into: ownTypes) { types, file in types[file.module, default: []] += file.types }
-        let flatMappedFiles = withoutDescendants(
+        let unqualifiedFiles = withoutDescendants(
             of: crawled.reduce(into: Set<String>()) { $0.formUnion($1.unmockedProtocols) },
             in: crawled.map { $0.file.flatMappingMemberContainers() }
         )
+        // A member a mock in another module's file inherits names its own module's types.
+        let qualification = ModuleQualification.qualifying(unqualifiedFiles, swiftModules: swiftModules, moduleTypes: moduleTypes, nominalTypes: declaredNames.nominalTypes)
+        for warning in qualification.warnings {
+            printToStandardError("warning: cuckoo: \(warning)\n")
+        }
+        let flatMappedFiles = qualification.files
         for warning in duplicateDeclarationWarnings(flatMappedFiles) {
             printToStandardError("warning: cuckoo: \(warning)\n")
         }
