@@ -49,8 +49,8 @@ struct ClassTest {
         #expect(try await mock.withAsyncThrows() == 2)
     }
 
-    /// A task the closure starts inherits its task-locals, but a mock it creates after `createMock` returns gets a
-    /// manager of its own.
+    /// A mock that a task the closure starts creates after `createMock` returns gets a manager of its own. (Before
+    /// iOS 18 and macOS 15, such a task doesn't see `createMock`'s manager at all.)
     @Test
     func mockCreatorKeepsMocksALaterTaskCreatesSeparate() async {
         let (gate, open) = AsyncStream.makeStream(of: Void.self)

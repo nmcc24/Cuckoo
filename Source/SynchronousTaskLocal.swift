@@ -9,7 +9,10 @@ import Darwin
 /// bound. Swift 6.0 replaced the trap with a copy, and a Debug build calls the system's own copy of `withValue`, so
 /// a mock called from a task group's body crashed there. On those systems the value is bound in a thread-local
 /// instead: a synchronous call can't move to another thread, so the code it runs sees the value as it would the
-/// task-local. Only a task started inside the call misses it, since a thread-local isn't inherited.
+/// task-local. The differences there: a task started inside the call doesn't inherit the value; code that spins the
+/// run loop inside the call, such as XCTest's `wait(for:)`, lets other jobs on the thread see it; and a task-local
+/// binding nested inside the call, such as a default implementation's own `CuckooConfiguration.$current.withValue`,
+/// doesn't win over it.
 final class SynchronousTaskLocal<Value: Sendable>: Sendable {
     private let taskLocal: TaskLocal<Value>
     #if canImport(Darwin)
@@ -43,11 +46,11 @@ final class SynchronousTaskLocal<Value: Sendable>: Sendable {
         #if canImport(Darwin)
         if #unavailable(macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2) {
             let box = Box(value)
-            let previous = pthread_getspecific(threadKey)
-            pthread_setspecific(threadKey, Unmanaged.passUnretained(box).toOpaque())
-            defer { pthread_setspecific(threadKey, previous) }
             return try withExtendedLifetime(box) {
-                try operation()
+                let previous = pthread_getspecific(threadKey)
+                pthread_setspecific(threadKey, Unmanaged.passUnretained(box).toOpaque())
+                defer { pthread_setspecific(threadKey, previous) }
+                return try operation()
             }
         }
         #endif

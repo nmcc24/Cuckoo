@@ -7,6 +7,9 @@ import Testing
 /// macOS 14, tvOS 17 and watchOS 10 traps on a synchronous task-local binding there, which these crashed on before
 /// the runtime bound its own values in a thread-local on those systems. Newer systems never trapped, so these tests
 /// guard the fix only when run on one of the older ones.
+///
+/// The suite's default values make its mocks keep the defaults of the scope they were created in, so a default
+/// implementation runs inside a binding of them, which it skips when there are none.
 @Suite(.cuckoo(defaultValues: TaskGroupBodyTests.fortyTwo))
 struct TaskGroupBodyTests {
     static let fortyTwo: DefaultValues = {
@@ -39,7 +42,7 @@ struct TaskGroupBodyTests {
     }
 
     /// An unstubbed call answers with the scope's default value and reports the failure, and a default
-    /// implementation gets the mock's default values.
+    /// implementation gets the mock's default values, sync and async.
     @Test
     func unstubbedCallAndDefaultImplementation() async {
         let failures = Locked(0)
@@ -52,12 +55,13 @@ struct TaskGroupBodyTests {
 
         let counts = await CuckooConfiguration.$current.withValue(configuration) {
             await withTaskGroup(of: Int.self) { group in
-                (unstubbed.count(characters: "a"), withDefault.count(characters: "a"))
+                (unstubbed.count(characters: "a"), withDefault.count(characters: "a"), await withDefault.asyncProperty)
             }
         }
 
         #expect(counts.0 == 42)
         #expect(counts.1 == 42)
+        #expect(counts.2 == 42)
         #expect(failures.withLock { $0 } == 1)
     }
 
@@ -71,5 +75,20 @@ struct TaskGroupBodyTests {
         }
 
         #expect(mock.readOnlyProperty == "a")
+    }
+
+    /// The `async` `withStaticStubs` doesn't trap there, unlike the synchronous one.
+    @Test
+    func asyncStaticStubsScope() async {
+        let count = await withTaskGroup(of: Void.self) { _ in
+            await withStaticStubs {
+                stub(MockStaticFactory.self) { stub in
+                    when(stub.count.get).thenReturn(3)
+                }
+                return MockStaticFactory.count
+            }
+        }
+
+        #expect(count == 3)
     }
 }
