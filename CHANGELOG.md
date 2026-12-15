@@ -25,7 +25,8 @@
   through a typealias of one. A testable module of the entry whose types no public mock names, a source's public
   import that only the protocol's concrete type needs, and every scoped import of such a module stay plain. A module
   the generator doesn't know the types of, such as SwiftUI, stays public only where a public mock names a type that
-  neither the standard library nor the entry's modules declare. A source's import of one declaration, such as
+  neither the standard library nor the entry's modules declare, and every import stays public where a value they
+  name, such as a default argument's, is unknown. A source's import of one declaration, such as
   `import class Foundation.NSArray`, takes its module's access level, as Swift warns where two differ.
 
 ## 3.0.0-beta.6

@@ -155,9 +155,10 @@ Where the mocks are public, as those of public types are, an import is `public` 
 the mocks uses the module: Swift warns about a `public import` that none uses, such as a source's `public import
 SwiftUI` that only the protocol's concrete type needs. A module of the `sources` is public where the mocks name one of
 its types, also through a typealias of one. Another module, such as the SDK's, stays public where they name a type
-that neither the standard library nor the `sources`' modules declare, which may be that module's. The build plugin
-knows every type of the modules it passes; elsewhere, a type of a module's file that `sources` doesn't list is known
-only where a source imports that module publicly.
+that neither the standard library nor the `sources`' modules declare, which may be that module's, and every import
+stays public where a value the declarations name, such as a default argument's, is unknown. The build plugin passes
+every file of the modules it can see. Outside it, only the files `sources` lists are read, so a module that a source
+imports publicly stays public where the mocks name a type it may declare in another file.
 
 ### Output
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Installs the CuckooTests scheme, which runs the runtime tests (`CuckooTests` and `CuckooSingleFileTests`) with
-# `xcodebuild` without building the generator and its tests for the destination, as `Cuckoo-Package` would.
+# Installs the CuckooTests scheme, which runs the runtime tests (`CuckooTests`, `CuckooSingleFileTests` and
+# `CuckooSplitTests`) with `xcodebuild` without building the generator and its tests for the destination, as `Cuckoo-Package` would.
 #
 #   scripts/install-scheme.sh
 #   xcodebuild test -scheme CuckooTests -skipPackagePluginValidation -destination ...
