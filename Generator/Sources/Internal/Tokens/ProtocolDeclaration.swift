@@ -307,7 +307,7 @@ struct ProtocolDeclaration: ContainerToken, HasEnclosingCompilationConditions {
     /// The members with `transform` applied to every parameter type of their methods, initializers and subscripts,
     /// given the names their own generic parameters shadow, and `text` to their constraints. With `results`, also to
     /// result and property types, which a function type expansion leaves alone: those compile through the typealias.
-    private static func rewritingTypes(
+    static func rewritingTypes(
         in members: [any Token],
         results: Bool = true,
         text: @escaping (String) -> String,
