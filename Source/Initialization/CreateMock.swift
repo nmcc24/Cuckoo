@@ -17,7 +17,7 @@ public func createMock<MOCK: ClassMock>(
     let stubbing = MOCK.CuckooStubbing(manager: manager)
     let preconfigured = MockManager.Preconfigured(manager: manager, mockType: ObjectIdentifier(MOCK.self))
     defer { preconfigured.isOpen.withLock { $0 = false } }
-    return MockManager.$preconfigured.withValue(preconfigured) {
+    return MockManager.preconfigured.withValue(preconfigured) {
         configuration(builder, stubbing)
     }
 }

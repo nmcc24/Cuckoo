@@ -2,7 +2,7 @@
 /// once every matcher for the call accepted it, and the stub or `verify` doing the matching took the call.
 final class PendingCaptures: Sendable {
     /// The captures of the matching in progress. Without one, a captor captures at once.
-    @TaskLocal static var current: PendingCaptures?
+    static let current = SynchronousTaskLocal(TaskLocal<PendingCaptures?>(wrappedValue: nil))
 
     private let captures = Locked<[() -> Void]>([])
 
@@ -23,7 +23,7 @@ final class PendingCaptures: Sendable {
     /// Runs `matching`, holding back the captures it makes, and returns them with its result.
     static func collecting<Result>(_ matching: () -> Result) -> (Result, PendingCaptures) {
         let pending = PendingCaptures()
-        let result = $current.withValue(pending) {
+        let result = current.withValue(pending) {
             matching()
         }
         return (result, pending)

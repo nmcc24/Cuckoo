@@ -67,7 +67,7 @@ public final class MockManager: Sendable {
         self.hasParent = hasParent
         self.isStatic = isStatic
         self.creatingTest = CreatingTest.current
-        self.creatingDefaultValues = CuckooConfiguration.current.defaultValues
+        self.creatingDefaultValues = CuckooConfiguration.scoped.value.defaultValues
     }
 
     /// Records the call and decides how to answer it. Crashes if the call can't be answered.
@@ -156,7 +156,7 @@ public final class MockManager: Sendable {
     /// The current configuration, with the default values of the scope the mock was created in for the types the
     /// current scope doesn't register.
     private var configurationWithCreatingDefaults: CuckooConfiguration {
-        var configuration = CuckooConfiguration.current
+        var configuration = CuckooConfiguration.scoped.value
         configuration.defaultValues = configuration.defaultValues.withFallback(creatingDefaultValues)
         return configuration
     }
@@ -166,7 +166,7 @@ public final class MockManager: Sendable {
     /// tuple's elements, which a generic `OUT` can't name, a new `…Stub` of a mocked protocol, or a value of one of
     /// the sources' own types.
     private func unstubbedValue<OUT>(failure: String, generated: () -> Any?) -> OUT {
-        let value = CuckooConfiguration.$current.withValue(configurationWithCreatingDefaults) {
+        let value = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
             DefaultValueRegistry.unstubbedValue(for: OUT.self) ?? generated() as? OUT
         }
         guard let value else {
@@ -224,7 +224,7 @@ public final class MockManager: Sendable {
             guard !creatingDefaultValues.isEmpty else {
                 return try defaultCall()
             }
-            let result: Result<OUT, ERROR> = CuckooConfiguration.$current.withValue(configurationWithCreatingDefaults) {
+            let result: Result<OUT, ERROR> = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
                 do throws(ERROR) {
                     return .success(try defaultCall())
                 } catch {
