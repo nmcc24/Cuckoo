@@ -24,8 +24,8 @@
 - In a package, a Cuckoofile entry that lists its own `sources` depends only on the files its mocks can use: the
   test target's, and those of the package's targets it depends on, directly or not. It depended on every file of the
   package, other test targets included, which made each plugin command's line in Xcode's build log, where Xcode
-  prints every input, grow with the whole package. The Cuckoofile article says that an entry named after a dependency
-  needs no `sources` in a package.
+  prints every input, grow with the whole package. Getting Started says how to keep a log formatter from stalling on
+  such a line, and that an entry named after a dependency needs no `sources` in a package.
 
 ## 3.0.0-beta.6
 

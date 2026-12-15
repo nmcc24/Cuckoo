@@ -48,10 +48,22 @@ the plugin the first time it runs; on CI, pass `-skipPackagePluginValidation` to
 `CuckooPlugin` generates one file of mocks per module the test target depends on, from the Cuckoofile entry with
 that module's name, plus one from the entry named after the test target itself. Each file is its own build step, so
 a change in one module regenerates and recompiles only that module's mocks, and the steps run in parallel. An entry
-that lists its own `sources` is the exception: it may read any file, so a change to any of them regenerates it.
+that lists its own `sources` is the exception: it may read any file its mocks can use, so a change to any of them
+regenerates it. In a package, leave `sources` out of an entry named after one of the test target's dependencies: the
+plugin passes that module's files itself, and the entry then depends on those alone.
 An entry whose files belong to several modules, the test target's own or one with a table of `sources`, gets one
 file per module, which imports only that module and what its files import. The plugin also passes the files of the
 modules it can see, which the generator reads only for the names of their types.
+
+Xcode prints each package target's plugin commands, with every file they read, on one line of the build log, which
+can run to hundreds of kilobytes. Some log formatters take minutes on such a line: xcbeautify's time on it grows with
+the square of its length. If one stalls after "Process build tool plug-in results" while `xcodebuild` is idle,
+shorten long lines before it, and keep the full log apart, where a long test failure or diagnostic it cuts stays
+whole:
+
+```sh
+set -o pipefail && xcodebuild test … | tee xcodebuild.log | awk '{ print substr($0, 1, 4000); fflush() }' | xcbeautify
+```
 
 A release's plugin runs a prebuilt generator, on macOS and on Linux (x86_64 and arm64), so your build doesn't compile
 swift-syntax: a release doesn't even declare the generator's dependencies, so its swift-syntax doesn't constrain the
