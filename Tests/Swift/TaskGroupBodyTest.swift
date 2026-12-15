@@ -75,7 +75,8 @@ struct TaskGroupBodyTests {
     @Test
     func asyncStaticStubsScope() async {
         let count = await withTaskGroup(of: Void.self) { _ in
-            await withStaticStubs {
+            // An async closure, or the synchronous overload is picked.
+            await withStaticStubs { () async -> Int in
                 stub(MockStaticFactory.self) { stub in
                     when(stub.count.get).thenReturn(3)
                 }
