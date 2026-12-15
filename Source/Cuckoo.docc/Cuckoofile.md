@@ -68,11 +68,14 @@ the plugin with no entry it can generate fails with a message saying so, and so 
   means in each module's mocks what it means in that module's code. Where a module's files import another module
   that declares the same name, the module's own type is imported by name: the build plugin passes the files of
   every module it can see (the test target's package dependencies, and an Xcode project's targets, by the module
-  name Xcode gives the target's name), which the generator reads only for the names they declare. The plugin
-  can't read an Xcode target's build settings, so a target renamed with `PRODUCT_MODULE_NAME` gets its module
-  from the `sources` table: a target holding a file the table lists under `Payments` is `Payments`, whatever its
-  name. A renamed target the entry only imports isn't matched, so its same-named type can stay ambiguous: name
-  the target after its module, or list the file declaring that type in the table under its module. Those files
+  name Xcode gives the target's product name), which the generator reads only for the names they declare. A target whose
+  `PRODUCT_NAME` is `Payments`, which `PRODUCT_MODULE_NAME` follows by default, is `Payments`, whatever the target is
+  called. Separate targets that share a `PRODUCT_NAME`, such as one per platform, are read as one module, so a type that
+  only one of them declares can be imported by name where the other is built: declare it in a file both build, or give
+  the targets their own `PRODUCT_NAME`. The plugin can't read the other build settings, so a target renamed with
+  `PRODUCT_MODULE_NAME` alone gets its module from the `sources` table: a target holding a file the table lists under
+  `Payments` is `Payments`. One the entry only imports isn't matched, so its same-named type can stay ambiguous: set its
+  `PRODUCT_NAME` to the module's name, or list the file declaring that type in the table under its module. Those files
   aren't inputs of the build step, so a same-named type added to another module shows in the mocks when the
   entry's own files or the list of files change. Run by hand, list the file declaring the module's own type. A
   member a mock inherits from another module's protocol is written as that protocol writes it, so it can't name

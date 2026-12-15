@@ -129,10 +129,13 @@ private func isSwiftSource(_ file: File) -> Bool {
 }
 
 /// The module name Xcode gives a target unless `PRODUCT_MODULE_NAME` sets another, which the plugin can't see: its
-/// name with each character a Swift identifier can't have replaced by `_`, and `_` before a leading digit. The
-/// generator puts a target whose files the Cuckoofile's `sources` table lists in that table's module instead.
-private func defaultModuleName(of name: String) -> String {
-    let name = String(name.map { $0.isLetter || $0.isNumber || $0 == "_" ? $0 : "_" })
+/// product's name, which `PRODUCT_NAME` sets and the target's name is by default, with each character a Swift
+/// identifier can't have replaced by `_`, and `_` before a leading digit. A target renamed with
+/// `PRODUCT_MODULE_NAME` alone keeps its product's name; the generator puts a target whose files the Cuckoofile's
+/// `sources` table lists in that table's module instead.
+private func defaultModuleName(of target: XcodeTarget) -> String {
+    let productName = target.product?.name ?? target.displayName
+    let name = String(productName.map { $0.isLetter || $0.isNumber || $0 == "_" ? $0 : "_" })
     return name.first?.isNumber == true ? "_" + name : name
 }
 
@@ -209,14 +212,14 @@ extension CuckooPlugin: XcodeBuildToolPlugin {
         )
         allSourceModules.append(selfModule)
 
-        // The project's targets, by the name the Cuckoofile's `sources` table gives their module, and the targets of
-        // the packages the test target uses.
+        // The project's targets, by the module name their product's name gives or the Cuckoofile's `sources` table
+        // gives their files, and the targets of the packages the test target uses.
         let productTargets = target.dependencies.flatMap { dependency -> [Target] in
             guard case .product(let product) = dependency else { return [] }
             return product.targets + product.targets.flatMap(\.recursiveTargetDependencies)
         }
         let projectDeclarations = context.xcodeProject.targets.flatMap { projectTarget in
-            projectTarget.inputFiles.filter(isSwiftSource).map { ListedSource(swiftModule: defaultModuleName(of: projectTarget.displayName), url: $0.url) }
+            projectTarget.inputFiles.filter(isSwiftSource).map { ListedSource(swiftModule: defaultModuleName(of: projectTarget), url: $0.url) }
         }
 
         return try commandsPerModule(
@@ -255,7 +258,8 @@ struct SourceModule {
     let sources: [URL]
     /// The Swift module the sources are compiled into, and its directory, where it's certain: not for a test
     /// target's own entry, which gathers the sources of all its dependencies, nor for an Xcode target, whose
-    /// display name may differ. The Cuckoofile entry may list files from elsewhere, which belong to other modules.
+    /// product's name may differ from its module. The Cuckoofile entry may list files from elsewhere, which belong
+    /// to other modules.
     let swiftModule: (name: String, directory: URL)?
     /// The sources passed to the generator, each with its Swift module where it's certain.
     let listedSources: [ListedSource]

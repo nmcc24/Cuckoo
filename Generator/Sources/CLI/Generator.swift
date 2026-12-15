@@ -230,9 +230,9 @@ final class Generator {
     }
 
     /// The plugin's declaration files, with a module the `sources` table names for one of its files in place of the
-    /// name the plugin gave it. In an Xcode project the plugin can only guess a target's module from its name, which
-    /// `PRODUCT_MODULE_NAME` can change: a file the table lists under `Payments` puts all of its target's files,
-    /// guessed as `Payments_Feature`, in `Payments`. A guess that is itself one of the table's modules is kept.
+    /// name the plugin gave it. In an Xcode project the plugin can only guess a target's module from its product's
+    /// name, which `PRODUCT_MODULE_NAME` can change: a file the table lists under `Payments` puts all of its target's
+    /// files, guessed as `Payments_Feature`, in `Payments`. A guess that is itself one of the table's modules is kept.
     static func declarationSources(_ sources: [Module.PluginSource], namedBy swiftModules: [String: String]) -> [Module.PluginSource] {
         let tableModules = Set(swiftModules.values)
         var renamed: [String: String] = [:]
