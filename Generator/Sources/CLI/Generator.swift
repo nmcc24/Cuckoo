@@ -34,6 +34,26 @@ final class Generator {
         let sourceFiles: [String: FileRepresentation]
         /// The paths of the files declaring each protocol and class, by qualified name.
         let declaringPaths: [String: [String]]
+        /// The entry's modules whose every file the build plugin passes, so their types are all known.
+        let completeModules: Set<String>
+        /// What the typealiases the sources declare stand for, by name: see ``Generator/aliasedNames(in:moduleTypes:)``.
+        let aliasedNames: [String: Set<String>]
+
+        /// Of `candidates`, the modules that the public declarations of `mocks` use, so their imports must be public.
+        func usedPublicly(_ candidates: Set<String>, by mocks: String, in files: [FileRepresentation], ownModule: String? = nil) -> Set<String> {
+            Generator.usedPublicly(
+                candidates,
+                by: PublicNames(in: mocks),
+                moduleTypes: moduleTypes,
+                knownModules: knownModules(importedBy: files),
+                aliasedNames: aliasedNames,
+                ownModule: ownModule
+            )
+        }
+
+        private func knownModules(importedBy files: [FileRepresentation]) -> Set<String> {
+            Generator.knownModules(complete: completeModules, entry: Set(swiftModules.values), importedBy: files)
+        }
 
         /// The imports the mocks of `files` need, each once.
         ///
@@ -42,16 +62,15 @@ final class Generator {
         /// entry's other modules are left out unless the files, or the files declaring the parents they inherit
         /// members from, import them, and those files' imports are added. That module's types that another import
         /// also declares are imported by name, as its own declarations hide the others in its source.
-        /// - Parameter mocks: the mocks' code, which tells which of the entry's other modules their public
-        ///   declarations name.
-        func imports(for files: [FileRepresentation], mocks: String? = nil) -> String {
+        /// - Parameter mocks: the mocks' code, whose public declarations tell which imports must be public.
+        func imports(for files: [FileRepresentation], mocks: String) -> String {
             guard let scope = moduleScope(of: files) else {
                 return FileHeaderHandler.imports(
                     for: files,
                     imports: module.imports,
                     publicImports: module.publicImports,
                     testableImports: module.testableImports,
-                    publicModules: Generator.publicModules(in: files, module: module, publicTypealiasFiles: publicTypealiasFiles),
+                    publicModules: usedPublicly(Generator.publicModules(in: files, module: module, publicTypealiasFiles: publicTypealiasFiles), by: mocks, in: files),
                     typesByModule: typesByModule
                 )
             }
@@ -59,25 +78,15 @@ final class Generator {
                 !scope.excluded.contains(module)
             }
             let ownTypes = moduleTypes[scope.own] ?? []
-            let ownNames = Set(ownTypes.map(\.name))
-            // Public as in one file, where the public mocks can name a module's types, except that another of the
-            // entry's modules is public only where they do: a public import no declaration uses is a warning. Its
-            // types are known; a name the own module declares too means the own module's. The file headers name
-            // paths, not types.
-            let entryModules = Set(swiftModules.values)
-            let publicSourceImports = Set(scope.importing.flatMap(\.imports).filter(\.isPublic).map(\.module))
-            let identifiers = mocks.map { mocks in
-                Set(mocks.split(whereSeparator: \.isNewline).filter { !$0.hasPrefix("// MARK: - Mocks generated from file:") }
-                    .flatMap { $0.split { !($0.isLetter || $0.isNumber || $0 == "_") } }
-                    .map(String.init))
-                    .subtracting(ownNames)
-            }
-            let hasPublicMocks = !Generator.publicModules(in: files, module: module, publicTypealiasFiles: publicTypealiasFiles).isEmpty
-            let publicModules: Set<String> = !hasPublicMocks ? [] : Generator.publicModules(in: scope.importing, module: module, publicTypealiasFiles: publicTypealiasFiles).filter { candidate in
-                guard kept(candidate) else { return false }
-                guard candidate != scope.own, entryModules.contains(candidate), !publicSourceImports.contains(candidate), let identifiers else { return true }
-                return identifiers.contains(candidate) || (moduleTypes[candidate] ?? []).contains { identifiers.contains($0.name) }
-            }
+            // Public as in one file, where the public mocks can name a module's types, but only where their public
+            // declarations do: a public import that none uses is a warning. A name the own module declares too means
+            // the own module's.
+            let publicModules = usedPublicly(
+                Generator.publicModules(in: scope.importing, module: module, publicTypealiasFiles: publicTypealiasFiles).filter(kept),
+                by: mocks,
+                in: scope.importing,
+                ownModule: scope.own
+            )
             // The own module's types that another import declares too, also in files the entry doesn't list.
             let importedModules = Set(module.testableImports + module.imports + module.publicImports)
                 .union(scope.importing.flatMap(\.imports).map(\.module))
@@ -157,9 +166,15 @@ final class Generator {
     /// - Parameter singleFileOutput: whether the files are joined into one, which then needs one access level per import.
     static func generate(for module: Module, singleFileOutput: Bool, verbose: Bool) async throws -> [GeneratedFile] {
         let prepared = try await prepare(module)
-        // A single file has every file's imports once, at its top.
-        let sharedImports = singleFileOutput ? prepared.imports(for: prepared.files) : nil
-        return try await render(prepared, sharedImports: sharedImports, verbose: verbose)
+        guard singleFileOutput else {
+            return try await render(prepared, sharedImports: nil, verbose: verbose)
+        }
+        // A single file has every file's imports once, at its top, which the mocks tell.
+        var files = try await render(prepared, sharedImports: "", verbose: verbose)
+        guard let first = files.first else { return files }
+        let imports = prepared.imports(for: prepared.files, mocks: files.map(\.contents).joinedByBlankLines())
+        files[0] = GeneratedFile(path: first.path, contents: [imports, first.contents].joinedByBlankLines())
+        return files
     }
 
     /// The mocks of a module whose sources belong to several Swift modules, as the build plugin writes them: each of
@@ -193,21 +208,37 @@ final class Generator {
         for module in modules {
             prepared.append(try await prepare(module))
         }
+        var mocks: [String] = []
+        for module in prepared {
+            // The shared imports stand in for the module's own, so none are repeated.
+            mocks += try await render(module, sharedImports: "", verbose: verbose).map(\.contents)
+        }
+        guard prepared.contains(where: { !$0.files.isEmpty }) else { return mocks.joinedByBlankLines() }
+        let candidates = prepared.reduce(into: Set<String>()) { $0.formUnion(publicModules(in: $1.files, module: $1.module, publicTypealiasFiles: $1.publicTypealiasFiles)) }
         let sharedImports = FileHeaderHandler.imports(
             for: prepared.flatMap(\.files),
             imports: OrderedSet(prepared.flatMap(\.module.imports)).values,
             publicImports: OrderedSet(prepared.flatMap(\.module.publicImports)).values,
             testableImports: OrderedSet(prepared.flatMap(\.module.testableImports)).values,
-            publicModules: prepared.reduce(into: Set<String>()) { $0.formUnion(publicModules(in: $1.files, module: $1.module, publicTypealiasFiles: $1.publicTypealiasFiles)) },
+            publicModules: usedPublicly(
+                candidates,
+                by: PublicNames(in: mocks.joinedByBlankLines()),
+                moduleTypes: prepared.reduce(into: [:]) { types, module in
+                    types.merge(module.moduleTypes) { existing, added in existing + added.filter { !existing.contains($0) } }
+                },
+                knownModules: knownModules(
+                    complete: prepared.reduce(into: Set<String>()) { $0.formUnion($1.completeModules) },
+                    entry: prepared.reduce(into: Set<String>()) { $0.formUnion($1.swiftModules.values) },
+                    importedBy: prepared.flatMap(\.files)
+                ),
+                aliasedNames: prepared.reduce(into: [:]) { aliases, module in aliases.merge(module.aliasedNames) { $0.union($1) } },
+                ownModule: nil
+            ),
             typesByModule: prepared.reduce(into: [String: [TopLevelType]]()) { typesByModule, module in
                 typesByModule.merge(module.typesByModule) { existing, added in existing + added.filter { !existing.contains($0) } }
             }
         )
-        var contents: [String] = prepared.contains { !$0.files.isEmpty } ? [sharedImports] : []
-        for module in prepared {
-            // The shared imports stand in for the module's own, so none are repeated.
-            contents += try await render(module, sharedImports: "", verbose: verbose).map(\.contents)
-        }
+        let contents = [sharedImports] + mocks
         return contents.joinedByBlankLines()
     }
 
@@ -408,7 +439,9 @@ final class Generator {
             publicTypealiasFiles: publicTypealiasFiles,
             swiftModules: swiftModules,
             sourceFiles: Dictionary(flatMappedFiles.map { ($0.file.path.standardRawValue, $0) }) { first, _ in first },
-            declaringPaths: declaringPaths
+            declaringPaths: declaringPaths,
+            completeModules: Set(declarationSources.compactMap(\.swiftModule)).intersection(entryModules),
+            aliasedNames: aliasedNames(in: flatMappedFiles, moduleTypes: moduleTypes)
         )
     }
 
@@ -539,11 +572,80 @@ final class Generator {
         }
     }
 
+    /// The names that the typealiases of `files`, top-level or members, and of `moduleTypes` stand for, by the
+    /// typealias's name, where each is a named type (see ``TopLevelType/aliasedName``), and none for another.
+    private static func aliasedNames(in files: [FileRepresentation], moduleTypes: [String: [TopLevelType]]) -> [String: Set<String>] {
+        var aliases: [String: Set<String>] = [:]
+        for type in moduleTypes.values.joined() {
+            guard let aliased = type.aliasedName else { continue }
+            aliases[type.name, default: []].insert(aliased)
+        }
+        func collect(_ token: any Token) {
+            // A member typealias of another kind of type is still a name the sources declare.
+            if let alias = token as? Typealias {
+                var parser = Parser(alias.original)
+                let aliased = Crawler.aliasedName(of: TypeSyntax.parse(from: &parser))
+                aliases[String(alias.alias.prefix { $0 != "<" }), default: []].formUnion([aliased].compactMap { $0 })
+            }
+            (token as? any HasMembers)?.members.forEach(collect)
+        }
+        files.flatMap(\.tokens).forEach(collect)
+        return aliases
+    }
+
+    /// The modules whose types the generator knows, as far as a public mock of `files` can name them: every type of
+    /// a `complete` module, whose files the build plugin passes, and otherwise the listed ones of the `entry`'s
+    /// modules, unless `files` import the module publicly, which tells that they may name its other types.
+    private static func knownModules(complete: Set<String>, entry: Set<String>, importedBy files: [FileRepresentation]) -> Set<String> {
+        complete.union(entry.subtracting(files.flatMap(\.imports).filter(\.isPublic).map(\.module)))
+    }
+
+    /// Of `candidates`, the modules that public declarations naming `names` use, so their imports must be public: a
+    /// public import that no public declaration uses is a warning, and Swift counts a module as used once one of them
+    /// names any of its declarations. A module is used where they name it or one of its types, also through a
+    /// typealias of the type. Where they name a type that no known module declares, as one of the SDK's, it may be any
+    /// other module's: those stay public, and every module does where an expression names
+    /// something unknown, which may be anything's.
+    /// - Parameters:
+    ///   - knownModules: the modules whose types the declarations can name only where `moduleTypes` has them.
+    ///   - ownModule: the module the mocked types belong to, whose types hide the same names of other modules.
+    static func usedPublicly(
+        _ candidates: Set<String>,
+        by names: PublicNames,
+        moduleTypes: [String: [TopLevelType]],
+        knownModules: Set<String>,
+        aliasedNames: [String: Set<String>],
+        ownModule: String?
+    ) -> Set<String> {
+        guard names.hasPublicDeclarations else { return [] }
+        // A typealias of a named type uses that type, whose module Swift requires a public import of.
+        var types = names.types
+        var pending = Array(names.types.union(names.values))
+        while let name = pending.popLast() {
+            for aliased in aliasedNames[name] ?? [] where types.insert(aliased).inserted {
+                pending.append(aliased)
+            }
+        }
+        let used = types.union(names.values)
+        let ownNames = Set((ownModule.flatMap { moduleTypes[$0] } ?? []).map(\.name))
+        let knownNames = moduleTypes.values.reduce(into: Set<String>()) { $0.formUnion($1.map(\.name)) }
+        let explained = knownNames.union(moduleTypes.keys).union(candidates).union(names.declared)
+            .union(aliasedNames.keys).union(StandardLibrary.names)
+        let unexplainedValue = !names.values.subtracting(explained).isEmpty
+        let unexplainedType = !types.subtracting(explained).isEmpty
+        return candidates.filter { module in
+            let moduleNames = Set((moduleTypes[module] ?? []).map(\.name))
+            let named = used.contains(module) || !used.isDisjoint(with: module == ownModule ? moduleNames : moduleNames.subtracting(ownNames))
+            return named || unexplainedValue || (unexplainedType && !knownModules.contains(module))
+        }
+    }
+
     /// The modules a public mock's declaration can name: Cuckoo, the module of the mocked types, which is one of the
     /// testable imports, and whatever the files declaring a public mocked type or a public typealias, which a public
     /// mock may name or expand, import publicly. Under `InternalImportsByDefault`, a plain import is internal and a
     /// public mock can't use its types. Every other import stays plain, because a public import that no public
     /// declaration uses is a warning: in a joined output, the other files don't make their public imports public.
+    /// ``usedPublicly(_:by:moduleTypes:knownModules:aliasedNames:ownModule:)`` then keeps the ones the mocks use.
     fileprivate static func publicModules(in files: [FileRepresentation], module: Module, publicTypealiasFiles: Set<String>) -> Set<String> {
         func declaresPublicMock(_ file: FileRepresentation) -> Bool {
             file.tokens.contains { token in
