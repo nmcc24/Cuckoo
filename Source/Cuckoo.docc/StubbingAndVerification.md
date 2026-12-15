@@ -283,6 +283,11 @@ version. Tasks started inside the scope see its stubs; a `Task.detached`, a disp
 doesn't, and its static calls fail as unstubbed. Such a failure belongs to no test, so it goes to XCTest, and Swift
 Testing doesn't see it: make static calls inside the test's own tasks.
 
+On iOS 17, macOS 14, tvOS 17 and watchOS 10, a Debug build crashes when the synchronous `withStaticStubs` runs in the
+body of a task group: that Swift runtime traps on a synchronous task-local binding there. Start the scope outside
+the task group, or use the `async` version, which doesn't trap. The same goes for `inOrder`: verify in order
+outside the task group's body. Calling, stubbing and verifying mocks there is fine.
+
 `reset`, `clearStubs`, `clearInvocations` and `verifyNoMoreInteractions` take mock types too, as in
 `verifyNoMoreInteractions(MockClock.self)`, and act on the current scope's stubs and calls.
 

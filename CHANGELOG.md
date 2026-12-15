@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Fixed
+- On iOS 17, macOS 14, tvOS 17 and watchOS 10, a Debug build no longer crashes when a mock is stubbed, called,
+  verified or created in the body of a task group, rather than in a child task. That Swift runtime traps on a
+  synchronous task-local binding there, which Swift 6.0 relaxed, and Cuckoo bound one while matching every call's
+  arguments. On those systems Cuckoo now binds its own values around synchronous calls in a thread-local. A
+  synchronous `withStaticStubs` or an `inOrder` in a task group's body still traps there: the documentation says
+  to start them outside it.
 - A `Sendable` mock of a member whose only parameter is `AnyObject`, such as `stopObserving(owner: AnyObject)`,
   compiles: its stubbing proxy matched the argument through the key path `\.self`, which can't be rooted at
   `AnyObject`. A lone parameter now takes the matcher's own `Sendable` matcher, without a key path.

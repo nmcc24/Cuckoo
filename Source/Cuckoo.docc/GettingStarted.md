@@ -15,6 +15,7 @@ the mocks always match the code.
   Approachable Concurrency setting turns on) when concurrency checking is complete.
 - iOS 17, macOS 14, tvOS 17 or watchOS 10, or Linux. CI runs the tests on the macOS and iOS simulator of its
   Xcode images, the current releases, and builds for tvOS and watchOS; it doesn't run the oldest versions.
+  The maintainer runs the tests on the iOS 17.5 simulator too.
 
 ### Add the package
 
