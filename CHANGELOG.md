@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.7
+
+Fixes from adopting the beta in a large app: one mocks file per module, so two modules' types of the same name no
+longer clash; no unused public import warnings in public mocks; `Sendable` mocks of members taking `AnyObject`
+compile; the build plugin's inputs in a package are only the files its mocks can use; and on iOS 17, macOS 14,
+tvOS 17 and watchOS 10, a mock used in the body of a task group no longer crashes a Debug build. There are no
+breaking changes.
+
+To try it:
+
+```swift
+.package(url: "https://github.com/nmcc24/Cuckoo.git", exact: "3.0.0-beta.7"),
+```
 
 ### Fixed
 - On iOS 17, macOS 14, tvOS 17 and watchOS 10, a Debug build no longer crashes when a mock is called, verified or
