@@ -117,6 +117,7 @@ private final class MixedPrimaryAssociatedTypeProtocolConformerClass<Input: Equa
         self.defaultOutput = defaultOutput
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutput<T>(
         value: sending T,
         input: sending Input,
@@ -132,6 +133,7 @@ private final class MixedPrimaryAssociatedTypeProtocolConformerClass<Input: Equa
 private struct MixedPrimaryAssociatedTypeProtocolConformerStruct<Input: Equatable, Output: Equatable>: MixedPrimaryAssociatedTypeProtocol {
     var defaultOutput: Output
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutput<T>(
         value: sending T,
         input: sending Input,
@@ -422,6 +424,7 @@ struct GenericProtocolTest {
     }
 
     @Test
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutputStubbing() async throws {
         let mock = createMock()
         let value = 5
@@ -441,6 +444,7 @@ struct GenericProtocolTest {
     }
 
     @Test
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutputDefaultImplementation() async throws {
         let defaultImpl = MixedPrimaryAssociatedTypeProtocolConformerClass<String, Int>(defaultOutput: 7)
         let mock = createMock()
@@ -462,6 +466,7 @@ struct GenericProtocolTest {
     }
 
     @Test
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func structDefaultImplementation() async throws {
         let defaultImpl = MixedPrimaryAssociatedTypeProtocolConformerStruct<String, Int>(defaultOutput: 5)
         let mock = createMock()

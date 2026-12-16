@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Fixed
+- Matching documents that a closure parameter with a `sending` result, `() async -> sending Report`, can only be
+  mocked from macOS 15, iOS 18, tvOS 18 or watchOS 11: on older systems, code built with current Swift compilers crashes when it
+  needs the closure's type at run time, which a mock does, and Swift doesn't ask for `@available`. Mark the
+  requirement `@available`, as for typed throws.
 - A `Sendable` mock of a member whose only parameter is `AnyObject`, such as `stopObserving(owner: AnyObject)`,
   compiles: its stubbing proxy matched the argument through the key path `\.self`, which can't be rooted at
   `AnyObject`. A lone parameter now takes the matcher's own `Sendable` matcher, without a key path.

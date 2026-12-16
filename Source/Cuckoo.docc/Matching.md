@@ -42,6 +42,10 @@ own. Cuckoo 2 had you conform your own types to `Matchable` instead, which Cucko
   On Apple platforms, a closure parameter with typed throws, `(Int) throws(LoadError) -> Void`, can only be mocked
   from macOS 15, iOS 18, tvOS 18 or watchOS 11, since the mock keeps the closure's type at run time. Mark the
   requirement `@available` accordingly.
+  The same goes for a closure parameter with a `sending` result, `() async -> sending Report`, though Swift doesn't
+  ask for it: on macOS 14, iOS 17, tvOS 17 and watchOS 10, any code that needs such a closure's type at run time,
+  as a mock does, crashes, because of a Swift bug. Converting the closure to the same type without `sending` works
+  around it in your own code.
 - `not(_:)` inverts a matcher, and `or(_:)` and `and(_:)` combine a matcher or value with another.
 
 ### Custom matchers

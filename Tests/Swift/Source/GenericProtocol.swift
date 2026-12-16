@@ -47,6 +47,8 @@ protocol MixedPrimaryAssociatedTypeProtocol<Input> {
     
     var defaultOutput: Output { get }
     
+    // A closure with a `sending` result crashes before iOS 18 (Matching.md says why).
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutput<T>(
         value: sending T,
         input: sending Input,
