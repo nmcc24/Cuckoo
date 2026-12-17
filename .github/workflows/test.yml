@@ -237,7 +237,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
     # About three times the usual run (30 minutes), leaving time after the steps' own timeouts for the diagnostics.
-    timeout-minutes: 90
+    timeout-minutes: 100
     # Each xcodebuild step tees its raw output into BUILD_LOGS before xcbeautify formats it. Unbuffered, that log shows
     # the true last line of a stalled build, where a piped xcodebuild would hold back minutes of output.
     env:
@@ -261,8 +261,6 @@ jobs:
           SIMULATOR_ID="$(xcrun simctl list devices available iPhone | grep -m1 -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')"
           echo "::notice title=Simulator::$(xcrun simctl list devices available | grep "$SIMULATOR_ID")"
           echo "IOS_SIMULATOR_ID=$SIMULATOR_ID" >> "$GITHUB_ENV"
-          # Boot it now, so its system finishes starting up while the package builds.
-          xcrun simctl boot "$SIMULATOR_ID"
       # The CuckooTests scheme (scripts/install-scheme.sh) builds only the runtime side for the simulator; the
       # generator is built for macOS, as the mock plugin's tool. tvOS and watchOS are build-only: the runtime is plain
       # Swift, so what can break there is compile-time (APIs, availability, imports).
@@ -271,13 +269,28 @@ jobs:
       # protocol with a Swift protocol inheriting an Objective-C one (roadmap item 11).
       - name: Install the CuckooTests scheme
         run: scripts/install-scheme.sh
-      - name: Test the package on iOS
-        timeout-minutes: 40
+      # The simulator boots only once the tests are built, and shuts down right after them: a booted iOS 27 simulator's
+      # daemons (locationd, homed, rapportd and others) can spin on several cores for many minutes, which starved the
+      # compiler until the job timed out (2026-12-17).
+      - name: Build the package tests for iOS
+        timeout-minutes: 30
         run: |
-          set -o pipefail && xcodebuild test -scheme CuckooTests -skipPackagePluginValidation \
+          set -o pipefail && xcodebuild build-for-testing -scheme CuckooTests -skipPackagePluginValidation \
             -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" ARCHS=arm64 \
-            | tee "$BUILD_LOGS/ios.log" \
+            | tee "$BUILD_LOGS/ios-build.log" \
             | xcbeautify --renderer github-actions
+      - name: Test the package on iOS
+        timeout-minutes: 20
+        run: |
+          set -o pipefail && xcrun simctl bootstatus "$IOS_SIMULATOR_ID" -b | tee "$BUILD_LOGS/ios-boot.log"
+          set -o pipefail && xcodebuild test-without-building -scheme CuckooTests -skipPackagePluginValidation \
+            -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" ARCHS=arm64 \
+            | tee "$BUILD_LOGS/ios-test.log" \
+            | xcbeautify --renderer github-actions
+      - name: Shut down the simulator
+        if: always() && env.IOS_SIMULATOR_ID != ''
+        timeout-minutes: 2
+        run: xcrun simctl shutdown "$IOS_SIMULATOR_ID" || true
       - name: Build the package tests for tvOS
         timeout-minutes: 10
         run: |
