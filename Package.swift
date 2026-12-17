@@ -40,130 +40,6 @@ case .local(let path): [.binaryTarget(name: "CuckooGeneratorBinary", path: path)
 case nil: []
 }
 
-// The targets are typed constants: as one expression, Swift 6.2's type checker gives up on the manifest.
-let runtimeTargets: [Target] = [
-    .target(
-        name: "Cuckoo",
-        path: "Source",
-        swiftSettings: swiftSettings
-    ),
-]
-
-/// The generator, its tests and the runtime's tests, which a release with a prebuilt generator doesn't declare.
-let generatorAndTestTargets: [Target] = !buildsGenerator ? [] : [
-    .executableTarget(
-        name: "CuckooGenerator",
-        dependencies: [
-            .product(name: "SwiftSyntax", package: "swift-syntax"),
-            .product(name: "SwiftParser", package: "swift-syntax"),
-            .product(name: "SwiftBasicFormat", package: "swift-syntax"),
-            .product(name: "ArgumentParser", package: "swift-argument-parser"),
-            .product(name: "TOMLDecoder", package: "TOMLDecoder"),
-        ],
-        path: "Generator/Sources",
-        swiftSettings: swiftSettings
-    ),
-    .testTarget(
-        name: "CuckooGeneratorTests",
-        dependencies: [
-            "CuckooGenerator",
-            .product(name: "SwiftSyntax", package: "swift-syntax"),
-            .product(name: "SwiftParser", package: "swift-syntax"),
-        ],
-        path: "Generator/Tests",
-        exclude: ["Snapshots"],
-        swiftSettings: swiftSettings
-    ),
-    // The runtime test suite, laid out the way users consume Cuckoo: the code under test is a plain
-    // module, and `CuckooPlugin` generates one mocks file per module it depends on, configured in
-    // Cuckoofile.toml.
-    .target(
-        name: "CuckooTestSources",
-        path: "Tests/Swift/Source",
-        swiftSettings: swiftSettings
-    ),
-    // Its Cuckoofile entry lists no `sources`, so the plugin's `--sources-list` picks its files.
-    .target(
-        name: "CuckooPluginTestSources",
-        path: "Tests/Plugin/Source",
-        swiftSettings: swiftSettings
-    ),
-    // Built with MainActor default isolation; its Cuckoofile entry sets `defaultIsolation` to match.
-    .target(
-        name: "CuckooMainActorTestSources",
-        path: "Tests/MainActor/Source",
-        swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
-    ),
-    .target(
-        name: "CuckooMocks",
-        dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources"],
-        path: "Tests/Swift/Mocks",
-        swiftSettings: swiftSettings,
-        plugins: ["CuckooPlugin"]
-    ),
-    .testTarget(
-        name: "CuckooTests",
-        dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooMocks"],
-        path: "Tests",
-        exclude: ["Swift/Source", "Swift/Mocks", "Plugin/Source", "MainActor", "SingleFile", "Split"],
-        swiftSettings: swiftSettings
-    ),
-    // A test-only plugin generates every Cuckoofile module into one file, as the generator does for modules that
-    // share an `output`, which merges the imports of all the sources.
-    .target(
-        name: "CuckooSingleFileMocks",
-        dependencies: [
-            "Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources",
-            "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay",
-        ],
-        path: "Tests/SingleFile/Mocks",
-        swiftSettings: swiftSettings,
-        plugins: ["CuckooSingleFileTestPlugin"]
-    ),
-    .testTarget(
-        name: "CuckooSingleFileTests",
-        dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooSingleFileMocks"],
-        path: "Tests/SingleFile",
-        exclude: ["Mocks", "Plugin"],
-        swiftSettings: swiftSettings
-    ),
-    // An entry whose sources span three modules gets one mocks file per module, which must build without a
-    // warning: under `InternalImportsByDefault`, each import is public only where a public mock needs it. Swift 5
-    // mode with the upcoming features, as many apps' test targets are.
-    .target(name: "CuckooSplitCore", path: "Tests/Split/Core", swiftSettings: swiftSettings),
-    .target(name: "CuckooSplitShop", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Shop", swiftSettings: swiftSettings),
-    .target(name: "CuckooSplitPay", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Pay", swiftSettings: swiftSettings),
-    .target(
-        name: "CuckooSplitMocks",
-        dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay"],
-        path: "Tests/Split/Mocks",
-        swiftSettings: swiftSettings + [.swiftLanguageMode(.v5)],
-        plugins: ["CuckooPlugin"]
-    ),
-    .testTarget(
-        name: "CuckooSplitTests",
-        dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay", "CuckooSplitMocks"],
-        path: "Tests/Split/Tests",
-        swiftSettings: swiftSettings
-    ),
-    .plugin(
-        name: "CuckooSingleFileTestPlugin",
-        capability: .buildTool(),
-        dependencies: [generator],
-        path: "Tests/SingleFile/Plugin"
-    ),
-]
-
-let pluginTargets: [Target] = [
-    .plugin(
-        name: "CuckooPlugin",
-        capability: .buildTool(),
-        dependencies: [generator],
-        path: "Generator/Plugin"
-    ),
-]
-
-
 let package = Package(
     name: "Cuckoo",
     platforms: [
@@ -189,5 +65,120 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.8.2"),
         .package(url: "https://github.com/dduan/TOMLDecoder", .upToNextMinor(from: "0.4.5")),
     ],
-    targets: runtimeTargets + generatorAndTestTargets + pluginTargets + generatorBinaryTargets
+    targets: [
+        .target(
+            name: "Cuckoo",
+            path: "Source",
+            swiftSettings: swiftSettings
+        ),
+    ] + (!buildsGenerator ? [] : [
+        .executableTarget(
+            name: "CuckooGenerator",
+            dependencies: [
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftBasicFormat", package: "swift-syntax"),
+                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "TOMLDecoder", package: "TOMLDecoder"),
+            ],
+            path: "Generator/Sources",
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "CuckooGeneratorTests",
+            dependencies: [
+                "CuckooGenerator",
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+            ],
+            path: "Generator/Tests",
+            exclude: ["Snapshots"],
+            swiftSettings: swiftSettings
+        ),
+        // The runtime test suite, laid out the way users consume Cuckoo: the code under test is a plain
+        // module, and `CuckooPlugin` generates one mocks file per module it depends on, configured in
+        // Cuckoofile.toml.
+        .target(
+            name: "CuckooTestSources",
+            path: "Tests/Swift/Source",
+            swiftSettings: swiftSettings
+        ),
+        // Its Cuckoofile entry lists no `sources`, so the plugin's `--sources-list` picks its files.
+        .target(
+            name: "CuckooPluginTestSources",
+            path: "Tests/Plugin/Source",
+            swiftSettings: swiftSettings
+        ),
+        // Built with MainActor default isolation; its Cuckoofile entry sets `defaultIsolation` to match.
+        .target(
+            name: "CuckooMainActorTestSources",
+            path: "Tests/MainActor/Source",
+            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
+        ),
+        .target(
+            name: "CuckooMocks",
+            dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources"],
+            path: "Tests/Swift/Mocks",
+            swiftSettings: swiftSettings,
+            plugins: ["CuckooPlugin"]
+        ),
+        .testTarget(
+            name: "CuckooTests",
+            dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooMocks"],
+            path: "Tests",
+            exclude: ["Swift/Source", "Swift/Mocks", "Plugin/Source", "MainActor", "SingleFile", "Split"],
+            swiftSettings: swiftSettings
+        ),
+        // A test-only plugin generates every Cuckoofile module into one file, as the generator does for modules that
+        // share an `output`, which merges the imports of all the sources.
+        .target(
+            name: "CuckooSingleFileMocks",
+            dependencies: [
+                "Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources",
+                "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay",
+            ],
+            path: "Tests/SingleFile/Mocks",
+            swiftSettings: swiftSettings,
+            plugins: ["CuckooSingleFileTestPlugin"]
+        ),
+        .testTarget(
+            name: "CuckooSingleFileTests",
+            dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooSingleFileMocks"],
+            path: "Tests/SingleFile",
+            exclude: ["Mocks", "Plugin"],
+            swiftSettings: swiftSettings
+        ),
+        // An entry whose sources span three modules gets one mocks file per module, which must build without a
+        // warning: under `InternalImportsByDefault`, each import is public only where a public mock needs it. Swift 5
+        // mode with the upcoming features, as many apps' test targets are.
+        .target(name: "CuckooSplitCore", path: "Tests/Split/Core", swiftSettings: swiftSettings),
+        .target(name: "CuckooSplitShop", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Shop", swiftSettings: swiftSettings),
+        .target(name: "CuckooSplitPay", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Pay", swiftSettings: swiftSettings),
+        .target(
+            name: "CuckooSplitMocks",
+            dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay"],
+            path: "Tests/Split/Mocks",
+            swiftSettings: swiftSettings + [.swiftLanguageMode(.v5)],
+            plugins: ["CuckooPlugin"]
+        ),
+        .testTarget(
+            name: "CuckooSplitTests",
+            dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay", "CuckooSplitMocks"],
+            path: "Tests/Split/Tests",
+            swiftSettings: swiftSettings
+        ),
+        .plugin(
+            name: "CuckooSingleFileTestPlugin",
+            capability: .buildTool(),
+            dependencies: [generator],
+            path: "Tests/SingleFile/Plugin"
+        ),
+    ]) + [
+        .plugin(
+            name: "CuckooPlugin",
+            capability: .buildTool(),
+            dependencies: [generator],
+            path: "Generator/Plugin"
+        ),
+    ] + generatorBinaryTargets
 )

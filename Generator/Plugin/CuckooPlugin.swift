@@ -317,22 +317,6 @@ private func commandsPerModule(
         let sourcesListURL = derivedSourcesDir.appending(component: "Sources_\(sourceModule.name).txt")
         let listing = try sourcesArguments(sourceModule.listedSources, listURL: sourcesListURL)
 
-        // Typed, and apart from the command: Swift 6.2 gives up type-checking the two as one expression.
-        let environment: [String: String?] = [
-            "PROJECT_DIR": projectDir.path(percentEncoded: false),
-            "CUCKOO_OVERRIDE_OUTPUT": outputURL.path(percentEncoded: false),
-            "CUCKOO_MODULE_OUTPUTS": moduleOutputs.isEmpty ? nil : moduleOutputs
-                .map { "\($0.module)\t\($0.url.path(percentEncoded: false))" }
-                .joined(separator: "\n"),
-            "CUCKOO_MODULE_NAME": sourceModule.name,
-            // A generator built from source with code coverage (an Xcode scheme gathering it) writes its profile
-            // here: the sandbox lets it write only in the plugin's work directory.
-            "LLVM_PROFILE_FILE": derivedSourcesDir.appending(component: "CuckooGenerator-%m.profraw").path(percentEncoded: false),
-            // The generated file imports the sources' types from it by name; see `sources` in Source/Cuckoo.docc/Cuckoofile.md.
-            "CUCKOO_SOURCE_MODULE": sourceModule.swiftModule?.name,
-            "CUCKOO_SOURCE_MODULE_DIRECTORY": sourceModule.swiftModule?.directory.path(percentEncoded: false),
-        ]
-
         return .buildCommand(
             // SwiftPM names a command by its display name and arguments, so two test targets that depend on the same
             // module would get one command between them without the target's name here.
@@ -340,7 +324,20 @@ private func commandsPerModule(
             executable: executable,
             // The Cuckoofile is named outright, so the generator doesn't depend on finding it through `PROJECT_DIR`.
             arguments: ["--configuration", configurationURL.path(percentEncoded: false)] + listing.arguments + declarations.arguments,
-            environment: environment.compactMapValues { $0 },
+            environment: [
+                "PROJECT_DIR": projectDir.path(percentEncoded: false),
+                "CUCKOO_OVERRIDE_OUTPUT": outputURL.path(percentEncoded: false),
+                "CUCKOO_MODULE_OUTPUTS": moduleOutputs.isEmpty ? nil : moduleOutputs
+                    .map { "\($0.module)\t\($0.url.path(percentEncoded: false))" }
+                    .joined(separator: "\n"),
+                "CUCKOO_MODULE_NAME": sourceModule.name,
+                // A generator built from source with code coverage (an Xcode scheme gathering it) writes its profile
+                // here: the sandbox lets it write only in the plugin's work directory.
+                "LLVM_PROFILE_FILE": derivedSourcesDir.appending(component: "CuckooGenerator-%m.profraw").path(percentEncoded: false),
+                // The generated file imports the sources' types from it by name; see `sources` in Source/Cuckoo.docc/Cuckoofile.md.
+                "CUCKOO_SOURCE_MODULE": sourceModule.swiftModule?.name,
+                "CUCKOO_SOURCE_MODULE_DIRECTORY": sourceModule.swiftModule?.directory.path(percentEncoded: false),
+            ].compactMapValues { $0 },
             // An entry that lists its own `sources` may read any file its mocks can use, so the command depends on all
             // of them, `projectSources`: otherwise editing one wouldn't regenerate the mocks. In an Xcode project,
             // which doesn't say which targets a test target depends on, those are every target's files.
