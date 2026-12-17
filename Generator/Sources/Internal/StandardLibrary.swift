@@ -3,7 +3,7 @@
 /// Generated code that names only these and the types of known modules uses no other module in its public
 /// declarations.
 ///
-/// The types are what `scripts/standard-library-names.sh` prints with each supported toolchain (Swift 6.2 to 6.4):
+/// The types are what `scripts/standard-library-names.sh` prints with each supported toolchain (Swift 6.3 and 6.4):
 /// run it again when a Swift version is added. The keywords and attributes are kept by hand. A name these lack only
 /// keeps an import public, which then warns as unused.
 enum StandardLibrary {
