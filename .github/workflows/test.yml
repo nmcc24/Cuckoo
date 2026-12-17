@@ -236,12 +236,25 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
-    timeout-minutes: 60
+    # About three times the usual run (30 minutes), leaving time after the steps' own timeouts for the diagnostics.
+    timeout-minutes: 90
+    # Each xcodebuild step tees its raw output into BUILD_LOGS before xcbeautify formats it. Unbuffered, that log shows
+    # the true last line of a stalled build, where a piped xcodebuild would hold back minutes of output.
+    env:
+      NSUnbufferedIO: "YES"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Show toolchain
         run: echo "::notice title=Toolchain::$(xcodebuild -version | tr '\n' ' ')/ $(swift --version 2>&1 | head -1)"
+      # An xcodebuild step has hung at random in compilation on Xcode 27.1, leaving no log. The watchdog records the
+      # build processes while they still hang; the last step uploads that and the raw logs when a step fails.
+      - name: Watch for a stalled build
+        run: |
+          echo "BUILD_LOGS=$RUNNER_TEMP/xcodebuild-logs" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/xcodebuild-logs" "$RUNNER_TEMP/xcodebuild-diagnostics"
+          nohup scripts/ci-build-watchdog.sh "$RUNNER_TEMP/xcodebuild-logs" "$RUNNER_TEMP/xcodebuild-diagnostics" \
+            > /dev/null 2>&1 &
       - name: Pick a simulator
         run: |
           # Use whichever iPhone simulator the image ships, rather than pinning a model and OS.
@@ -259,35 +272,45 @@ jobs:
       - name: Install the CuckooTests scheme
         run: scripts/install-scheme.sh
       - name: Test the package on iOS
+        timeout-minutes: 40
         run: |
           set -o pipefail && xcodebuild test -scheme CuckooTests -skipPackagePluginValidation \
             -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" ARCHS=arm64 \
+            | tee "$BUILD_LOGS/ios.log" \
             | xcbeautify --renderer github-actions
       - name: Build the package tests for tvOS
+        timeout-minutes: 10
         run: |
           set -o pipefail && xcodebuild build-for-testing -scheme CuckooTests -skipPackagePluginValidation \
             -destination "generic/platform=tvOS Simulator" ARCHS=arm64 \
+            | tee "$BUILD_LOGS/tvos.log" \
             | xcbeautify --renderer github-actions
       - name: Build the package tests for watchOS
+        timeout-minutes: 10
         run: |
           set -o pipefail && xcodebuild build-for-testing -scheme CuckooTests -skipPackagePluginValidation \
             -destination "generic/platform=watchOS Simulator" ARCHS=arm64 \
+            | tee "$BUILD_LOGS/watchos.log" \
             | xcbeautify --renderer github-actions
       # The plugin's Xcode entry point, which the package's own schemes never run: an Xcode project whose two test
       # targets use the plugin, each with a Cuckoofile entry that lists its sources.
       - name: Test an Xcode project that uses the plugin
+        timeout-minutes: 15
         run: |
           # One framework and its tests alone: a test target given another target's mocks fails to build. First, while
           # the project's DerivedData is empty, so the other targets' products can't satisfy those mocks' imports.
           set -o pipefail && xcodebuild test -project Fixtures/XcodeProject/XApp.xcodeproj -scheme ShopOnly \
             -skipPackagePluginValidation -destination "platform=macOS" ARCHS=arm64 \
+            | tee "$BUILD_LOGS/xcode-project-1.log" \
             | xcbeautify --renderer github-actions
           set -o pipefail && xcodebuild test -project Fixtures/XcodeProject/XApp.xcodeproj -scheme XApp \
             -skipPackagePluginValidation -destination "platform=macOS" ARCHS=arm64 \
+            | tee "$BUILD_LOGS/xcode-project-2.log" \
             | xcbeautify --renderer github-actions
       # A synchronized folder's new file reaches the build without regenerating the project: Xcode passes it to the
       # plugin, whose next build mocks it.
       - name: Add a file to the Xcode project's synchronized folders and build again
+        timeout-minutes: 10
         working-directory: Fixtures/XcodeProject
         run: |
           printf 'protocol Auditor {\n    func approve(_ amount: Int) -> Bool\n}\n' > Ledger/Auditor.swift
@@ -307,7 +330,25 @@ jobs:
           SWIFT
           set -o pipefail && xcodebuild test -project XApp.xcodeproj -scheme XApp -only-testing LedgerTests \
             -skipPackagePluginValidation -destination "platform=macOS" ARCHS=arm64 \
+            | tee "$BUILD_LOGS/synchronized-folders.log" \
             | xcbeautify --renderer github-actions
+      - name: Report a stalled build
+        if: failure() || cancelled()
+        run: |
+          for stall in "$RUNNER_TEMP"/xcodebuild-diagnostics/stall-*; do
+            [[ -d "$stall" ]] || continue
+            echo "::warning title=Stalled build::No xcodebuild output for 6 minutes: $(basename "$stall") in the xcodebuild-diagnostics artifact holds the build processes and their samples."
+          done
+      - name: Upload the build logs and diagnostics
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: xcodebuild-diagnostics
+          path: |
+            ${{ runner.temp }}/xcodebuild-logs
+            ${{ runner.temp }}/xcodebuild-diagnostics
+          if-no-files-found: ignore
+          retention-days: 14
 
   # The single check that master's ruleset requires. It depends on every other job, so
   # adding or removing matrix entries never leaves the ruleset requiring a stale check name.
