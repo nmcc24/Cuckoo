@@ -289,8 +289,11 @@ jobs:
             | xcbeautify --renderer github-actions
       - name: Shut down the simulator
         if: always() && env.IOS_SIMULATOR_ID != ''
-        timeout-minutes: 2
-        run: xcrun simctl shutdown "$IOS_SIMULATOR_ID" || true
+        # Shutting down can take minutes while the simulator's daemons are busy. It only frees the runner's cores for
+        # the steps after it, so a slow or failed shutdown doesn't fail the job.
+        timeout-minutes: 6
+        continue-on-error: true
+        run: xcrun simctl shutdown "$IOS_SIMULATOR_ID"
       - name: Build the package tests for tvOS
         timeout-minutes: 10
         run: |
