@@ -99,8 +99,9 @@ None.
   a per-module `mockPrefix` resolves the clash. Default naming keeps `<Type>Stub`. This touches the generator,
   the generated defaults, the docs and a fixture.
 - **Further option discussed (L):** remove `<Type>Stub` and let a mock serve default values itself. Not chosen.
-- **Decision:** pending, to be done in this round. nmcc24 is choosing between prefixing the stub (S–M),
-  nesting it as `MockService.Stub` (M) and removing it (L).
+- **Decision (nmcc24, 2026-12-18):** remove the generated stub (L), in its own beta right after this round's
+  fixes: a mock serves default values itself (e.g. `MockService().withDefaultValues()`), so there is no second
+  name to clash. Prefixing (S–M) and nesting (M) were not chosen.
 
 ### 4. A parent protocol from another module gets the child module's same-named type
 - **Where:** `Generator/Sources/CLI/Generator.swift:72-117` (`PreparedModule.imports`: the module's own types are
