@@ -332,6 +332,18 @@ None.
   - Verified by the reviewer in Docker `swift:6.3-jammy` (arm64).
 - **Change, document (S):** accept it, and note it in the script's header.
 - **Alternative (S–M):** revisit when the Linux build moves to Swift 6.4's swiftbuild (untested).
+- **Measured on the Mac (2026-12-18, arm64 Docker, scratch copies of 8b8c902):**
+  - Today's build (`swift:6.3-jammy`, native): 477 s. The log shows a `CuckooGenerator-tool` link, then a second
+    full build.
+  - (a) `swift:6.3-jammy`, native, `Package.swift` declaring only the generator under an environment variable:
+    about 4 min, swift-syntax compiled once.
+  - (b) `swift:6.4-jammy`, swiftbuild, unchanged manifest, `--static-swift-stdlib`: links (6.3's swiftbuild
+    didn't), 244 s, one release configuration.
+  - Both bundles pass `scripts/smoke-test-artifactbundle.sh` on `swift:6.3` and `swift:6.4`. Both need at most
+    glibc 2.35 and link no Swift libraries dynamically.
+  - Proposed (S): build the Linux parts with (b), changing the container in `test.yml:156` and
+    `release.yml:101-102`, plus CLAUDE.md. No manifest change, and native leaves the release path. The 6.3
+    test legs still build the generator from source on 6.3.
 
 ## Added during the review
 
