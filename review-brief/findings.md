@@ -74,6 +74,9 @@ None.
   format. A plugin project in the new format is untested here and in CI.
 - **Decision (nmcc24, 2026-12-18):** remove the dependency handling from the Xcode entry point, and document that
   in Xcode every entry is the test target's own and lists `sources` (S).
+  Also give `Fixtures/XcodeProject` a local package-product dependency that its test target mocks through
+  `sources`, so CI covers the documented Xcode path (S). If a future Xcode passes dependencies, support can come
+  back with a fixture that proves it.
 
 ### 3. Same-named mocked types in two modules can't share a test target, and `mockPrefix` doesn't fix it
 - **Where:** `Generator/Sources/Internal/Builders/NopImplStubBuilder.swift:10`. The stub is named
@@ -248,6 +251,7 @@ None.
 - **Where:** `Generator/Sources/Internal/Crawlers/Crawler.swift:1469` uses `firstName`.
 - **What's wrong:** for `_ body: …`, the warning reads `'_'`. Verified by the reviewer.
 - **Change (S):** `(closure.secondName ?? closure.firstName).text`.
+- **Decision (nmcc24, 2026-12-18):** fix it, with a test for the warning text.
 
 ### 13. Removal candidate: `Glob.Behavior`
 - **Where:** `Generator/Sources/CLI/Glob.swift:20-45` and the branches that read it.
