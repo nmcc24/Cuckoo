@@ -170,6 +170,7 @@ None.
   - Real code hits this: swift-argument-parser's `ParsedWrapper`.
   - Verified by the reviewer on macOS (fixture 202).
 - **Change (S):** name `__DefaultImplCaller` in the comment, and in the docs passage on outside parents.
+- **Decision (nmcc24, 2026-12-18):** name `__DefaultImplCaller` in the comment and the docs passage.
 
 ### 7. A conditionally Copyable generic with a ~Copyable argument is treated as Copyable
 - **Where:** `Generator/Sources/Internal/Crawlers/Crawler.swift:1565`, `:1895`.
@@ -180,6 +181,7 @@ None.
   - Verified by the reviewer on macOS 6.4 and Linux 6.3 (fixture 201).
 - **Change (S):** treat such a type as ~Copyable when one of its generic arguments is.
 - **Alternative (S):** document it.
+- **Decision (nmcc24, 2026-12-18):** fix it: such a type is ~Copyable when one of its generic arguments is.
 
 ### 8. A test's `.cuckoo(defaultValues:)` drops its suite's default values
 - **Where:** `Source/Configuration/CuckooTrait.swift:34-39` (`configuration.defaultValues = defaultValues`).
