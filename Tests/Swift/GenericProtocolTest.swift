@@ -404,6 +404,13 @@ struct GenericProtocolTest {
     // MARK: - MockMixedPrimaryAssociatedTypeProtocol
     
     private typealias ConvertClosure = @MainActor @Sendable (Int, String) async throws -> sending Int?
+
+    /// The iOS 17 / macOS 14 runtime (Swift 5.10) crashes in the metadata accessor of a function type with a
+    /// `sending` result, a known compiler bug. Each crash takes down the tests running beside it, so the three tests
+    /// that build `ConvertClosure` run only on iOS 18 / macOS 15 and later.
+    private static var sendingResultClosuresWork: Bool {
+        if #available(macOS 15, iOS 18, tvOS 18, watchOS 11, *) { true } else { false }
+    }
     
     private func createMock() -> MockMixedPrimaryAssociatedTypeProtocol<String, Int> {
         MockMixedPrimaryAssociatedTypeProtocol()
@@ -421,7 +428,7 @@ struct GenericProtocolTest {
         verify(mock).defaultOutput.get()
     }
 
-    @Test
+    @Test(.enabled(if: sendingResultClosuresWork))
     func convertToOutputStubbing() async throws {
         let mock = createMock()
         let value = 5
@@ -440,7 +447,7 @@ struct GenericProtocolTest {
         verify(mock).convertToOutput(value: equal(to: value), input: equal(to: input), convert: any(ConvertClosure.self))
     }
 
-    @Test
+    @Test(.enabled(if: sendingResultClosuresWork))
     func convertToOutputDefaultImplementation() async throws {
         let defaultImpl = MixedPrimaryAssociatedTypeProtocolConformerClass<String, Int>(defaultOutput: 7)
         let mock = createMock()
@@ -461,7 +468,7 @@ struct GenericProtocolTest {
         verify(mock).convertToOutput(value: equal(to: value), input: equal(to: input), convert: any(ConvertClosure.self))
     }
 
-    @Test
+    @Test(.enabled(if: sendingResultClosuresWork))
     func structDefaultImplementation() async throws {
         let defaultImpl = MixedPrimaryAssociatedTypeProtocolConformerStruct<String, Int>(defaultOutput: 5)
         let mock = createMock()
