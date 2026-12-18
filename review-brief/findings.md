@@ -67,6 +67,11 @@ None.
   to say that in Xcode every entry, package products included, is the test target's own and lists `sources`.
 - **Alternative (S–M):** keep the code, fix the docs, and add a package-product dependency to
   `Fixtures/XcodeProject` so CI shows what Xcode really passes.
+- **Re-verified (2026-12-18) on a project created in Xcode 27.3 itself** (not XcodeGen): the test target declares
+  two target dependencies and two package products, yet the plugin gets `deps=0` for every target, and the
+  documented entries generate nothing. Xcode saved the project in its new `project.xcproj` format, then rewrote
+  it as a classic `project.pbxproj` when the build tool plug-in was added.
+- **Decision:** pending.
 
 ### 3. Same-named mocked types in two modules can't share a test target, and `mockPrefix` doesn't fix it
 - **Where:** `Generator/Sources/Internal/Builders/NopImplStubBuilder.swift:10`. The stub is named
@@ -91,6 +96,10 @@ None.
 - **Alternative (S–M):** when a module's naming isn't the default, name the stub `<prefix><Type><suffix>Stub`, so
   a per-module `mockPrefix` resolves the clash. Default naming keeps `<Type>Stub`. This touches the generator,
   the generated defaults, the docs and a fixture.
+- **Further option discussed (L):** remove `<Type>Stub` and let a mock serve default values itself. Not chosen.
+- **Decision (nmcc24, 2026-12-18):** nest the stub in its mock, `MockService.Stub` (M), so `mockPrefix` covers
+  both names. A breaking rename of `<Type>Stub` before 3.0.0, with a migration-guide entry. (Recorded from
+  "let's do it then", read as nesting rather than removal.)
 
 ### 4. A parent protocol from another module gets the child module's same-named type
 - **Where:** `Generator/Sources/CLI/Generator.swift:72-117` (`PreparedModule.imports`: the module's own types are
@@ -114,6 +123,7 @@ None.
 - **Change, document (S):** document the limit and the workaround (qualify the name in the parent's module)
   next to `Cuckoofile.md:64-69`.
 - **Alternative (M):** qualify the clashing type names in members merged from another module's parent.
+- **Decision (nmcc24, 2026-12-18):** handled by the module-qualifying follow-up workstream.
 
 ### 5. A non-escaping `@isolated(any)` closure parameter crashes or fails the compiler
 - **Where:** the mock forwards the closure through `withoutActuallyEscaping`, and
@@ -135,6 +145,12 @@ None.
   (`200_IsolatedAnyNonEscaping.swift`).
 - **Alternative (S):** document it as unsupported. A user whose protocol has one still gets a compiler crash
   with no message, so this is weaker than the change.
+- **Further option discussed (M):** record a placeholder for the closure argument, which matches only `any()`,
+  and pass the real closure to the stub outside the argument tuple, so the member stays mockable.
+- **Decision (nmcc24, 2026-12-18):** record a placeholder (M). `thenReturn`, `verify` with `any()` and call
+  counts work, and only a `then { op in … }` that calls the closure may not. Also file a Swift issue with the
+  four-line repro (`withoutActuallyEscaping` on an `@isolated(any)` closure segfaults swiftc 6.4; 6.3 reports it
+  unimplemented).
 
 ## Low
 
@@ -285,6 +301,9 @@ None.
 
 ## What was checked
 
+- **Linux TSan (decided by nmcc24, 2026-12-18):** a review never skips it. When it can't finish locally, it runs
+  another way (a prebuilt generator so only the runtime and tests are instrumented, x86_64 Docker, or CI), and an
+  unfinished run is reported as a blocker.
 - **Generator:**
   - About 15 probe fixtures in Swift 6 mode and with MainActor default isolation, most also on Linux 6.3: typed
     throws, `sending`, packs, ~Copyable, isolated parameters, `nonisolated(nonsending)`, `@concurrent`, nested
