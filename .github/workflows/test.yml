@@ -236,8 +236,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: xcode-27
-    # About three times the usual run (30 minutes), leaving time after the steps' own timeouts for the diagnostics.
-    timeout-minutes: 100
+    # The steps' own timeouts add up to 121 minutes; this leaves time after them for the diagnostics.
+    timeout-minutes: 130
     # Each xcodebuild step tees its raw output into BUILD_LOGS before xcbeautify formats it. Unbuffered, that log shows
     # the true last line of a stalled build, where a piped xcodebuild would hold back minutes of output.
     env:
@@ -279,10 +279,16 @@ jobs:
             -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" ARCHS=arm64 \
             | tee "$BUILD_LOGS/ios-build.log" \
             | xcbeautify --renderer github-actions
-      - name: Test the package on iOS
+      # Booted, its daemons can still keep the runner's cores busy for over ten minutes, which starved xcodebuild in the
+      # test step too (2026-12-18): scripts/quiet-simulator.sh pauses them and waits for the simulator to go idle.
+      - name: Boot the simulator
         timeout-minutes: 20
         run: |
           set -o pipefail && xcrun simctl bootstatus "$IOS_SIMULATOR_ID" -b | tee "$BUILD_LOGS/ios-boot.log"
+          set -o pipefail && scripts/quiet-simulator.sh "$IOS_SIMULATOR_ID" | tee "$BUILD_LOGS/ios-quiet.log"
+      - name: Test the package on iOS
+        timeout-minutes: 20
+        run: |
           set -o pipefail && xcodebuild test-without-building -scheme CuckooTests -skipPackagePluginValidation \
             -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" ARCHS=arm64 \
             | tee "$BUILD_LOGS/ios-test.log" \
