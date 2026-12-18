@@ -269,6 +269,7 @@ None.
   - It's the same in beta.7.
   - Verified by the reviewer on macOS, in a consumer package built with the plugin.
 - **Change (S):** add `init(service: any FeedService) { self.service = service }` to the snippet.
+- **Decision (nmcc24, 2026-12-18):** add the initializer to the snippet.
 
 ### 15. The docs say CI doesn't test Swift 5 mode and that every test target is Swift 6; `CuckooSplitMocks` is Swift 5
 - **Where:**
