@@ -162,6 +162,12 @@ private let fortyTwo: DefaultValues = {
     return values
 }()
 
+private let onlyAString: DefaultValues = {
+    var values = DefaultValues()
+    values.register("x")
+    return values
+}()
+
 @Suite(.cuckoo(defaultValues: fortyTwo))
 struct CuckooTraitTests {
     @Test
@@ -179,15 +185,17 @@ struct CuckooTraitTests {
         #expect(log.all.allSatisfy { $0.hasPrefix("No stub for ") })
     }
 
-    @Test(.cuckoo(defaultValues: DefaultValues()))
-    func testTraitOverridesTheSuite() {
+    /// A test's values win for the types they register, and the suite's fill in for the rest.
+    @Test(.cuckoo(defaultValues: onlyAString))
+    func testTraitAddsToTheSuite() {
         let log = FailureLog()
         let mock = MockTestedProtocol()
 
         withTraitConfiguration(failureHandler: log.handler) {
-            #expect(mock.count(characters: "a") == 0)
+            #expect(mock.count(characters: "a") == 42)
+            #expect(mock.readOnlyProperty == "x")
         }
-        #expect(log.all.count == 1)
+        #expect(log.all.count == 2)
     }
 
     /// A detached task doesn't see the trait. The mock keeps the default values of the scope it was created in.

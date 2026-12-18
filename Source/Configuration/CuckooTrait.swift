@@ -28,13 +28,14 @@ public struct CuckooTrait: TestTrait, SuiteTrait, TestScoping {
 }
 
 extension Trait where Self == CuckooTrait {
-    /// Configures the mocks used by a test or suite. `defaultValues` left `nil` keeps the enclosing ones.
+    /// Configures the mocks used by a test or suite. `defaultValues` win for the types they register, and the
+    /// enclosing scope's, such as a test's suite's, fill in for the rest; `nil` keeps the enclosing ones.
     ///
     ///     @Suite(.cuckoo(defaultValues: values))
     public static func cuckoo(defaultValues: DefaultValues? = nil) -> Self {
         CuckooTrait { configuration in
             if let defaultValues {
-                configuration.defaultValues = defaultValues
+                configuration.defaultValues = defaultValues.withFallback(configuration.defaultValues)
             }
         }
     }
