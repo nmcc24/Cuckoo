@@ -94,8 +94,8 @@ testableImports = ["App"]
 With no `sources`, the entry mocks every file of the test target's dependency named `App`. See <doc:Cuckoofile>
 for every key.
 
-In an Xcode project, Xcode doesn't tell the plugin which of the project's targets a test target depends on, so name
-the entry after the test target and list the files to mock:
+In an Xcode project, Xcode doesn't tell the plugin what a test target depends on, so name the entry after the test
+target and list the files to mock, those of a package's product too:
 
 ```toml
 [modules.AppTests]
