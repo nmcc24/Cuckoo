@@ -154,93 +154,41 @@ extension CuckooPlugin: XcodeBuildToolPlugin {
         let projectDir = context.xcodeProject.directoryURL
         let configuration = try readCuckoofile(in: projectDir)
 
-        // Xcode reports a test target's dependencies on packages' products, but not on targets of its own
-        // project. An entry for those is named after the test target and lists its `sources`, as in Cuckoo 2.
-        let sourceModules: [SourceModule] = target.dependencies.flatMap { dependency -> [SourceModule] in
-            switch dependency {
-            case .product(let product):
-                return product.targets
-                    .compactMap { $0 as? SwiftSourceModuleTarget }
-                    .filter { isMockable($0.kind) && $0.moduleName != "Cuckoo" }
-                    .map { module in
-                        SourceModule(
-                            name: module.moduleName,
-                            sources: module.sourceFiles.filter { $0.type == .source }.map(\.url),
-                            swiftModule: (module.moduleName, module.directoryURL)
-                        )
-                    }
-            case .target(let target):
-                guard target.displayName != "Cuckoo" else { return [] }
-                return [SourceModule(name: target.displayName, sources: target.inputFiles.filter(isSwiftSource).map(\.url))]
-            @unknown default:
-                return []
-            }
-        }
-        // Without an entry this target generates, or with one that lists no files, it would compile no mocks and
-        // say nothing. The line reader can misread an unusual Cuckoofile, so one that mentions `modules` but where
-        // it finds no entry at all isn't an error here; an empty one, or one without `modules`, is.
+        // Xcode tells the plugin none of a target's dependencies, on the project's targets or on packages' products,
+        // so the one entry is named after the test target and lists the files to mock in its `sources`, whichever
+        // target or package declares them. Without it, or with one that lists no files, the target would compile no
+        // mocks and say nothing. The line reader can misread an unusual Cuckoofile, so one that mentions `modules`
+        // but where it finds no entry at all isn't an error here; an empty one, or one without `modules`, is.
         let entries = cuckoofileModuleNames(in: configuration)
-        let generated = Set(sourceModules.map(\.name) + [target.displayName])
-        // As in a package, the direct dependencies of a target that compiles mocks, which depends on Cuckoo, and,
-        // since Xcode doesn't say which of the project's targets use Cuckoo, every one of them: each test target's
-        // entry is named after it.
-        let usableNames = Set(context.xcodeProject.targets.map(\.displayName)).union(usableEntryNames(of: context.xcodeProject.targets.map { projectTarget in
-            ScannedTarget(
-                name: projectTarget.displayName,
-                dependsOnCuckoo: projectTarget.dependencies.contains { dependency in
-                    if case .product(let product) = dependency { product.name == "Cuckoo" } else { false }
-                },
-                dependencies: projectTarget.dependencies.flatMap { dependency -> [String] in
-                    switch dependency {
-                    case .product(let product): product.targets.compactMap { ($0 as? SourceModuleTarget)?.moduleName }
-                    case .target(let target): [target.displayName]
-                    @unknown default: []
-                    }
-                }
-            )
-        }))
-        if let warning = unusedCuckoofileEntriesWarning(entries: entries, usableNames: usableNames.union(generated)) {
+        // Each test target's entry is named after it, and Xcode doesn't say which targets use Cuckoo: any target's
+        // name can be one.
+        let usableNames = Set(context.xcodeProject.targets.map(\.displayName))
+        if let warning = unusedCuckoofileEntriesWarning(entries: entries, usableNames: usableNames) {
             Diagnostics.warning(warning)
         }
         let readerMayHaveMissedEntries = entries.isEmpty && configuration.contains("modules")
-        if !readerMayHaveMissedEntries, entries.isDisjoint(with: generated) {
+        if !readerMayHaveMissedEntries, !entries.contains(target.displayName) {
             throw XcodeTestTargetWithoutEntryError(testTarget: target.displayName, entries: entries.sorted(), listsNoSources: false)
         }
-        // The entry named after the test target mocks the project's targets it lists, never a package product's.
         if entries.contains(target.displayName), !cuckoofileEntry(named: target.displayName, listsSourcesIn: configuration) {
             throw XcodeTestTargetWithoutEntryError(testTarget: target.displayName, entries: entries.sorted(), listsNoSources: true)
         }
 
-        // Also a build command keyed by the test target's own name, whose entry lists the files to mock. It gets the
-        // project's own targets it depends on, never a package product's sources; only those have a Swift module.
-        var allSourceModules = sourceModules
-        let ownModules = sourceModules.filter { $0.swiftModule == nil }
-        let selfModule = SourceModule(
-            name: target.displayName,
-            sources: sourceModules.flatMap(\.sources),
-            listedSources: ownModules.flatMap(\.listedSources)
-        )
-        allSourceModules.append(selfModule)
-
         // The project's targets, by the module name their product's name gives or the Cuckoofile's `sources` table
-        // gives their files, and the targets of the packages the test target uses.
-        let productTargets = target.dependencies.flatMap { dependency -> [Target] in
-            guard case .product(let product) = dependency else { return [] }
-            return product.targets + product.targets.flatMap(\.recursiveTargetDependencies)
-        }
-        let projectDeclarations = context.xcodeProject.targets.flatMap { projectTarget in
+        // gives their files.
+        let projectSources = context.xcodeProject.targets.flatMap { projectTarget in
             projectTarget.inputFiles.filter(isSwiftSource).map { ListedSource(swiftModule: defaultModuleName(of: projectTarget), url: $0.url) }
         }
 
         return try commandsPerModule(
-            sourceModules: allSourceModules,
-            declarationSources: projectDeclarations + declarationSources(of: productTargets),
+            sourceModules: [SourceModule(name: target.displayName, sources: [])],
+            declarationSources: projectSources,
             executableFactory: context.tool(named:),
             targetName: target.displayName,
             projectDir: projectDir,
             configuration: configuration,
             derivedSourcesDir: context.pluginWorkDirectoryURL,
-            projectSources: context.xcodeProject.targets.flatMap { $0.inputFiles.filter(isSwiftSource).map(\.url) }
+            projectSources: projectSources.map(\.url)
         )
     }
 }
@@ -257,8 +205,8 @@ struct XcodeTestTargetWithoutEntryError: Error, CustomStringConvertible {
             ? "The Cuckoofile entry [modules.\(key)] lists no sources, so it mocks nothing."
             : "The Cuckoofile has no entry for the Xcode test target '\(testTarget)' (it has: \(entries.isEmpty ? "none" : entries.joined(separator: ", ")))."
         return problem + " In an Xcode project, name the entry after the test target and list the files to mock: "
-            + "[modules.\(key)] with sources = [\"App/**/*.swift\"]. Xcode doesn't tell the plugin which of the "
-            + "project's targets a test depends on."
+            + "[modules.\(key)] with sources = [\"App/**/*.swift\"]. Xcode doesn't tell the plugin which targets or "
+            + "packages a test target depends on."
     }
 }
 #endif
