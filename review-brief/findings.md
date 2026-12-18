@@ -284,6 +284,8 @@ None.
     and `InferSendableFromCaptures`. Verified by the reviewer.
 - **Change (S):** fix `README.md:80`, and reword the requirement to "which CI tests only for a few plain mocks".
 - **Alternative (S):** fix `README.md:80` only.
+- **Decision (nmcc24, 2026-12-18):** fix `README.md:80`, and reword the requirement in the README, Getting Started
+  and the migration guide.
 
 ### 16. The roadmap describes things that aren't so
 - **Where:** `docs/SWIFT6_ROADMAP.md`:
