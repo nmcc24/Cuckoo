@@ -33,6 +33,23 @@ struct CrawlerDiagnosticsTests {
         ])
     }
 
+    /// The warning for an isolated parameter beside a non-escaping closure names the closure by its parameter
+    /// name, not by an argument label such as `_`.
+    @Test
+    func theIsolatedParameterWarningNamesTheClosure() throws {
+        let crawler = Crawler.crawl(source: """
+            class Runner {
+                func run<T>(isolation: isolated (any Actor)?, _ body: () async throws -> T) async rethrows -> T { fatalError() }
+                func perform(isolation: isolated (any Actor)?, perform work: () -> Void) async {}
+            }
+            """, url: url)
+
+        #expect(crawler.diagnostics.map(\.description) == [
+            "/project/Sources/Service.swift:2:5: warning: cuckoo: 'run(isolation: isolated (any Actor)?, _ body: () async throws -> T)' takes an isolated parameter and the non-escaping closure 'body', which the mock can't forward to the parameter's actor. The mock keeps the real implementation.",
+            "/project/Sources/Service.swift:3:5: warning: cuckoo: 'perform(isolation: isolated (any Actor)?, perform work: () -> Void)' takes an isolated parameter and the non-escaping closure 'work', which the mock can't forward to the parameter's actor. The mock keeps the real implementation.",
+        ])
+    }
+
     /// A class whose initializers are all private is mocked with a warning: no test can create its mock. One with
     /// an accessible initializer gets none.
     @Test
