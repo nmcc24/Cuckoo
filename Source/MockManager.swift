@@ -578,6 +578,13 @@ extension MockManager {
     }
 
 
+    /// Stands in for forwarding a member with a non-escaping `@isolated(any)` closure to the superclass or a default
+    /// implementation. The mock forwards through a closure, which can't capture a non-escaping closure, and Swift
+    /// can't make one escaping with `withoutActuallyEscaping`.
+    public static func crashOnIsolatedAnyClosureForward<OUT>(_ member: String) -> OUT {
+        fatalError("Cuckoo can't call the real or default implementation of \(member), because it takes a non-escaping @isolated(any) closure. Stub it instead.")
+    }
+
     /// A variadic argument is an array inside the mock, and Swift can't pass an array on as separate arguments, so
     /// the mock can't call the real or default implementation of a member that takes one.
     public static func crashOnVariadicArgumentForward<OUT>(_ member: String) -> OUT {
