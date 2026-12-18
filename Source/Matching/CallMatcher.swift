@@ -16,7 +16,7 @@ public struct CallMatcher {
     
     /// Creates a matcher that compares the expected number of calls with the actual number, using
     /// `compareCallsFunction(expected, actual)`.
-    public init(name: String, numberOfExpectedCalls: Int, compareCallsFunction: @escaping (_ expected: Int, _ actual: Int) -> Bool) {
+    init(name: String, numberOfExpectedCalls: Int, compareCallsFunction: @escaping (_ expected: Int, _ actual: Int) -> Bool) {
         self.init(name: name) {
             return compareCallsFunction(numberOfExpectedCalls, $0.count)
         }

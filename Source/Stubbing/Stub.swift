@@ -1,5 +1,5 @@
 /// A stub of one member and its argument matchers, with the answers queued for matching calls.
-public protocol Stub {
+protocol Stub {
     /// The stubbed member, as failure messages name it, such as `greet(name: String) -> String`.
     var method: String { get }
 }

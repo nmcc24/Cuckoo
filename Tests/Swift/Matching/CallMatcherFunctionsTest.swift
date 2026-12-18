@@ -1,5 +1,5 @@
 import Testing
-import Cuckoo
+@testable import Cuckoo
 
 struct CallMatcherFunctionsTest {
     private let tests: [(message: String, matcher: CallMatcher, argument: Int, expected: Bool)] = [
