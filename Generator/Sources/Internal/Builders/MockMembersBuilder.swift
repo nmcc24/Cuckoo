@@ -211,6 +211,8 @@ enum MockMembersBuilder {
             "Cuckoo.MockManager.crashOnProtocolSuperclassCall()"
         } else if method.hasNoncopyableParams {
             "Cuckoo.MockManager.crashOnNoncopyableArgumentForward(\(literal))"
+        } else if method.hasIsolatedAnyClosureParams {
+            "Cuckoo.MockManager.crashOnIsolatedAnyClosureForward(\(literal))"
         } else if method.hasVariadicParams {
             "Cuckoo.MockManager.crashOnVariadicArgumentForward(\(literal))"
         } else {
@@ -226,6 +228,8 @@ enum MockMembersBuilder {
             unforwardableCall(literal, reason: reason, returning: method.returnType, of: method)
         } else if method.hasNoncopyableParams && !method.isStatic {
             "Cuckoo.MockManager.crashOnNoncopyableArgumentForward(\(literal))"
+        } else if method.hasIsolatedAnyClosureParams && !method.isStatic {
+            "Cuckoo.MockManager.crashOnIsolatedAnyClosureForward(\(literal))"
         } else if method.hasVariadicParams && !method.isStatic {
             "Cuckoo.MockManager.crashOnVariadicArgumentForward(\(literal))"
         } else {
@@ -257,7 +261,15 @@ enum MockMembersBuilder {
         if method.throwsOnly {
             recording.append("    errorType: (\(throwTypeError)).self,")
         }
-        recording.append("    invoke: { (implementation: \(GeneratorHelper.genericSafeType(from: method.stubTypes(resolvingSelfAs: nil).implementation)), arguments) \(implementationEffects)in \(prologue)\(call) },")
+        // Swift doesn't let a non-escaping closure be passed to a non-escaping function parameter, which could reenter
+        // it, so the implementation is marked escaping where the mock passes it a non-escaping `@isolated(any)` closure.
+        var implementationType = GeneratorHelper.genericSafeType(from: method.stubTypes(resolvingSelfAs: nil).implementation)
+        if method.signature.parameters.contains(where: { $0.isIsolatedAnyClosure && method.passesBorrowed($0) }) {
+            implementationType = implementationType.hasPrefix("nonisolated(nonsending) ")
+                ? "nonisolated(nonsending) @escaping " + implementationType.dropFirst("nonisolated(nonsending) ".count)
+                : "@escaping " + implementationType
+        }
+        recording.append("    invoke: { (implementation: \(implementationType), arguments) \(implementationEffects)in \(prologue)\(call) },")
         recording.append("    superclassCall: \(superclassCall),")
         if let unstubbedDefault = method.returnsSending ? nil : GeneratorHelper.unstubbedDefaultArgument(for: method.returnType, of: method) {
             recording.append("    defaultCall: \(defaultCall),")

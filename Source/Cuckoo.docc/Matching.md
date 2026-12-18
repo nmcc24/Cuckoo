@@ -116,6 +116,11 @@ A `~Copyable` argument can't be copied into the recorded call, so the mock recor
 placeholder instead. Match it with `any()`. A `then` closure receives the argument itself, borrowed, except for a
 generic `T: ~Copyable` or an `inout` argument, which get the placeholder.
 
+A non-escaping `@isolated(any)` closure can't be made escaping to record it, so the mock records an
+``IsolatedAnyClosureArgument`` placeholder. Match it with `any()`. A `then` closure receives the closure itself and
+can call it, as in `when(mock.run(any())).then { operation in await operation() }`. The mock can't call the real
+or default implementation of a member that takes one: stub it instead.
+
 A variadic argument, `String...`, is recorded as the array the function receives. Match it with `equal(to:)` and
 an array, `equal(to: ["a", "b"])`, with `any()` or a collection matcher; a `then` closure and a captor receive the
 array too. Swift can't pass an array on as separate arguments, so the mock can't call the real or default

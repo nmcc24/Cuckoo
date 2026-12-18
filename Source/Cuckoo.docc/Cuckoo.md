@@ -214,6 +214,7 @@ protocol an `actor` mock, and a `Sendable` one a checked `Sendable` mock. They w
 
 - ``ParameterPack``
 - ``NoncopyableArgument``
+- ``IsolatedAnyClosureArgument``
 
 ### Configuration
 

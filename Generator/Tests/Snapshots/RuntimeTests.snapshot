@@ -64,6 +64,7 @@ import Combine
 @testable public import protocol CuckooTestSources.Counter
 @testable public import protocol CuckooTestSources.InoutCounterStore
 @testable public import class CuckooTestSources.CounterClass
+@testable public import protocol CuckooTestSources.IsolatedAnyRunner
 @testable public import class CuckooTestSources.RecordingViewModel
 @testable public import protocol CuckooTestSources.MainActorService
 @testable public import class CuckooTestSources.MainActorViewModel
@@ -8193,6 +8194,90 @@ final class MockCounterClass: CounterClass, nonisolated Cuckoo.ClassMock {
 final class CounterClassStub: CounterClass {
     override func double(_ p0: inout Int) {
         typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+}
+
+// MARK: - Mocks generated from file: 'Tests/Swift/Source/IsolatedAnyClosures.swift'
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+nonisolated final class MockIsolatedAnyRunner: IsolatedAnyRunner, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = any IsolatedAnyRunner
+    typealias CuckooStubbing = __StubbingProxy_IsolatedAnyRunner
+    typealias CuckooVerification = __VerificationProxy_IsolatedAnyRunner
+
+    // Original typealiases
+
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
+
+    nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any IsolatedAnyRunner>()
+
+    nonisolated func enableDefaultImplementation(_ stub: any IsolatedAnyRunner) {
+        cuckooDefaultImplementation.value = stub
+        cuckooManager.enableDefaultImplementation()
+    }
+
+    func run(_ p0: @isolated(any) () async -> Int) async -> Int {
+        return await cuckooManager.call(
+            "run(_ p0: @isolated(any) () async -> Int) async -> Int",
+            parameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Int")),
+            escapingParameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Int")),
+            invoke: { (implementation: nonisolated(nonsending) @escaping (@isolated(any) () async -> Int) async -> Int, arguments) in
+                await implementation(p0)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: Cuckoo.MockManager.crashOnIsolatedAnyClosureForward("run(_ p0: @isolated(any) () async -> Int) async -> Int")
+        )
+    }
+
+    nonisolated struct __StubbingProxy_IsolatedAnyRunner: Cuckoo.StubbingProxy {
+        private let cuckooManager: Cuckoo.MockManager
+
+        init(manager: Cuckoo.MockManager) {
+            self.cuckooManager = manager
+        }
+
+        func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Cuckoo.IsolatedAnyClosureArgument), Int, nonisolated(nonsending) (@isolated(any) () async -> Int) async -> Int, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockIsolatedAnyRunner.self,
+                method: "run(_ p0: @isolated(any) () async -> Int) async -> Int",
+                parameterMatchers: matchers
+            ))
+        }
+    }
+
+    nonisolated struct __VerificationProxy_IsolatedAnyRunner: Cuckoo.VerificationProxy {
+        private let cuckooManager: Cuckoo.MockManager
+        private let cuckooCallMatcher: Cuckoo.CallMatcher
+        private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+            self.cuckooManager = manager
+            self.cuckooCallMatcher = callMatcher
+            self.cuckooSourceLocation = sourceLocation
+        }
+
+        @discardableResult
+        func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Cuckoo.IsolatedAnyClosureArgument), Int> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "run(_ p0: @isolated(any) () async -> Int) async -> Int",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+    }
+}
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+nonisolated final class IsolatedAnyRunnerStub: IsolatedAnyRunner {
+    func run(_ p0: @isolated(any) () async -> Int) async -> Int {
+        typealias __CuckooDefault = Int
         return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

@@ -74,6 +74,24 @@ struct MethodParameter: Token {
         type.withoutAttributes().description.hasPrefix("repeat ")
     }
 
+    /// A closure the function can't keep: not `@escaping` nor `inout`, which is a variable the caller owns.
+    var isNonEscapingClosure: Bool {
+        !type.containsAttribute(named: "@escaping") && !isInout && type.findClosure() != nil
+    }
+
+    /// A non-escaping `@isolated(any)` closure, which `withoutActuallyEscaping` can't take (Swift 6.3 says it's
+    /// unimplemented, and Swift 6.4 crashes): the mock records a `Cuckoo.IsolatedAnyClosureArgument` placeholder,
+    /// and passes the closure itself to a `then` closure.
+    var isIsolatedAnyClosure: Bool {
+        isNonEscapingClosure && type.containsAttribute(named: "@isolated(any)")
+    }
+
+    /// A parameter the mock records as a placeholder, which only `any()` matches: a `~Copyable` argument or a
+    /// non-escaping `@isolated(any)` closure.
+    var isPlaceholder: Bool {
+        isNoncopyable || isIsolatedAnyClosure
+    }
+
     var call: String {
         call(value: escapeReservedKeywords(for: usableName))
     }
@@ -108,6 +126,9 @@ struct MethodParameter: Token {
         if isNoncopyable {
             return "Cuckoo.NoncopyableArgument(type: \"\(type.withoutAttributes().genericArgumentSafe.description.trimmed)\")"
         }
+        if isIsolatedAnyClosure {
+            return "Cuckoo.IsolatedAnyClosureArgument(type: \"\(type.withoutParameterSpecifiers.description.trimmed)\")"
+        }
         let genericSafeType = matchedType.genericArgumentSafe
         let value = needsExplicitCopy ? "(copy \(name))" : name
         return genericSafeType == matchedType ? value : "\(value) as \(genericSafeType)"
@@ -115,7 +136,13 @@ struct MethodParameter: Token {
 
     /// The type stubs and matchers take for the parameter: the recorded value's type.
     var matchedType: ComplexType {
-        isNoncopyable ? .type("Cuckoo.NoncopyableArgument") : type.withoutAttributes(except: ["@MainActor", "@Sendable"])
+        if isNoncopyable {
+            .type("Cuckoo.NoncopyableArgument")
+        } else if isIsolatedAnyClosure {
+            .type("Cuckoo.IsolatedAnyClosureArgument")
+        } else {
+            type.withoutAttributes(except: ["@MainActor", "@Sendable"])
+        }
     }
 
     func callAndCastTypes(named typeNames: [String], as replacement: (String) -> String) -> String {

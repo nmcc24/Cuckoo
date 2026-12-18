@@ -244,13 +244,10 @@ struct GeneratorHelper {
     }
 
     /// The non-escaping closure parameters, with their positions, which the mock makes escaping with
-    /// `withoutActuallyEscaping` to record them.
+    /// `withoutActuallyEscaping` to record them. A non-escaping `@isolated(any)` closure, which
+    /// `withoutActuallyEscaping` can't take, is recorded as a placeholder instead.
     private static func nonEscapingClosureParameters(of method: Method) -> [(offset: Int, element: MethodParameter)] {
-        // An `inout` closure is a variable the caller owns, already escaping.
-        method.signature.parameters.enumerated().filter {
-            !$0.element.type.containsAttribute(named: "@escaping") && !$0.element.type.containsAttribute(named: "inout")
-                && $0.element.type.findClosure() != nil
-        }
+        method.signature.parameters.enumerated().filter { $0.element.isNonEscapingClosure && !$0.element.isIsolatedAnyClosure }
     }
 
     /// Whether an async member takes an `isolated` parameter and a non-escaping closure: the local function the
