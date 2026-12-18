@@ -35,10 +35,10 @@ that several test targets share.)
 
 A dependency is a library or executable target the test target depends on directly, or a target of a package product
 it depends on: the dependencies of those dependencies aren't mocked unless an entry lists their `sources`. Xcode
-tells the plugin about a test target's package products, but not about the targets of its own project. So in an
-Xcode project, name the entry after the test target and list its `sources`, as in Cuckoo 2; a test target that uses
-the plugin with no entry it can generate fails with a message saying so, and so does one whose own entry lists no
-`sources`.
+tells the plugin nothing about a test target's dependencies, neither the targets of its own project nor packages'
+products. So in an Xcode project, a test target has one entry, named after it, which lists its `sources`, as in
+Cuckoo 2, with a `sources` table to name a package product's module; a test target that uses the plugin without
+such an entry fails with a message saying so, and so does one whose entry lists no `sources`.
 
 ### Sources
 
@@ -67,8 +67,8 @@ the plugin with no entry it can generate fails with a message saying so, and so 
   not the entry's other modules. So a type that two of the modules declare, even in a file the entry doesn't list,
   means in each module's mocks what it means in that module's code. Where a module's files import another module
   that declares the same name, the module's own type is imported by name: the build plugin passes the files of
-  every module it can see (the test target's package dependencies, and an Xcode project's targets, by the module
-  name Xcode gives the target's product name), which the generator reads only for the names they declare. A target whose
+  every module it can see (in a package, the targets the test target depends on; in an Xcode project, the project's
+  targets, by the module name Xcode gives the target's product name), which the generator reads only for the names they declare. A target whose
   `PRODUCT_NAME` is `Payments`, which `PRODUCT_MODULE_NAME` follows by default, is `Payments`, whatever the target is
   called. Separate targets that share a `PRODUCT_NAME`, such as one per platform, are read as one module, so a type that
   only one of them declares can be imported by name where the other is built: declare it in a file both build, or give
