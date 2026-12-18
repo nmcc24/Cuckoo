@@ -207,6 +207,7 @@ None.
   - Verified by the reviewer on macOS.
 - **Change, remove (S):** make them internal, and drop them from the landing page.
 - **Alternative (S):** keep them public and correct the landing page's claim.
+- **Decision (nmcc24, 2026-12-18):** remove: make them internal, and drop them from the landing page.
 
 ### 10. A SwiftPM test target's own entry goes by the target's name, every other entry by the module name
 - **Where:** `Generator/Plugin/CuckooPlugin.swift:35-39` (`selfModule` uses `target.name`), with `:43` and
