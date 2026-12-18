@@ -11,7 +11,7 @@ the mocks always match the code.
 ### Requirements
 
 - Xcode 27 or later on an Apple silicon Mac, or Swift 6.3 or later on Linux. The Swift 6 language mode is
-  recommended; the mocks also compile in the Swift 5 mode, which CI doesn't test, with the
+  recommended; the mocks also compile in the Swift 5 mode, which CI tests only for a few plain mocks, with the
   `InferSendableFromCaptures` upcoming feature (which Xcode's Approachable Concurrency setting turns on) when
   concurrency checking is complete.
 - iOS 17, macOS 14, tvOS 17 or watchOS 10, or Linux. CI runs the tests on the macOS and iOS simulator of its
