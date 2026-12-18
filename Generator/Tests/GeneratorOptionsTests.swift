@@ -67,6 +67,81 @@ struct GeneratorOptionsTests {
         #expect(!output.contains("MockClock"))
     }
 
+    private let storesSource = """
+        protocol Store {}
+        enum Settings {
+            protocol Store {}
+        }
+        protocol Clock {}
+        """
+
+    /// `exclude` names a type as its module qualifies it, exactly: `Store` is the top-level one only.
+    @Test
+    func excludeMatchesTheQualifiedName() async throws {
+        let nested = try await generate(source: storesSource, moduleKeys: #"exclude = ["Settings.Store"]"#)
+        #expect(occurrences(of: "class MockStore", in: nested) == 1)
+        #expect(!nested.contains("extension Settings"))
+        let topLevel = try await generate(source: storesSource, moduleKeys: #"exclude = ["Store"]"#)
+        #expect(occurrences(of: "class MockStore", in: topLevel) == 1)
+        #expect(topLevel.contains("extension Settings"))
+    }
+
+    /// A pattern matches a type's qualified name.
+    @Test
+    func regexMatchesTheQualifiedName() async throws {
+        let output = try await generate(source: storesSource, moduleKeys: #"regex = "^Settings\\.""#)
+        #expect(occurrences(of: "class MockStore", in: output) == 1)
+        #expect(output.contains("extension Settings"))
+        #expect(!output.contains("MockClock"))
+    }
+
+    /// An `exclude` entry or a pattern that names no class or protocol is a warning, as a module prefix is outside
+    /// an entry spanning several modules.
+    @Test
+    func unmatchedExcludesAndPatternsWarn() async throws {
+        let output = try await capturingOutput {
+            _ = try await generate(source: storesSource, moduleKeys: """
+                exclude = ["App.Settings.Store", "Clock"]
+                regex = ["Store", "^Timer"]
+                """)
+        }
+        #expect(output.contains("warning: cuckoo: The entry 'App' excludes 'App.Settings.Store', which names no class or protocol of its sources."))
+        #expect(!output.contains("excludes 'Clock'"))
+        #expect(output.contains("warning: cuckoo: The entry 'App' has the regex '^Timer', which matches no class or protocol of its sources."))
+        #expect(!output.contains("regex 'Store'"))
+    }
+
+    /// In an entry whose `sources` table spans several modules, an `exclude` entry may start with the module.
+    @Test
+    func excludeTakesAModulePrefixInAnEntrySpanningModules() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "CuckooExclude-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try "protocol Store {}\nprotocol Clock {}".write(to: directory.appending(path: "App.swift"), atomically: true, encoding: .utf8)
+        try "protocol Ledger {}".write(to: directory.appending(path: "Core.swift"), atomically: true, encoding: .utf8)
+        let modules = try Cuckoofile.modules(
+            from: """
+                [modules.Both]
+                sources = { App = ["App.swift"], Core = ["Core.swift"] }
+                output = "Mocks.swift"
+                exclude = ["Core.Ledger", "App.Clock"]
+                """,
+            configurationPath: Path(directory.appending(path: "Cuckoofile.toml").path(percentEncoded: false)),
+            overriddenOutput: nil,
+            requestedModuleName: nil
+        )
+        var output = ""
+        let warnings = try await capturingOutput {
+            output = try await Generator.generate(for: try #require(modules.first), singleFileOutput: true, verbose: false)
+                .map(\.contents)
+                .joined(separator: "\n")
+        }
+        #expect(output.contains("class MockStore"))
+        #expect(!output.contains("MockLedger"))
+        #expect(!output.contains("MockClock"))
+        #expect(!warnings.contains("excludes"))
+    }
+
     @Test
     func mockPrefixAndSuffixNameEveryReference() async throws {
         let output = try await generate(
