@@ -105,10 +105,26 @@ struct GeneratorOptionsTests {
                 regex = ["Store", "^Timer"]
                 """)
         }
-        #expect(output.contains("warning: cuckoo: The entry 'App' excludes 'App.Settings.Store', which names no class or protocol of its sources."))
+        #expect(output.contains("warning: cuckoo: The entry 'App' excludes 'App.Settings.Store', which names no type of its sources."))
         #expect(!output.contains("excludes 'Clock'"))
-        #expect(output.contains("warning: cuckoo: The entry 'App' has the regex '^Timer', which matches no class or protocol of its sources."))
+        #expect(output.contains("warning: cuckoo: The entry 'App' has the regex '^Timer', which matches no type of its sources."))
         #expect(!output.contains("regex 'Store'"))
+    }
+
+    /// A type Cuckoo doesn't mock, private, `final` or a protocol it can't mock, is still one the sources declare:
+    /// excluding it isn't a mistake.
+    @Test
+    func excludingAnUnmockedTypeDoesntWarn() async throws {
+        let output = try await capturingOutput {
+            _ = try await generate(source: """
+                private protocol Hidden {}
+                final class Sealed {}
+                protocol Tree { associatedtype Node: Tree where Node.Node == Self }
+                protocol Leaf: Tree {}
+                protocol Clock {}
+                """, moduleKeys: #"exclude = ["Hidden", "Sealed", "Tree", "Leaf"]"#)
+        }
+        #expect(!output.contains("excludes"))
     }
 
     /// In an entry whose `sources` table spans several modules, an `exclude` entry may start with the module.

@@ -400,7 +400,7 @@ final class Generator {
             spansModules: Set(swiftModules.values).count > 1
         )
         let parsedFiles = selection.selecting(in: finalFiles, modules: swiftModules)
-        for warning in selection.unmatchedWarnings(in: finalFiles, modules: swiftModules, entry: module.name) {
+        for warning in selection.unmatchedWarnings(in: finalFiles, declaredTypes: declaredNames.nominalTypes, modules: swiftModules, entry: module.name) {
             printToStandardError("warning: cuckoo: \(warning)\n")
         }
         let declaredTypes = declaredNames.nominalTypes.union(declaredNames.typealiases.keys).union(declaredNames.closureTypealiases.keys)
@@ -869,23 +869,30 @@ struct TypeSelection {
         }
     }
 
-    /// A warning for each `exclude` entry and `regex` pattern that names no class or protocol of the sources.
-    func unmatchedWarnings(in files: [FileRepresentation], modules: [String: String], entry: String) -> [String] {
+    /// A warning for each `exclude` entry and `regex` pattern that names no type of the sources. Every type the
+    /// sources declare counts, by qualified name, also one Cuckoo doesn't mock, such as a private or `final` one,
+    /// or a protocol it can't mock: excluding it changes nothing, but isn't a mistake.
+    func unmatchedWarnings(in files: [FileRepresentation], declaredTypes: Set<String>, modules: [String: String], entry: String) -> [String] {
         let containers = files.flatMap { file in
             file.tokens.compactMap { token -> (container: any ContainerToken, module: String?)? in
                 guard let container = token as? any ContainerToken, token.isClass || token.isProtocol else { return nil }
                 return (container, modules[file.file.path.standardRawValue])
             }
         }
+        let moduleNames = Set(modules.values)
+        let prefixedDeclarations = spansModules ? moduleNames.flatMap { module in declaredTypes.map { "\(module).\($0)" } } : []
         let names = Set(containers.flatMap { self.names(of: $0.container, module: $0.module) })
+            .union(declaredTypes)
+            .union(prefixedDeclarations)
         let excludeWarnings = excludeOrder.filter { !names.contains($0) }.map { name in
-            "The entry '\(entry)' excludes '\(name)', which names no class or protocol of its sources. Write a type's "
+            "The entry '\(entry)' excludes '\(name)', which names no type of its sources. Write a type's "
                 + "name as its module qualifies it, as 'Settings.Store' for a nested type."
         }
+        let qualifiedNames = declaredTypes.union(containers.map { $0.container.fullyQualifiedName })
         let patternWarnings = patterns.filter { pattern in
-            !containers.contains { $0.container.fullyQualifiedName.contains(pattern.regex) }
+            !qualifiedNames.contains { $0.contains(pattern.regex) }
         }.map { pattern in
-            "The entry '\(entry)' has the regex '\(pattern.text)', which matches no class or protocol of its sources. "
+            "The entry '\(entry)' has the regex '\(pattern.text)', which matches no type of its sources. "
                 + "A pattern matches a type's name as its module qualifies it, as 'Settings.Store'."
         }
         return excludeWarnings + patternWarnings

@@ -100,10 +100,10 @@ such an entry fails with a message saying so, and so does one whose entry lists 
 - term `exclude`: Protocols and classes not to mock, such as `["AppDelegate", "LegacyService"]`, each named as its
   module qualifies it: `Store` is a top-level type, and `Settings.Store` the one nested in `Settings`. In an entry
   whose `sources` table spans several modules, a name may also start with its module, as `Core.Store`. A name that
-  matches no protocol or class of the sources is a warning.
+  matches no type of the sources is a warning.
 - term `regex`: Mock only the protocols and classes whose name, qualified as `exclude` reads it, matches one of
   these regular expressions: `regex = ["Service$", "^Repository"]`. A single pattern needs no array:
-  `regex = "Service$"`. A pattern that matches no protocol or class is a warning.
+  `regex = "Service$"`. A pattern that matches no type of the sources is a warning.
 - term `globalActors`: Global actors declared in other modules, such as `["DatabaseActor"]`. The generator
   knows `MainActor` and the global actors declared in `sources`; a type marked with another one, `@DatabaseActor`,
   gets a mock that isn't isolated to it, with a comment in the mock, and a warning when its name ends in `Actor`,
@@ -152,7 +152,7 @@ as Swift finds it: in the type's own scope and the enclosing ones, written quali
 another module, is declared outside them: the mock implements only the requirements that have default implementations,
 and says so in a comment. If the mock doesn't conform, add the missing members in extensions in the test target, to
 the mock and to `<Type>Stub`, and, for a protocol with associated types, to the mock's `__DefaultImplCaller`, as the
-comment says. A protocol refining one of the standard library's with requirements of its own, such as
+comment says; under MainActor default isolation, declare them `nonisolated`. A protocol refining one of the standard library's with requirements of its own, such as
 `Identifiable`, `Comparable`, `Codable`, `Sequence` or `RawRepresentable`, gets a mock that doesn't conform: leave it
 out with `exclude`, or mock a protocol that doesn't refine it.
 
