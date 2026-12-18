@@ -64,6 +64,10 @@ verifying, `never()` included:
 @MainActor final class FeedViewModel {
     let service: any FeedService
 
+    init(service: any FeedService) {
+        self.service = service
+    }
+
     @discardableResult
     func pullToRefresh() -> Task<Void, Never> {
         Task { await service.refresh() }
