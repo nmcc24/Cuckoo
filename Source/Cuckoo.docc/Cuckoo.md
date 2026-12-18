@@ -81,6 +81,7 @@ protocol an `actor` mock, and a `Sendable` one a checked `Sendable` mock. They w
 - ``atLeast(_:)``
 - ``atMost(_:)``
 - ``CallMatcher``
+- ``StubCall``
 
 ### Argument matchers
 
@@ -233,7 +234,6 @@ These are public because generated mocks use them. Tests don't need them directl
 - ``VerificationProxy``
 - ``ConcreteStub``
 - ``ClassConcreteStub``
-- ``StubCall``
 - ``BaseStubFunctionTrait``
 - ``StubFunction``
 - ``StubNoReturnFunction``
