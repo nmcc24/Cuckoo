@@ -309,6 +309,7 @@ None.
     using the plugin.
 - **What's wrong:** the counts disagree. Verified by the reviewer by reading the files.
 - **Change (S):** drop the count in both places ("whose test targets use the plugin"), or say four.
+- **Decision (nmcc24, 2026-12-18):** drop the count in `test.yml` and CLAUDE.md.
 
 ### 18. The Linux bundle build compiles swift-syntax and the generator twice (CI time only)
 - **Where:** `scripts/build-artifactbundle.sh:44`, used by `bundle_linux` (`test.yml:164`) and the release's
