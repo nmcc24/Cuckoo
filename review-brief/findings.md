@@ -320,8 +320,13 @@ None.
 
 ## Open items
 
-- Xcode 27's new JSON project format (`project.xcproj`) is untested with the plugin, here and in CI. The
-  Medium 2 check ran on the classic `project.pbxproj`, to which nmcc24 had switched the project.
+- Xcode 27's new JSON project format (`project.xcproj`): checked on the Mac on 2026-12-18, still untested in CI.
+  - The format records the plug-in as a dependency of the test target:
+    `{ "kind": "package", "package": "Cuckoo", "product-name": "CuckooPlugin", "product-type": "build-tool-plugin" }`.
+  - The plugin runs, and sees `deps=0` for every target, as with the classic format (Medium 2).
+  - With an entry named after the test target that lists `sources` from a local package, the mocks generate and
+    compile, and `xcodebuild test` passes.
+  - `Fixtures/XcodeProject` stays classic (XcodeGen writes `project.pbxproj`), so CI builds only that format.
 
 ## What was checked
 
