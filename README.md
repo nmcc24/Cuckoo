@@ -43,7 +43,7 @@ put a protocol in front of them.
 
 ## Requirements
 - Xcode 27 or later on an Apple silicon Mac, or Swift 6.3 or later on Linux. The Swift 6 language mode is
-  recommended; the mocks also compile in the Swift 5 mode, which CI doesn't test, with the
+  recommended; the mocks also compile in the Swift 5 mode, which CI tests only for a few plain mocks, with the
   `InferSendableFromCaptures` upcoming feature (which Xcode's Approachable Concurrency setting turns on) when
   concurrency checking is complete.
 - iOS 17, macOS 14, tvOS 17 or watchOS 10, or Linux.
@@ -79,7 +79,7 @@ development, follow these steps:
 The repository has three parts:
 - `Source`: the runtime and its DocC catalog.
 - `Generator`: the generator (`CuckooGenerator`), its build plugin and its tests.
-- `Tests`: the runtime's tests, in the Swift 6 mode like everything else.
+- `Tests`: the runtime's tests, in the Swift 6 mode, except one target of mocks built in the Swift 5 mode.
 
 Thank you for your help!
 

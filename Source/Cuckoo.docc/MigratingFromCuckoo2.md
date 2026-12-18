@@ -16,7 +16,7 @@ tests, then the behaviour changes, which show up as test failures.
 
 - Xcode 27 or later on an Apple silicon Mac, or Swift 6.3 or later on Linux. The Swift 6 language mode is
   recommended, and it's what brings the isolation checks below; the mocks also compile in the Swift 5 mode, which
-  CI doesn't test, with the
+  CI tests only for a few plain mocks, with the
   `InferSendableFromCaptures` upcoming feature (which Xcode's Approachable Concurrency setting turns on) when
   concurrency checking is complete.
 - iOS 17, macOS 14, tvOS 17 or watchOS 10, up from iOS 13, macOS 11, tvOS 13 and watchOS 8.
