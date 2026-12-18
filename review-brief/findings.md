@@ -240,7 +240,7 @@ None.
   - `exclude` matches a type's qualified name within its module exactly (`Store` is the top-level type,
     `Settings.Store` the nested one). A module prefix is allowed in an entry whose `sources` table spans several
     modules.
-  - An entry that matches nothing gets a warning.
+  - Every `exclude` entry and `regex` pattern that matches nothing gets a warning naming it.
   - `regex` matches against the same qualified name, so both options mean the same thing by a type's name.
   - The same qualified name keys `unmockedProtocols` (the prior review's #41).
 
