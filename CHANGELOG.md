@@ -9,8 +9,35 @@
   A release's prebuilt generator declares no swift-syntax dependency, so this constrains only a dependency on a branch
   or a commit.
 - The prebuilt macOS generator is arm64 only: Xcode 27 doesn't run on Intel Macs.
+- With the build plugin in a package, every Cuckoofile entry is named after its target: a dependency's entry too,
+  as the test target's own entry already was. A target `Pay-Kit` has the entry `[modules.Pay-Kit]` rather than
+  `[modules.Pay_Kit]`, its module's name; an entry still named after the module is a warning that gives the
+  target's name. A `sources` table's keys stay module names.
+- `exclude` names a type exactly as its module qualifies it, so `Store` no longer leaves out a nested
+  `Settings.Store` too, and `Settings.Store` now leaves that one out. In an entry whose `sources` table spans several
+  modules, a name may also start with its module. `regex` matches the same qualified name rather than the simple
+  name, so `"^Store$"` no longer matches a nested `Store`. An `exclude` entry or a pattern that matches no protocol
+  or class is a warning.
+- `Stub`, `ConcreteStubCall` and `CallMatcher`'s `init(name:numberOfExpectedCalls:compareCallsFunction:)` are no
+  longer public. Generated mocks don't use them; `StubCall` stays public for `CallMatcher`'s closures.
+- A test's `.cuckoo(defaultValues:)` adds to its suite's default values instead of replacing them: the test's win
+  for the types they register, and the suite's fill in for the rest.
+
+### Added
+- A non-escaping `@isolated(any)` closure parameter is recorded as an `IsolatedAnyClosureArgument` placeholder,
+  which `any()` matches, and a `then` closure receives the closure itself. Swift can't make such a closure escaping
+  (6.3 reports it unimplemented, and 6.4 crashes), so a protocol or class with one broke the build of its mocks.
 
 ### Fixed
+- In an Xcode project, the build plugin no longer has code for a test target's dependencies, which Xcode never
+  passes to it: a test target has one entry, named after it, which lists its `sources`, a package product's files
+  included. The documentation said package products were passed.
+- A conditionally `Copyable` generic type with a `~Copyable` argument, such as `Holder<Ticket>`, is recorded as a
+  `~Copyable` argument; its mock didn't compile.
+- A protocol with associated types that refines a protocol declared outside the sources gets a comment that also
+  names its `__DefaultImplCaller`, which needs the missing members too.
+- The warning for a member taking an isolated parameter and a non-escaping closure names the closure's parameter
+  name, not its `_` label.
 - A `sending` parameter gave the mock an "initialization of immutable value '__p0' was never used" warning when the
   member forwards no call: in an `Actor` protocol, or with a `~Copyable` or variadic parameter alongside it.
 
