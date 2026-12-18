@@ -301,10 +301,12 @@ None.
 - **Alternative (S):** one line atop §3 saying it's the original design, and the Phase sections and DocC are
   authoritative.
 - **Decision (nmcc24, 2026-12-18):** two steps.
-  - Now (S): fix the three wrong statements. Point to where each fact lives (CLAUDE.md for the release build,
-    DocC for `thenCallRealImplementation()`) rather than restating it, and mark the two §3.1 bullets as not built.
-  - At 3.0.0 (S): rework the roadmap as the history of the 3.0 work, keeping only plans, decisions and status;
-    DocC and CLAUDE.md describe the current state.
+  - Now (S): fix the three wrong statements: macOS arm64 at `:451`, `:454` and `:506`; mark the two §3.1 bullets
+    as not built; `thenCallRealImplementation()` is for class mocks only.
+  - At 3.0.0 (S–M): replace the roadmap with a short document of two sections. "Decisions that stand" holds
+    D1–D4, the toolchain floor and the settled items. "Open follow-ups" has one line each, removed when done.
+    The rest is deleted, since its history lives in git, the PRs and the CHANGELOG. CLAUDE.md's "read the roadmap
+    first" then points at the new document.
 
 ### 17. The Xcode fixture's test-target count disagrees in three places
 - **Where:**
