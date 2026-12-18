@@ -1466,7 +1466,7 @@ extension Crawler {
         if container?.isClass == true, node.signature.effectSpecifiers?.asyncSpecifier?.isPresent == true,
            parameters.contains(where: { $0.type.as(AttributedTypeSyntax.self)?.specifiers.contains { $0.trimmedDescription == "isolated" } == true }),
            let closure = parameters.first(where: { Self.isNonEscapingClosure($0.type) }) {
-            let description = "'\(member)' takes an isolated parameter and the non-escaping closure '\(closure.firstName.text)', which the mock can't forward to the parameter's actor."
+            let description = "'\(member)' takes an isolated parameter and the non-escaping closure '\((closure.secondName ?? closure.firstName).text)', which the mock can't forward to the parameter's actor."
             unmockedMembers.append(description)
             warn(node, description + " The mock keeps the real implementation.")
             return true
