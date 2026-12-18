@@ -39,6 +39,7 @@ None.
   availability check, with a comment pointing at the known bug.
 - **Alternative (S):** document the three `-skip-testing:` arguments in CLAUDE.md's iOS 17.5 step. The suite
   stays red for anyone else who runs it there.
+- **Decision (nmcc24, 2026-12-18):** the change: gate the three tests.
 
 ### 2. In Xcode the plugin gets no target dependencies, so the documented package-product path generates nothing
 - **Where:**
