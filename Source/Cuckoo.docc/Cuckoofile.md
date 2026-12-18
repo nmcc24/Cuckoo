@@ -92,7 +92,7 @@ such an entry fails with a message saying so, and so does one whose entry lists 
   patterns may match any of them: in a package, a file of the test target or of the package's targets it depends on,
   directly or not, and of the entry's own module, which for the entry named after the test target is every direct
   dependency; in an Xcode project, which doesn't say which targets a test target depends on, a file of any of the
-  project's targets or of the test target's package dependencies. A file they don't include, such as one in a
+  project's targets, not a package's, which Xcode doesn't tell the plugin about either. A file they don't include, such as one in a
   folder or package outside them that a pattern reaches, isn't an input of the build: editing it leaves the mocks
   stale until another change regenerates them. So in a package, leave `sources`
   out of an entry named after a dependency unless it picks some of the module's files: the entry then depends on
