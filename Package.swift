@@ -28,13 +28,21 @@ enum GeneratorBinary {
 
 let prebuiltGenerator: GeneratorBinary? = nil
 
+/// A local bundle the runtime tests use instead of building the generator, as a path inside the package, such as
+/// `bundle/CuckooGenerator.artifactbundle`: a sanitized build would otherwise build and instrument the generator and
+/// swift-syntax too. `scripts/test-with-prebuilt-generator.sh` sets it; master's manifest is unchanged without it.
+let testGeneratorBundle = prebuiltGenerator == nil ? Context.environment["CUCKOO_TEST_PREBUILT_GENERATOR"] : nil
+let generatorBinary = prebuiltGenerator ?? testGeneratorBundle.map { GeneratorBinary.local(path: $0) }
+
 /// The plugins find the generator by its executable's name, `CuckooGenerator`, which the bundle's executable has too.
-let generator: Target.Dependency = prebuiltGenerator == nil ? "CuckooGenerator" : "CuckooGeneratorBinary"
+let generator: Target.Dependency = generatorBinary == nil ? "CuckooGenerator" : "CuckooGeneratorBinary"
 /// With a prebuilt generator, the package declares neither the generator's source target nor its dependencies, so
-/// swift-syntax doesn't constrain what a user's other packages, such as macro packages, resolve it to. Nor does it
-/// declare the test targets and the test-only plugin, which a user's build would otherwise compile.
-let buildsGenerator = prebuiltGenerator == nil
-let generatorBinaryTargets: [Target] = switch prebuiltGenerator {
+/// swift-syntax doesn't constrain what a user's other packages, such as macro packages, resolve it to. Nor does a
+/// release declare the test targets and the test-only plugin, which a user's build would otherwise compile; a test
+/// bundle keeps the runtime's.
+let buildsGenerator = generatorBinary == nil
+let declaresTests = prebuiltGenerator == nil
+let generatorBinaryTargets: [Target] = switch generatorBinary {
 case .remote(let url, let checksum): [.binaryTarget(name: "CuckooGeneratorBinary", url: url, checksum: checksum)]
 case .local(let path): [.binaryTarget(name: "CuckooGeneratorBinary", path: path)]
 case nil: []
@@ -95,6 +103,7 @@ let package = Package(
             exclude: ["Snapshots"],
             swiftSettings: swiftSettings
         ),
+    ]) + (!declaresTests ? [] : [
         // The runtime test suite, laid out the way users consume Cuckoo: the code under test is a plain
         // module, and `CuckooPlugin` generates one mocks file per module it depends on, configured in
         // Cuckoofile.toml.

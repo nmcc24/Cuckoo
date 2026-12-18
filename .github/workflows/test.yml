@@ -167,16 +167,30 @@ jobs:
           scripts/build-artifactbundle.sh merge "$(sed -nE 's/^let version = "(.*)"$/\1/p' Generator/Sources/CLI/Version.swift)" bundle/CuckooGenerator.artifactbundle parts
       - name: Smoke test
         run: scripts/smoke-test-artifactbundle.sh bundle/CuckooGenerator.artifactbundle
+      # The zip keeps the executable's permissions, which an uploaded folder loses.
+      - name: Upload the bundle for the TSan job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generator-bundle-linux
+          path: bundle/CuckooGenerator.artifactbundle.zip
+          if-no-files-found: error
+          retention-days: 1
 
+  # Uses bundle_linux's generator rather than building it under TSan, which would build and instrument swift-syntax too.
   tsan_linux:
     name: Runtime tests under the Thread Sanitizer on Linux (Swift 6.3)
-    needs: changes
+    needs: [changes, bundle_linux]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the generator bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generator-bundle-linux
+          path: generator-bundle
       # TSan can't map its shadow memory with the runner kernel's default ASLR entropy (32 bits on
       # Ubuntu 26.04), and a container job can't change the host's sysctl, so this job runs the Swift
       # image itself.
@@ -184,8 +198,11 @@ jobs:
         run: sudo sysctl -w vm.mmap_rnd_bits=28
       - name: Runtime tests with --sanitize=thread
         run: |
+          # The Swift image has no unzip; the runner has.
+          unzip -q generator-bundle/CuckooGenerator.artifactbundle.zip -d generator-bundle
           docker run --rm -v "$PWD:/src" -w /src swift:6.3 \
-            swift test --sanitize=thread --filter CuckooTests
+            scripts/test-with-prebuilt-generator.sh generator-bundle/CuckooGenerator.artifactbundle \
+            --sanitize=thread --filter CuckooTests
 
   # The runtime as users' release builds compile it: the optimizer can shorten values' lifetimes, which once released
   # a mock's removed stubs inside its lock and deadlocked a deinit that read the mock.
