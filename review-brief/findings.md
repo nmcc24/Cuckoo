@@ -300,6 +300,11 @@ None.
   bullets as not built.
 - **Alternative (S):** one line atop §3 saying it's the original design, and the Phase sections and DocC are
   authoritative.
+- **Decision (nmcc24, 2026-12-18):** two steps.
+  - Now (S): fix the three wrong statements. Point to where each fact lives (CLAUDE.md for the release build,
+    DocC for `thenCallRealImplementation()`) rather than restating it, and mark the two §3.1 bullets as not built.
+  - At 3.0.0 (S): rework the roadmap as the history of the 3.0 work, keeping only plans, decisions and status;
+    DocC and CLAUDE.md describe the current state.
 
 ### 17. The Xcode fixture's test-target count disagrees in three places
 - **Where:**
