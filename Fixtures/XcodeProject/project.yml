@@ -1,5 +1,6 @@
 # The Xcode project CI builds to cover the plugin's Xcode entry point: frameworks with test targets whose Cuckoofile
-# entries list their sources, one of them named with a space, and a framework named unlike its module. Ledger and
+# entries list their sources, one of them named with a space, a framework named unlike its module, and a local
+# package's product, which Xcode doesn't tell the plugin about either. Ledger and
 # LedgerTests use synchronized folders, the default for a new Xcode project, whose files Xcode reads from disk: CI
 # adds a file to each and builds again. XApp.xcodeproj is generated from this file with XcodeGen (`xcodegen` in this
 # folder); regenerate it after changing this file.
@@ -9,6 +10,8 @@ options:
 packages:
   Cuckoo:
     path: ../..
+  Inventory:
+    path: Inventory
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -74,6 +77,19 @@ targets:
     buildToolPlugins:
       - plugin: CuckooPlugin
         package: Cuckoo
+  InventoryTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [InventoryTests]
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: org.cuckoo.fixture.inventorytests}}
+    dependencies:
+      - package: Inventory
+        product: InventoryKit
+      - package: Cuckoo
+        product: Cuckoo
+    buildToolPlugins:
+      - plugin: CuckooPlugin
+        package: Cuckoo
   CoreTests:
     type: bundle.unit-test
     platform: macOS
@@ -102,8 +118,8 @@ targets:
         package: Cuckoo
 schemes:
   XApp:
-    build: {targets: {Shop: all, Shop Tests: [test], Core: all, CoreTests: [test], Ledger: all, LedgerTests: [test], Billing Kit: all, Orders: all, OrdersTests: [test]}}
-    test: {targets: [Shop Tests, CoreTests, LedgerTests, OrdersTests]}
+    build: {targets: {Shop: all, Shop Tests: [test], Core: all, CoreTests: [test], Ledger: all, LedgerTests: [test], Billing Kit: all, Orders: all, OrdersTests: [test], InventoryTests: [test]}}
+    test: {targets: [Shop Tests, CoreTests, LedgerTests, OrdersTests, InventoryTests]}
   # Builds Shop's tests without the other test targets, so one that got another's mocks fails to build. They
   # also mock Core and Billing Kit, which Xcode builds as their dependencies.
   ShopOnly:

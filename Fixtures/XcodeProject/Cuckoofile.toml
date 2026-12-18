@@ -1,5 +1,5 @@
 # An Xcode project's Cuckoofile: each entry is named after a test target and lists the files to mock. Xcode doesn't
-# tell the build plugin which of the project's targets a test target depends on. One test target's name has a
+# tell the build plugin what a test target depends on, the project's targets or packages' products. One test target's name has a
 # space, so its key is quoted. Shop Tests also mocks a Core protocol: the table form of `sources` names each file's
 # module, and both modules declare a `Receipt` that the listed files use but don't declare. It also mocks Billing,
 # the module of the target "Billing Kit", which declares a `Receipt` as well.
@@ -20,3 +20,8 @@ sources = ["Core/**/*.swift"]
 [modules.LedgerTests]
 testableImports = ["Ledger"]
 sources = ["Ledger/**/*.swift"]
+
+# A local package's product: the table names its files' module, which the mocks import.
+[modules.InventoryTests]
+imports = ["InventoryCore"]
+sources = { InventoryCore = ["Inventory/Sources/InventoryCore/*.swift"] }
