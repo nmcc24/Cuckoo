@@ -99,9 +99,8 @@ None.
   a per-module `mockPrefix` resolves the clash. Default naming keeps `<Type>Stub`. This touches the generator,
   the generated defaults, the docs and a fixture.
 - **Further option discussed (L):** remove `<Type>Stub` and let a mock serve default values itself. Not chosen.
-- **Decision (nmcc24, 2026-12-18):** nest the stub in its mock, `MockService.Stub` (M), so `mockPrefix` covers
-  both names. A breaking rename of `<Type>Stub` before 3.0.0, with a migration-guide entry. (Recorded from
-  "let's do it then", read as nesting rather than removal.)
+- **Decision:** pending, to be done in this round. nmcc24 is choosing between prefixing the stub (S–M),
+  nesting it as `MockService.Stub` (M) and removing it (L).
 
 ### 4. A parent protocol from another module gets the child module's same-named type
 - **Where:** `Generator/Sources/CLI/Generator.swift:72-117` (`PreparedModule.imports`: the module's own types are
@@ -300,6 +299,28 @@ None.
   - Verified by the reviewer in Docker `swift:6.3-jammy` (arm64).
 - **Change, document (S):** accept it, and note it in the script's header.
 - **Alternative (S–M):** revisit when the Linux build moves to Swift 6.4's swiftbuild (untested).
+
+## Added during the review
+
+### 19. A fast Linux TSan route with a prebuilt generator
+- **Where:** `Package.swift:36` (`buildsGenerator` also drops the test targets), and the `tsan_linux` job
+  (`.github/workflows/test.yml:183-186`).
+- **What was found:** `swift test --sanitize=thread` also builds the generator and swift-syntax with TSan, and
+  the plugin then runs that instrumented generator. On the Mac's arm64 Docker that ran past 26 minutes.
+  - With the plugin on a locally built Linux bundle, the TSan build took 42 s and the tests 6 s (swift:6.3,
+    arm64): 489 Swift Testing tests in 72 suites passed, with no ThreadSanitizer warnings, and the test binary
+    links 137 `__tsan_` symbols.
+  - Building the bundle took 8 min 07 s, once per generator change.
+  - It needed the runtime test targets declared while `prebuiltGenerator` is set (a one-line change in a
+    scratch copy).
+- **Decision (nmcc24, 2026-12-18):** an environment variable (e.g. `CUCKOO_TEST_PREBUILT_GENERATOR=<path>`)
+  points the runtime tests at a local bundle, with a script around it. CI's TSan job reuses the bundle
+  `bundle_linux` builds, so it takes a few minutes instead of 8.5 and waits on `bundle_linux` (S–M).
+
+## Open items
+
+- Xcode 27's new JSON project format (`project.xcproj`) is untested with the plugin, here and in CI. The
+  Medium 2 check ran on the classic `project.pbxproj`, to which nmcc24 had switched the project.
 
 ## What was checked
 
