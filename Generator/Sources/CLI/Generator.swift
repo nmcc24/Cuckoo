@@ -8,7 +8,6 @@ import SwiftParser
 import SwiftSyntax
 
 final class Generator {
-    typealias TokenFilter = (any Token) -> Bool
     
     struct GeneratedFile {
         let path: Path
@@ -394,18 +393,16 @@ final class Generator {
         let inheritedFiles = mergingAndBinding(flatMappedFiles, defaultIsolation: module.options.defaultIsolation, typealiases: declaredNames.typealiases, types: declaredNames.publicTypes.union(declaredNames.nonPublicTypes), nominalTypes: declaredNames.nominalTypes, sourceModules: Set(swiftModules.values))
         let finalFiles = inheritedFiles.map { file in file.replacing(tokens: file.tokens.map { $0.resolvingSelf() }) }
 
-        // filter classes/protocols based on the settings passed to the generator
-        var typeFilters: [TokenFilter] = []
-        if module.options.protocolsOnly {
-            typeFilters.append(ignoreClasses)
+        let selection = try TypeSelection(
+            protocolsOnly: module.options.protocolsOnly,
+            patterns: module.regexes,
+            exclude: module.exclude,
+            spansModules: Set(swiftModules.values).count > 1
+        )
+        let parsedFiles = selection.selecting(in: finalFiles, modules: swiftModules)
+        for warning in selection.unmatchedWarnings(in: finalFiles, modules: swiftModules, entry: module.name) {
+            printToStandardError("warning: cuckoo: \(warning)\n")
         }
-        if !module.regexes.isEmpty {
-            typeFilters.append(try keepMatching(patterns: module.regexes))
-        }
-        if !module.exclude.isEmpty {
-            typeFilters.append(ignoreExcluded(in: module.exclude))
-        }
-        let parsedFiles = removeTypes(from: finalFiles, using: typeFilters)
         let declaredTypes = declaredNames.nominalTypes.union(declaredNames.typealiases.keys).union(declaredNames.closureTypealiases.keys)
         let allTokens = finalFiles.flatMap(\.tokens)
         // Declared under `#if`: their typealiases go under the same conditions.
@@ -806,49 +803,6 @@ final class Generator {
         return String(rewritten.dropFirst(placeholder.count))
     }
 
-    private static func removeTypes(from files: [FileRepresentation], using filters: [TokenFilter]) -> [FileRepresentation] {
-        // Only keep those that pass all filters
-        let filter: TokenFilter = { token in
-            guard token.isClass || token.isProtocol else { return true }
-            return !filters.contains { !$0(token) }
-        }
-
-        return files.compactMap { file in
-            let filteredTokens = file.tokens.filter(filter)
-            guard !filteredTokens.isEmpty else { return nil }
-            return file.replacing(tokens: filteredTokens)
-        }
-    }
-
-    // filter that keeps the protocols while removing all classes
-    private static func ignoreClasses(token: any Token) -> Bool {
-        !token.isClass
-    }
-
-    // filter that keeps the classes/protocols whose name matches any of the passed regular expressions
-    private static func keepMatching(patterns: [String]) throws -> TokenFilter {
-        let regexes = try patterns.map { pattern in
-            do {
-                return try Regex(pattern).wordBoundaryKind(.simple)
-            } catch {
-                throw GeneratorError.invalidRegex(pattern, error: error)
-            }
-        }
-        return { token in
-            guard let namedToken = token as? any HasName else { return true }
-            return regexes.contains { namedToken.name.contains($0) }
-        }
-    }
-
-    // filter that keeps only the classes/protocols that are not supposed to be excluded
-    private static func ignoreExcluded(in excluded: [String]) -> TokenFilter {
-        let excludedSet = Set(excluded)
-        return { token in
-            guard let containerToken = token as? any ContainerToken else { return true }
-            return !excludedSet.contains(containerToken.name)
-        }
-    }
-
     enum GeneratorError: Error, CustomStringConvertible {
         case invalidRegex(String, error: any Error)
         case unreadableSource(String, error: any Error)
@@ -864,4 +818,76 @@ final class Generator {
     }
 }
 
+/// The classes and protocols an entry mocks, by its `protocolsOnly`, `regex` and `exclude` keys. `exclude` and
+/// `regex` read a type by its qualified name within its module, as `Settings.Store`: an `exclude` entry names it
+/// exactly, and a pattern matches any part of it. In an entry whose `sources` table spans several modules, an
+/// `exclude` entry may also start with the module, as `App.Settings.Store`.
+struct TypeSelection {
+    let protocolsOnly: Bool
+    let patterns: [(text: String, regex: Regex<AnyRegexOutput>)]
+    let exclude: Set<String>
+    let excludeOrder: [String]
+    let spansModules: Bool
 
+    init(protocolsOnly: Bool, patterns: [String], exclude: [String], spansModules: Bool) throws {
+        self.protocolsOnly = protocolsOnly
+        self.patterns = try patterns.map { pattern in
+            do {
+                return (pattern, try Regex(pattern).wordBoundaryKind(.simple))
+            } catch {
+                throw Generator.GeneratorError.invalidRegex(pattern, error: error)
+            }
+        }
+        self.exclude = Set(exclude)
+        self.excludeOrder = exclude
+        self.spansModules = spansModules
+    }
+
+    /// The names an `exclude` entry can give `token`: its qualified name, and, where the entry spans modules, that
+    /// name after its module's.
+    private func names(of token: any ContainerToken, module: String?) -> [String] {
+        let name = token.fullyQualifiedName
+        return spansModules ? [name] + (module.map { ["\($0).\(name)"] } ?? []) : [name]
+    }
+
+    private func matchesPatterns(_ token: any ContainerToken) -> Bool {
+        patterns.isEmpty || patterns.contains { token.fullyQualifiedName.contains($0.regex) }
+    }
+
+    private func keeps(_ token: any Token, module: String?) -> Bool {
+        guard let container = token as? any ContainerToken, token.isClass || token.isProtocol else { return true }
+        if protocolsOnly, token.isClass { return false }
+        return matchesPatterns(container) && !names(of: container, module: module).contains(where: exclude.contains)
+    }
+
+    /// The files with only the classes and protocols the entry mocks; a file left with none is dropped.
+    func selecting(in files: [FileRepresentation], modules: [String: String]) -> [FileRepresentation] {
+        files.compactMap { file in
+            let module = modules[file.file.path.standardRawValue]
+            let tokens = file.tokens.filter { keeps($0, module: module) }
+            return tokens.isEmpty ? nil : file.replacing(tokens: tokens)
+        }
+    }
+
+    /// A warning for each `exclude` entry and `regex` pattern that names no class or protocol of the sources.
+    func unmatchedWarnings(in files: [FileRepresentation], modules: [String: String], entry: String) -> [String] {
+        let containers = files.flatMap { file in
+            file.tokens.compactMap { token -> (container: any ContainerToken, module: String?)? in
+                guard let container = token as? any ContainerToken, token.isClass || token.isProtocol else { return nil }
+                return (container, modules[file.file.path.standardRawValue])
+            }
+        }
+        let names = Set(containers.flatMap { self.names(of: $0.container, module: $0.module) })
+        let excludeWarnings = excludeOrder.filter { !names.contains($0) }.map { name in
+            "The entry '\(entry)' excludes '\(name)', which names no class or protocol of its sources. Write a type's "
+                + "name as its module qualifies it, as 'Settings.Store' for a nested type."
+        }
+        let patternWarnings = patterns.filter { pattern in
+            !containers.contains { $0.container.fullyQualifiedName.contains(pattern.regex) }
+        }.map { pattern in
+            "The entry '\(entry)' has the regex '\(pattern.text)', which matches no class or protocol of its sources. "
+                + "A pattern matches a type's name as its module qualifies it, as 'Settings.Store'."
+        }
+        return excludeWarnings + patternWarnings
+    }
+}
