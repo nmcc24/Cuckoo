@@ -69,7 +69,12 @@ enum MockBuilder {
             let names = outside.map { "'\($0)'" }.joined(separator: ", ")
             lines.append("    // \(container.name) inherits \(names), declared outside the mocked sources, so this mock and")
             lines.append("    // \(container.name)Stub only implement requirements that have default implementations. If they don't")
-            lines.append("    // conform, add the missing members to them in an extension in the test target.")
+            if usesTypeErasure {
+                lines.append("    // conform, add the missing members to them, and to this mock's \(GeneratedNames.typeErasureClassName), in")
+                lines.append("    // extensions in the test target.")
+            } else {
+                lines.append("    // conform, add the missing members to them in an extension in the test target.")
+            }
             lines.append("")
         }
         if let type = container.asClass?.internalMockReason {
