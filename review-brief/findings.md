@@ -189,6 +189,7 @@ None.
 - **Change (S):** `configuration.defaultValues = defaultValues.withFallback(configuration.defaultValues)`, plus a
   test.
 - **Alternative (S):** document that a test's values replace its suite's.
+- **Decision (nmcc24, 2026-12-18):** the change: a test's values fall back to its suite's, plus a test.
 
 ### 9. Public API that only Cuckoo's own tests use
 - **Where:**
