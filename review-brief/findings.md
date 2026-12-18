@@ -258,6 +258,7 @@ None.
 - **What's wrong:** every caller uses the default behaviour. The four flags and the directory cache are
   leftovers from the adapted gist. Verified by the reviewer by reading the callers.
 - **Change, remove (S):** drop them.
+- **Decision (nmcc24, 2026-12-18):** remove `Glob.Behavior` and the code that reads it.
 
 ### 14. Cookbook's "Wait for work the code under test starts" example doesn't compile
 - **Where:** `Source/Cuckoo.docc/Cookbook.md:66-72`, used at `:81`.
