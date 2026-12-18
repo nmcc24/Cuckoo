@@ -174,7 +174,8 @@ jobs:
           name: generator-bundle-linux
           path: bundle/CuckooGenerator.artifactbundle.zip
           if-no-files-found: error
-          retention-days: 1
+          # Long enough for a late re-run of the TSan job alone, which doesn't rebuild it.
+          retention-days: 5
 
   # Uses bundle_linux's generator rather than building it under TSan, which would build and instrument swift-syntax too.
   tsan_linux:
