@@ -104,7 +104,7 @@ struct CuckoofileScanTests {
         #expect(!cuckoofileEntry(named: "App", listsSourcesIn: "[modules.Other]\nsources = [\"a.swift\"]"))
     }
 
-    /// An entry that no target can generate, such as a misspelled module, is a warning naming it.
+    /// An entry that no target can generate, such as a misspelled target, is a warning naming it.
     @Test
     func entriesNoTargetUsesAreNamed() {
         #expect(unusedCuckoofileEntriesWarning(entries: ["App", "AppTests"], usableNames: ["App", "AppTests", "Kit"]) == nil)
@@ -112,7 +112,7 @@ struct CuckoofileScanTests {
         #expect(warning?.hasPrefix("The Cuckoofile's entry 'Netwrk' names no target") == true)
     }
 
-    /// A module that the target using Cuckoo reaches only through another module gets no mocks, so its entry warns,
+    /// A target that the target using Cuckoo reaches only through another target gets no mocks, so its entry warns,
     /// even when it's a target of the same package; so does a target that doesn't depend on Cuckoo.
     @Test
     func onlyDirectDependenciesOfTargetsUsingCuckooAreUsable() {
@@ -150,12 +150,14 @@ struct CuckoofileScanTests {
             """#) == ["H"])
     }
 
-    /// An entry named after a target whose module has another name, as `My-Core`'s is `My_Core`, is told the name.
+    /// An entry named after a module whose target has another name, as `My_Core` is `My-Core`'s, is told the
+    /// target's name, quoted where TOML needs it.
     @Test
-    func entryNamedAfterARenamedTargetIsToldTheModuleName() throws {
-        let warning = try #require(unusedCuckoofileEntriesWarning(entries: ["My-Core"], usableNames: ["My_Core", "AppTests"], moduleNames: ["My-Core": "My_Core"]))
-        #expect(warning.contains("[modules.My_Core]"))
-        #expect(!warning.contains("names no target"))
+    func entryNamedAfterAModuleIsToldTheTargetName() throws {
+        let warning = try #require(unusedCuckoofileEntriesWarning(entries: ["My_Core"], usableNames: ["My-Core", "AppTests"], modulesTargets: ["My_Core": "My-Core"]))
+        #expect(warning == "The entry 'My_Core' names the module of the target 'My-Core': an entry is named after the target, [modules.My-Core].")
+        let spaced = try #require(unusedCuckoofileEntriesWarning(entries: ["More_Tests"], usableNames: ["More Tests"], modulesTargets: ["More_Tests": "More Tests"]))
+        #expect(spaced.hasSuffix(#"[modules."More Tests"]."#))
     }
 
 }

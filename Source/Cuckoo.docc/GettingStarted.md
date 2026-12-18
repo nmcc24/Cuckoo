@@ -47,8 +47,8 @@ the plugin the first time it runs; on CI, pass `-skipPackagePluginValidation` to
 
 ### How the plugin generates
 
-`CuckooPlugin` generates one file of mocks per module the test target depends on, from the Cuckoofile entry with
-that module's name, plus one from the entry named after the test target itself. Each file is its own build step, so
+`CuckooPlugin` generates one file of mocks per target the test target depends on, from the Cuckoofile entry with
+that target's name, plus one from the entry named after the test target itself. Each file is its own build step, so
 a change in one module regenerates and recompiles only that module's mocks, and the steps run in parallel. An entry
 that lists its own `sources` is the exception: it may read any file its mocks can use, so a change to any of them
 regenerates it. In a package, leave `sources` out of an entry named after one of the test target's dependencies: the

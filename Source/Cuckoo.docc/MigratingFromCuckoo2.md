@@ -41,7 +41,7 @@ tests, then the behaviour changes, which show up as test failures.
   with the `sources` line to write; <doc:Cuckoofile> shows the change.
 - The two build plugins are now one, `CuckooPlugin`. Replace `CuckooPluginModular` with it, as is. With
   `CuckooPluginSingleFile`, the plugin generates one file per dependency, from the entry with that dependency's
-  name, plus one from the entry named after the test target, instead of every entry into one file. Rename entries
+  target name, plus one from the entry named after the test target, instead of every entry into one file. Rename entries
   to match, and move an entry that lists files from several modules to the test target's name. The tests don't
   change: the mocks land in the same test module either way.
 - With the build plugin, a module without `sources` mocks the target's own files, which the plugin lists. Entries
