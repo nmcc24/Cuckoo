@@ -236,6 +236,13 @@ None.
   - Same root as the prior review's #41. Verified by the reviewer.
 - **Change (S):** warn for an entry that matches nothing.
 - **Alternative (S):** document "simple names only".
+- **Decision (nmcc24, 2026-12-18):** keep both `exclude` and `regex` (S–M).
+  - `exclude` matches a type's qualified name within its module exactly (`Store` is the top-level type,
+    `Settings.Store` the nested one). A module prefix is allowed in an entry whose `sources` table spans several
+    modules.
+  - An entry that matches nothing gets a warning.
+  - `regex` matches against the same qualified name, so both options mean the same thing by a type's name.
+  - The same qualified name keys `unmockedProtocols` (the prior review's #41).
 
 ### 12. The isolated-parameter warning names the closure `'_'`
 - **Where:** `Generator/Sources/Internal/Crawlers/Crawler.swift:1469` uses `firstName`.
