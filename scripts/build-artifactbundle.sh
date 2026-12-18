@@ -11,7 +11,8 @@
 #       next to it and prints the zip's checksum, which the release commit's `binaryTarget` names. With
 #       REQUIRED_TRIPLES set (space-separated), it fails unless a part supports each of them.
 #
-# SWIFT_BUILD_FLAGS adds flags to `swift build`, such as `--build-system native`.
+# SWIFT_BUILD_FLAGS adds flags to `swift build`, such as `--build-system swiftbuild`. CI and the release build the
+# Linux parts with Swift 6.4, whose default, swiftbuild, builds the generator once.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
