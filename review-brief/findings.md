@@ -344,6 +344,7 @@ None.
   - Proposed (S): build the Linux parts with (b), changing the container in `test.yml:156` and
     `release.yml:101-102`, plus CLAUDE.md. No manifest change, and native leaves the release path. The 6.3
     test legs still build the generator from source on 6.3.
+- **Decision (nmcc24, 2026-12-18):** (b): build the Linux bundle on `swift:6.4-jammy` with swiftbuild.
 
 ## Added during the review
 
