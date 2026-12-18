@@ -339,6 +339,7 @@ final class Generator {
                 url: file.path.url,
                 globalActors: declaredNames.globalActors.union(module.globalActors),
                 noncopyableTypes: declaredNames.unconditionallyNoncopyableTypes,
+                conditionallyCopyableTypes: declaredNames.conditionallyCopyableTypes,
                 closureTypealiases: declaredNames.closureTypealiasesThroughAliases,
                 nonPublicTypes: declaredNames.nonPublicTypes,
                 genericTypes: declaredNames.genericTypes,

@@ -11,11 +11,14 @@ final class Crawler: SyntaxVisitor {
     ///   with one of these names isolates the declaration; see ``declaredNames(in:)``.
     /// - Parameter noncopyableTypes: The `~Copyable` types declared in the module, whose arguments mocks record as
     ///   placeholders.
+    /// - Parameter conditionallyCopyableTypes: The module's `~Copyable` generic types an extension makes `Copyable`
+    ///   for copyable arguments, which are `~Copyable` where one of their arguments is.
     static func crawl(
         source: String,
         url: URL,
         globalActors: Set<String> = [],
         noncopyableTypes: Set<String> = [],
+        conditionallyCopyableTypes: Set<String> = [],
         closureTypealiases: [String: String] = [:],
         nonPublicTypes: Set<String> = [],
         genericTypes: Set<String> = [],
@@ -37,6 +40,7 @@ final class Crawler: SyntaxVisitor {
             locationConverter: SourceLocationConverter(fileName: url.path, tree: syntaxTree),
             globalActors: globalActors.union(["MainActor"]),
             noncopyableTypes: noncopyableTypes,
+            conditionallyCopyableTypes: conditionallyCopyableTypes,
             closureTypealiases: closureTypealiases,
             nonPublicTypes: nonPublicTypes,
             genericTypes: genericTypes,
@@ -61,6 +65,7 @@ final class Crawler: SyntaxVisitor {
         let locationConverter: SourceLocationConverter
         let globalActors: Set<String>
         let noncopyableTypes: Set<String>
+        let conditionallyCopyableTypes: Set<String>
         /// The module's typealiases of function types, by qualified name, to the function type, generic ones with
         /// their generic parameters first.
         let closureTypealiases: [String: String]
@@ -96,6 +101,7 @@ final class Crawler: SyntaxVisitor {
             locationConverter: SourceLocationConverter,
             globalActors: Set<String>,
             noncopyableTypes: Set<String>,
+            conditionallyCopyableTypes: Set<String> = [],
             closureTypealiases: [String: String] = [:],
             nonPublicTypes: Set<String> = [],
             genericTypes: Set<String> = [],
@@ -113,6 +119,7 @@ final class Crawler: SyntaxVisitor {
             self.locationConverter = locationConverter
             self.globalActors = globalActors
             self.noncopyableTypes = noncopyableTypes
+            self.conditionallyCopyableTypes = conditionallyCopyableTypes
             self.closureTypealiases = closureTypealiases
             self.nonPublicTypes = nonPublicTypes
             self.genericTypes = genericTypes
@@ -1561,7 +1568,8 @@ extension Crawler {
     }
 
     /// Whether a parameter's type is one of the module's `~Copyable` types or a generic parameter that may be
-    /// `~Copyable`, alone or optional. Other types that only mention one, such as a closure taking it, are copyable.
+    /// `~Copyable`, alone or optional, or a conditionally `Copyable` generic type with a `~Copyable` argument. Other
+    /// types that only mention one, such as a closure taking it, are copyable.
     private func isNoncopyable(_ type: TypeSyntax, generics: Set<String>) -> Bool {
         if let attributed = type.as(AttributedTypeSyntax.self) {
             return isNoncopyable(attributed.baseType, generics: generics)
@@ -1577,11 +1585,25 @@ extension Crawler {
             if identifier.name.text == "Optional", let wrapped = identifier.genericArgumentClause?.arguments.first?.argument.as(TypeSyntax.self) {
                 return isNoncopyable(wrapped, generics: generics)
             }
-            return resolvedTypeName(identifier.name.text, from: Syntax(type)).map(context.noncopyableTypes.contains) ?? false
+            guard let name = resolvedTypeName(identifier.name.text, from: Syntax(type)) else { return false }
+            return isNoncopyable(name, arguments: identifier.genericArgumentClause, generics: generics)
         } else if let member = type.as(MemberTypeSyntax.self) {
-            return context.noncopyableTypes.contains(member.with(\.genericArgumentClause, nil).trimmedDescription)
+            let name = member.with(\.genericArgumentClause, nil).trimmedDescription
+            return isNoncopyable(name, arguments: member.genericArgumentClause, generics: generics)
         } else {
             return false
+        }
+    }
+
+    /// Whether the module's type `name`, given `arguments`, is `~Copyable`: always, or as a conditionally `Copyable`
+    /// type when one of its arguments is.
+    private func isNoncopyable(_ name: String, arguments: GenericArgumentClauseSyntax?, generics: Set<String>) -> Bool {
+        if context.noncopyableTypes.contains(name) {
+            return true
+        }
+        guard context.conditionallyCopyableTypes.contains(name), let arguments else { return false }
+        return arguments.arguments.contains { argument in
+            argument.argument.as(TypeSyntax.self).map { isNoncopyable($0, generics: generics) } ?? false
         }
     }
 
