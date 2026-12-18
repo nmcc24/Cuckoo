@@ -4,7 +4,7 @@ import Foundation
 // link this file too (Generator/Tests/CuckoofileScan.swift), since a test target can't depend on a plugin.
 
 /// A target as the unused-entry check sees it: its name, whether it depends on Cuckoo, as a target compiling mocks
-/// does, and the modules it depends on directly.
+/// does, and the targets it depends on directly.
 struct ScannedTarget {
     var name: String
     var dependsOnCuckoo: Bool
@@ -12,34 +12,40 @@ struct ScannedTarget {
 }
 
 /// The names a Cuckoofile entry can generate for: the targets that depend on Cuckoo, as the ones compiling mocks do,
-/// and their direct dependencies. A module those reach only through another one isn't among them, as the plugin
+/// and their direct dependencies. A target those reach only through another one isn't among them, as the plugin
 /// generates only for its target's direct dependencies.
 func usableEntryNames(of targets: [ScannedTarget]) -> Set<String> {
     Set(targets.filter(\.dependsOnCuckoo).flatMap { [$0.name] + $0.dependencies })
 }
 
 /// The warning for the Cuckoofile's entries that no target can use, as a misspelled `[modules.Netwrk]` is, or nil
-/// when every entry names a target, or a module that a target depending on Cuckoo depends on directly: the plugin
-/// generates only for its target's direct dependencies. Every plugin run sees every target, so each warns about the
-/// same entries.
+/// when every entry names a target that depends on Cuckoo, or a target that one of those depends on directly: the
+/// plugin generates only for its target's direct dependencies. Every plugin run sees every target, so each warns
+/// about the same entries.
 ///
-/// - Parameter moduleNames: the module name of each target whose module is named otherwise, as `My-Core`'s is
-///   `My_Core`: an entry is named after the module, so one named after such a target is told which name to use.
-func unusedCuckoofileEntriesWarning(entries: Set<String>, usableNames: Set<String>, moduleNames: [String: String] = [:]) -> String? {
+/// - Parameter modulesTargets: the target of each module named otherwise, as `Pay-Kit`'s module is `Pay_Kit`: an
+///   entry is named after the target, so one named after such a module is told which name to use.
+func unusedCuckoofileEntriesWarning(entries: Set<String>, usableNames: Set<String>, modulesTargets: [String: String] = [:]) -> String? {
     let unused = entries.subtracting(usableNames).sorted()
     guard !unused.isEmpty else { return nil }
-    let renamed = unused.compactMap { entry in moduleNames[entry].map { (entry, $0) } }.filter { usableNames.contains($0.1) }
-    let named = unused.filter { moduleNames[$0].map(usableNames.contains) != true }
-    let renames = renamed.map { entry, module in
-        "The entry '\(entry)' names a target whose module is '\(module)': an entry is named after the module, [modules.\(module)]."
+    let renamed = unused.compactMap { entry in modulesTargets[entry].map { (entry, $0) } }.filter { usableNames.contains($0.1) }
+    let named = unused.filter { modulesTargets[$0].map(usableNames.contains) != true }
+    let renames = renamed.map { entry, target in
+        "The entry '\(entry)' names the module of the target '\(target)': an entry is named after the target, [modules.\(tomlKey(target))]."
     }
     guard !named.isEmpty else { return renames.joined(separator: " ") }
     let list = named.map { "'\($0)'" }.joined(separator: ", ")
-    let warning = "The Cuckoofile's \(named.count == 1 ? "entry" : "entries") \(list) \(named.count == 1 ? "names" : "name") no target, and no module "
-        + "that a target using Cuckoo depends on directly, so \(named.count == 1 ? "it generates" : "they generate") nothing. "
-        + "Rename \(named.count == 1 ? "it" : "them") after one, or make the module a direct dependency of the test target: "
-        + "one it reaches only through another module gets no mocks."
+    let warning = "The Cuckoofile's \(named.count == 1 ? "entry" : "entries") \(list) \(named.count == 1 ? "names" : "name") no target "
+        + "that uses Cuckoo, or that one depends on directly, so \(named.count == 1 ? "it generates" : "they generate") nothing. "
+        + "Rename \(named.count == 1 ? "it" : "them") after one, or make the target a direct dependency of the test target: "
+        + "one it reaches only through another target gets no mocks."
     return ([warning] + renames).joined(separator: " ")
+}
+
+/// `name` as a TOML key: bare when it can be, as `Pay-Kit` can, else quoted, as `"Shop Tests"` is.
+func tomlKey(_ name: String) -> String {
+    let isBare = !name.isEmpty && name.allSatisfy { ($0.isASCII && ($0.isLetter || $0.isNumber)) || $0 == "_" || $0 == "-" }
+    return isBare ? name : "\"\(name)\""
 }
 
 /// The names of the Cuckoofile's entries: `App` for `[modules.App]`, `[modules.App.options]`, a dotted

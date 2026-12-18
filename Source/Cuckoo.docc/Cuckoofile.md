@@ -25,9 +25,11 @@ defaultIsolation = "MainActor"
 A key Cuckoo doesn't read, such as a misspelled `testableImport` or an option outside the `options` table, is a
 build warning that names the keys Cuckoo knows there.
 
-The name of a module matters with the build plugin. `CuckooPlugin` generates one file per dependency of the test
-target, from the entry with that dependency's module name, plus one from the entry named after the test target.
-A target `My-Core` has the module `My_Core`, so its entry is `[modules.My_Core]`. A
+An entry's name matters with the build plugin. `CuckooPlugin` generates one file per dependency of the test
+target, from the entry named after that dependency's target, plus one from the entry named after the test target.
+A target `Pay-Kit` has the entry `[modules.Pay-Kit]`, though its module is `Pay_Kit`, and a target whose name has a
+space has a quoted key, `[modules."Pay Kit"]`; an entry named after the module is a warning that gives the target's
+name. A `sources` table's keys stay module names. A
 dependency without an entry gets an empty file, and an entry named after neither isn't generated for that target. A
 target that gets no entry at all is a build warning. To mock files from several modules in one entry, name it after
 the test target and list its `sources`. (The plugin works the same on a regular target, such as a module of mocks

@@ -18,9 +18,10 @@ struct CuckooPlugin: BuildToolPlugin {
             // Only Swift targets: a C, C++ or Objective-C target's files aren't Swift for the generator to read.
             .compactMap { $0 as? SwiftSourceModuleTarget }
             .filter { isMockable($0.kind) && $0.moduleName != "Cuckoo" }
+        // Each dependency's entry is named after its target, as the test target's own entry is.
         let sourceModules = dependencyModules.map { module in
             SourceModule(
-                name: module.moduleName,
+                name: module.name,
                 sources: module.sourceFiles.filter { $0.type == .source }.map(\.url),
                 swiftModule: (module.moduleName, module.directoryURL)
             )
@@ -47,13 +48,16 @@ struct CuckooPlugin: BuildToolPlugin {
             ScannedTarget(
                 name: packageTarget.name,
                 dependsOnCuckoo: dependsOnCuckoo(packageTarget.dependencies),
-                dependencies: moduleNames(of: packageTarget.dependencies)
+                dependencies: targetNames(of: packageTarget.dependencies)
             )
         })
-        let targetModuleNames = Dictionary(context.package.targets.compactMap { packageTarget in
-            (packageTarget as? SourceModuleTarget).flatMap { $0.moduleName == packageTarget.name ? nil : (packageTarget.name, $0.moduleName) }
+        // The targets whose module is named otherwise, by module name, for an entry still named after the module: the
+        // package's own, and those of the packages they depend on, whose products' targets can have entries.
+        let reachableTargets = context.package.targets + context.package.targets.flatMap(\.recursiveTargetDependencies)
+        let modulesTargets = Dictionary(reachableTargets.compactMap { packageTarget in
+            (packageTarget as? SourceModuleTarget).flatMap { $0.moduleName == packageTarget.name ? nil : ($0.moduleName, packageTarget.name) }
         }) { first, _ in first }
-        if let warning = unusedCuckoofileEntriesWarning(entries: entries, usableNames: usableNames.union(generated), moduleNames: targetModuleNames) {
+        if let warning = unusedCuckoofileEntriesWarning(entries: entries, usableNames: usableNames.union(generated), modulesTargets: modulesTargets) {
             Diagnostics.warning(warning)
         }
         if !entries.isEmpty, entries.isDisjoint(with: generated) {
@@ -119,12 +123,12 @@ private func dependsOnCuckoo(_ dependencies: [TargetDependency]) -> Bool {
     }
 }
 
-/// The module names of a package target's dependencies, which the Cuckoofile can name entries after.
-private func moduleNames(of dependencies: [TargetDependency]) -> [String] {
+/// The target names of a package target's dependencies, which the Cuckoofile names entries after.
+private func targetNames(of dependencies: [TargetDependency]) -> [String] {
     dependencies.flatMap { dependency -> [String] in
         switch dependency {
-        case .product(let product): product.targets.compactMap { ($0 as? SourceModuleTarget)?.moduleName }
-        case .target(let target): [(target as? SourceModuleTarget)?.moduleName ?? target.name]
+        case .product(let product): product.targets.filter { $0 is SourceModuleTarget }.map(\.name)
+        case .target(let target): [target.name]
         @unknown default: []
         }
     }
@@ -200,7 +204,7 @@ struct XcodeTestTargetWithoutEntryError: Error, CustomStringConvertible {
     let listsNoSources: Bool
 
     var description: String {
-        let key = testTarget.allSatisfy { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" } ? testTarget : "\"\(testTarget)\""
+        let key = tomlKey(testTarget)
         let problem = listsNoSources
             ? "The Cuckoofile entry [modules.\(key)] lists no sources, so it mocks nothing."
             : "The Cuckoofile has no entry for the Xcode test target '\(testTarget)' (it has: \(entries.isEmpty ? "none" : entries.joined(separator: ", ")))."
