@@ -69,9 +69,11 @@ None.
   `Fixtures/XcodeProject` so CI shows what Xcode really passes.
 - **Re-verified (2026-12-18) on a project created in Xcode 27.3 itself** (not XcodeGen): the test target declares
   two target dependencies and two package products, yet the plugin gets `deps=0` for every target, and the
-  documented entries generate nothing. Xcode saved the project in its new `project.xcproj` format, then rewrote
-  it as a classic `project.pbxproj` when the build tool plug-in was added.
-- **Decision:** pending.
+  documented entries generate nothing. Xcode first saved the project in its new `project.xcproj` format; nmcc24
+  switched it to the classic `project.pbxproj` before the plug-in was added, so the check ran on the classic
+  format. A plugin project in the new format is untested here and in CI.
+- **Decision (nmcc24, 2026-12-18):** remove the dependency handling from the Xcode entry point, and document that
+  in Xcode every entry is the test target's own and lists `sources` (S).
 
 ### 3. Same-named mocked types in two modules can't share a test target, and `mockPrefix` doesn't fix it
 - **Where:** `Generator/Sources/Internal/Builders/NopImplStubBuilder.swift:10`. The stub is named
