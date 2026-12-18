@@ -7,14 +7,14 @@ public protocol StubCall {
 }
 
 /// A recorded call to a member whose arguments are `IN`.
-public struct ConcreteStubCall<IN>: StubCall {
+struct ConcreteStubCall<IN>: StubCall {
     /// The called member's recorded signature, such as `count(characters p0: String) -> Int` or `name#get`.
-    public let method: String
+    let method: String
     /// The call's arguments, as a tuple for several parameters.
-    public let parameters: (IN)
+    let parameters: (IN)
 
     /// The call's arguments in parentheses, as failure messages show them.
-    public var parametersAsString: String {
+    var parametersAsString: String {
         // Several parameters, or none, are a tuple, which describes its elements as a debugger would: quoted strings.
         // A string that only looks like a tuple, such as "(a, b)", is one parameter.
         if Mirror(reflecting: parameters).displayStyle == .tuple {
@@ -26,7 +26,7 @@ public struct ConcreteStubCall<IN>: StubCall {
     }
     
     /// Records a call to `method` with `parameters`.
-    public init(method: String, parameters: (IN)) {
+    init(method: String, parameters: (IN)) {
         self.method = method
         self.parameters = parameters
     }

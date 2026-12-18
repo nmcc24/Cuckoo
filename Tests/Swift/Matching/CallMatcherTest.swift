@@ -1,5 +1,5 @@
 import Testing
-import Cuckoo
+@testable import Cuckoo
 
 struct CallMatcherTest {
     private let call = [ConcreteStubCall(method: "A", parameters: Void()) as any StubCall]
