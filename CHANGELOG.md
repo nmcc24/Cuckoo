@@ -16,8 +16,8 @@
 - `exclude` names a type exactly as its module qualifies it, so `Store` no longer leaves out a nested
   `Settings.Store` too, and `Settings.Store` now leaves that one out. In an entry whose `sources` table spans several
   modules, a name may also start with its module. `regex` matches the same qualified name rather than the simple
-  name, so `"^Store$"` no longer matches a nested `Store`. An `exclude` entry or a pattern that matches no protocol
-  or class is a warning.
+  name, so `"^Store$"` no longer matches a nested `Store`. An `exclude` entry or a pattern that matches no type of
+  the sources is a warning.
 - `Stub`, `ConcreteStubCall` and `CallMatcher`'s `init(name:numberOfExpectedCalls:compareCallsFunction:)` are no
   longer public. Generated mocks don't use them; `StubCall` stays public for `CallMatcher`'s closures.
 - A test's `.cuckoo(defaultValues:)` adds to its suite's default values instead of replacing them: the test's win
