@@ -221,6 +221,11 @@ None.
 - **Change (S):** document that the test target's own entry uses the target's name, as in Xcode.
 - **Alternative (S):** also accept the module name, by adding `(target as? SourceModuleTarget)?.moduleName` to
   `generated` and the self module.
+- **Decision (nmcc24, 2026-12-18):** one rule: every entry is named after its target, both the test target's own
+  entry and a dependency's (`[modules.Pay-Kit]`, a valid TOML bare key; only names with spaces need quotes). The
+  plugin keys dependencies' entries on the target's name instead of the module's (S). An entry spelled with the
+  module name gets a warning naming the target to use. The module name is not also accepted. Keys of a
+  `sources` table stay module names.
 
 ### 11. `exclude` silently ignores qualified names and entries that match nothing
 - **Where:** `Generator/Sources/CLI/Generator.swift:843-849`.
@@ -329,6 +334,8 @@ None.
   - With an entry named after the test target that lists `sources` from a local package, the mocks generate and
     compile, and `xcodebuild test` passes.
   - `Fixtures/XcodeProject` stays classic (XcodeGen writes `project.pbxproj`), so CI builds only that format.
+  - **Decision (nmcc24, 2026-12-18):** no new-format fixture now; nmcc24 will convert the Xcode fixture to the new format
+    in the future, not in this round.
 
 ## What was checked
 
