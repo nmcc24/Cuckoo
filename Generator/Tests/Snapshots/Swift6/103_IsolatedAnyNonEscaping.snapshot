@@ -1,0 +1,308 @@
+import Cuckoo
+import Foundation
+
+// MARK: - Mocks generated from file: 'Fixtures/Swift6/103_IsolatedAnyNonEscaping.swift'
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+nonisolated final class MockRunner: Runner, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = any Runner
+    typealias CuckooStubbing = __StubbingProxy_Runner
+    typealias CuckooVerification = __VerificationProxy_Runner
+
+    // Original typealiases
+
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
+
+    nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any Runner>()
+
+    nonisolated func enableDefaultImplementation(_ stub: any Runner) {
+        cuckooDefaultImplementation.value = stub
+        cuckooManager.enableDefaultImplementation()
+    }
+
+    func run(_ p0: @isolated(any) () async -> Int) async -> Int {
+        return await cuckooManager.call(
+            "run(_ p0: @isolated(any) () async -> Int) async -> Int",
+            parameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Int")),
+            escapingParameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Int")),
+            invoke: { (implementation: nonisolated(nonsending) @escaping (@isolated(any) () async -> Int) async -> Int, arguments) in
+                await implementation(p0)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: Cuckoo.MockManager.crashOnIsolatedAnyClosureForward("run(_ p0: @isolated(any) () async -> Int) async -> Int")
+        )
+    }
+
+    func runSendable(_ p0: @Sendable @isolated(any) () async throws -> Void) async throws {
+        return try await cuckooManager.callThrows(
+            "runSendable(_ p0: @Sendable @isolated(any) () async throws -> Void) async throws",
+            parameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@Sendable @isolated(any) () async throws -> Void")),
+            escapingParameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@Sendable @isolated(any) () async throws -> Void")),
+            errorType: (any Swift.Error).self,
+            invoke: { (implementation: nonisolated(nonsending) @escaping (@Sendable @isolated(any) () async throws -> Void) async throws -> Void, arguments) async throws(any Swift.Error) in
+                try await implementation(p0)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: Cuckoo.MockManager.crashOnIsolatedAnyClosureForward("runSendable(_ p0: @Sendable @isolated(any) () async throws -> Void) async throws")
+        )
+    }
+
+    nonisolated struct __StubbingProxy_Runner: Cuckoo.StubbingProxy {
+        private let cuckooManager: Cuckoo.MockManager
+
+        init(manager: Cuckoo.MockManager) {
+            self.cuckooManager = manager
+        }
+
+        func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Cuckoo.IsolatedAnyClosureArgument), Int, nonisolated(nonsending) (@isolated(any) () async -> Int) async -> Int, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockRunner.self,
+                method: "run(_ p0: @isolated(any) () async -> Int) async -> Int",
+                parameterMatchers: matchers
+            ))
+        }
+
+        func runSendable<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnThrowingFunction<(Cuckoo.IsolatedAnyClosureArgument), any Swift.Error, nonisolated(nonsending) (@Sendable @isolated(any) () async throws -> Void) async throws -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockRunner.self,
+                method: "runSendable(_ p0: @Sendable @isolated(any) () async throws -> Void) async throws",
+                parameterMatchers: matchers
+            ))
+        }
+    }
+
+    nonisolated struct __VerificationProxy_Runner: Cuckoo.VerificationProxy {
+        private let cuckooManager: Cuckoo.MockManager
+        private let cuckooCallMatcher: Cuckoo.CallMatcher
+        private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+            self.cuckooManager = manager
+            self.cuckooCallMatcher = callMatcher
+            self.cuckooSourceLocation = sourceLocation
+        }
+
+        @discardableResult
+        func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Cuckoo.IsolatedAnyClosureArgument), Int> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "run(_ p0: @isolated(any) () async -> Int) async -> Int",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func runSendable<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Cuckoo.IsolatedAnyClosureArgument), Void> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "runSendable(_ p0: @Sendable @isolated(any) () async throws -> Void) async throws",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+    }
+}
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+nonisolated final class RunnerStub: Runner {
+    func run(_ p0: @isolated(any) () async -> Int) async -> Int {
+        typealias __CuckooDefault = Int
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    func runSendable(_ p0: @Sendable @isolated(any) () async throws -> Void) async throws {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+}
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+final class MockScheduler: Scheduler, nonisolated Cuckoo.ClassMock {
+    typealias CuckooMocksType = Scheduler
+    typealias CuckooStubbing = __StubbingProxy_Scheduler
+    typealias CuckooVerification = __VerificationProxy_Scheduler
+
+    nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockScheduler.self) ?? Cuckoo.MockManager(hasParent: true)
+
+    nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<Scheduler>()
+
+    nonisolated func enableDefaultImplementation(_ stub: Scheduler) {
+        cuckooDefaultImplementation.value = stub
+        cuckooManager.enableDefaultImplementation()
+    }
+
+    override func schedule(_ p0: @isolated(any) () async -> Void) async {
+        return await cuckooManager.call(
+            "schedule(_ p0: @isolated(any) () async -> Void) async",
+            parameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Void")),
+            escapingParameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Void")),
+            invoke: { (implementation: nonisolated(nonsending) @escaping (@isolated(any) () async -> Void) async -> Void, arguments) in
+                await implementation(p0)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnIsolatedAnyClosureForward("schedule(_ p0: @isolated(any) () async -> Void) async"),
+            defaultCall: Cuckoo.MockManager.crashOnIsolatedAnyClosureForward("schedule(_ p0: @isolated(any) () async -> Void) async")
+        )
+    }
+
+    nonisolated struct __StubbingProxy_Scheduler: Cuckoo.StubbingProxy {
+        private let cuckooManager: Cuckoo.MockManager
+
+        init(manager: Cuckoo.MockManager) {
+            self.cuckooManager = manager
+        }
+
+        func schedule<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ClassStubNoReturnFunction<(Cuckoo.IsolatedAnyClosureArgument), nonisolated(nonsending) (@isolated(any) () async -> Void) async -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockScheduler.self,
+                method: "schedule(_ p0: @isolated(any) () async -> Void) async",
+                parameterMatchers: matchers
+            ))
+        }
+    }
+
+    nonisolated struct __VerificationProxy_Scheduler: Cuckoo.VerificationProxy {
+        private let cuckooManager: Cuckoo.MockManager
+        private let cuckooCallMatcher: Cuckoo.CallMatcher
+        private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+            self.cuckooManager = manager
+            self.cuckooCallMatcher = callMatcher
+            self.cuckooSourceLocation = sourceLocation
+        }
+
+        @discardableResult
+        func schedule<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Cuckoo.IsolatedAnyClosureArgument), Void> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "schedule(_ p0: @isolated(any) () async -> Void) async",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+    }
+}
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+final class SchedulerStub: Scheduler {
+    override func schedule(_ p0: @isolated(any) () async -> Void) async {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+}
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+nonisolated final class MockPipeline<Output>: Pipeline, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = __DefaultImplCaller
+    typealias CuckooStubbing = __StubbingProxy_Pipeline
+    typealias CuckooVerification = __VerificationProxy_Pipeline
+
+    // Original typealiases
+
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
+
+    nonisolated final class __DefaultImplCaller: Pipeline, Sendable {
+        private let cuckooManager: Cuckoo.MockManager
+        private let cuckooReference: @Sendable () -> any Pipeline
+
+        init<_CUCKOO$$GENERIC: Pipeline & SendableMetatype>(_ defaultImpl: _CUCKOO$$GENERIC, manager: Cuckoo.MockManager) where _CUCKOO$$GENERIC.Output == Output, Output: SendableMetatype {
+            let box = Cuckoo.__CuckooDefaultImplementation<_CUCKOO$$GENERIC>()
+            box.value = defaultImpl
+            cuckooReference = {
+                box.value
+            }
+            cuckooManager = manager
+        }
+
+        func process(_ p0: @isolated(any) () async -> Output) async -> Output {
+            return cuckooManager.unforwardableDefaultImplementationCall("process(_ p0: @isolated(any) () async -> Output) async -> Output", reason: "it takes a closure over an associated type that can't be passed on")
+        }
+    }
+
+    nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<__DefaultImplCaller>()
+
+    nonisolated func enableDefaultImplementation<_CUCKOO$$GENERIC: Pipeline & SendableMetatype>(_ stub: _CUCKOO$$GENERIC) where _CUCKOO$$GENERIC.Output == Output, Output: SendableMetatype {
+        cuckooDefaultImplementation.value = __DefaultImplCaller(stub, manager: cuckooManager)
+        cuckooManager.enableDefaultImplementation()
+    }
+
+    func process(_ p0: @isolated(any) () async -> Output) async -> Output {
+        return await cuckooManager.call(
+            "process(_ p0: @isolated(any) () async -> Output) async -> Output",
+            parameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Output")),
+            escapingParameters: (Cuckoo.IsolatedAnyClosureArgument(type: "@isolated(any) () async -> Output")),
+            invoke: { (implementation: nonisolated(nonsending) @escaping (@isolated(any) () async -> Output) async -> Output, arguments) in
+                await implementation(p0)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: Cuckoo.MockManager.crashOnIsolatedAnyClosureForward("process(_ p0: @isolated(any) () async -> Output) async -> Output")
+        )
+    }
+
+    nonisolated struct __StubbingProxy_Pipeline: Cuckoo.StubbingProxy {
+        private let cuckooManager: Cuckoo.MockManager
+
+        init(manager: Cuckoo.MockManager) {
+            self.cuckooManager = manager
+        }
+
+        func process<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Cuckoo.IsolatedAnyClosureArgument), Output, nonisolated(nonsending) (@isolated(any) () async -> Output) async -> Output, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockPipeline.self,
+                method: "process(_ p0: @isolated(any) () async -> Output) async -> Output",
+                parameterMatchers: matchers
+            ))
+        }
+    }
+
+    nonisolated struct __VerificationProxy_Pipeline: Cuckoo.VerificationProxy {
+        private let cuckooManager: Cuckoo.MockManager
+        private let cuckooCallMatcher: Cuckoo.CallMatcher
+        private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+            self.cuckooManager = manager
+            self.cuckooCallMatcher = callMatcher
+            self.cuckooSourceLocation = sourceLocation
+        }
+
+        @discardableResult
+        func process<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Cuckoo.IsolatedAnyClosureArgument), Output> where __M1.MatchedType == Cuckoo.IsolatedAnyClosureArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.IsolatedAnyClosureArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "process(_ p0: @isolated(any) () async -> Output) async -> Output",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+    }
+}
+
+@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+nonisolated final class PipelineStub<Output>: Pipeline {
+    func process(_ p0: @isolated(any) () async -> Output) async -> Output {
+        typealias __CuckooDefault = Output
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+}

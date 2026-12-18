@@ -167,17 +167,25 @@ extension Method {
         signature.parameters.contains(where: \.isNoncopyable)
     }
 
+    /// Whether a parameter is a non-escaping `@isolated(any)` closure, which the mock can't capture to forward the
+    /// call to the superclass or a default implementation; see
+    /// `Cuckoo.MockManager.crashOnIsolatedAnyClosureForward`.
+    var hasIsolatedAnyClosureParams: Bool {
+        signature.parameters.contains(where: \.isIsolatedAnyClosure)
+    }
+
     /// Whether a parameter is variadic. Inside the mock it's an array, which Swift can't pass on as separate
     /// arguments, so the mock can't forward the call; see `Cuckoo.MockManager.crashOnVariadicArgumentForward`.
     var hasVariadicParams: Bool {
         signature.parameters.contains(where: \.isVariadic)
     }
 
-    /// Whether the `then` closure takes the parameter's own argument, borrowed. A `~Copyable` argument is recorded as
-    /// a placeholder, but the mock passes the argument itself to the closure, which the manager calls before the
-    /// member returns. A generic one stays the placeholder: the proxies leave its type out, so Swift couldn't infer it.
+    /// Whether the `then` closure takes the parameter's own argument, borrowed. A `~Copyable` argument or a
+    /// non-escaping `@isolated(any)` closure is recorded as a placeholder, but the mock passes the argument itself to
+    /// the closure, which the manager calls before the member returns. A generic one stays the placeholder: the
+    /// proxies leave its type out, so Swift couldn't infer it.
     func passesBorrowed(_ parameter: MethodParameter) -> Bool {
-        parameter.isNoncopyable && !parameter.isInout
+        parameter.isPlaceholder && !parameter.isInout
             && !signature.genericParameters.contains { parameter.type.description.mentions($0.name) }
     }
 
@@ -195,8 +203,8 @@ extension Method {
     /// only such parameters use appears nowhere in a proxy's signature, and Swift couldn't infer it. A stubbing proxy
     /// keeps one the return type uses, inferred from the stubbed value; a verification proxy returns nothing that needs it.
     func genericsOmittedFromProxy(forVerification: Bool) -> [String] {
-        let recordedAsPlaceholder = signature.parameters.filter { $0.isPack || $0.isNoncopyable }
-        let otherParameters = signature.parameters.filter { !$0.isPack && !$0.isNoncopyable }
+        let recordedAsPlaceholder = signature.parameters.filter { $0.isPack || $0.isPlaceholder }
+        let otherParameters = signature.parameters.filter { !$0.isPack && !$0.isPlaceholder }
         return signature.genericParameters.map(\.name).filter { name in
             let isPlaceholderType = signature.genericParameters.contains { $0.name == name && $0.isPack }
                 || recordedAsPlaceholder.contains { $0.type.description.mentions(name) }
@@ -305,7 +313,10 @@ extension Method {
         // A `~Copyable` one is borrowed for the closure's call.
         let separateParameterTypes = zip(signature.parameters, parameterTypes).map { parameter, type in
             if passesBorrowed(parameter) {
-                "borrowing \(resolved(parameter.type.withoutAttributes()).genericArgumentSafe.description)"
+                // A closure keeps `@isolated(any)`, part of its type, and is non-escaping in the `then` closure.
+                parameter.isIsolatedAnyClosure
+                    ? resolved(parameter.type.withoutParameterSpecifiers).genericArgumentSafe.description
+                    : "borrowing \(resolved(parameter.type.withoutAttributes()).genericArgumentSafe.description)"
             } else {
                 // An `inout` closure is escaping already, and `@escaping` isn't allowed on it.
                 parameter.isInout ? "inout \(type.genericArgumentSafe.description)" : escapingIfClosure(type)
@@ -417,7 +428,7 @@ extension Method {
     /// that crashes if called, with a message for the test that captured it with an `ArgumentCaptor`.
     var escapingParameterNames: String {
         signature.parameters.map { parameter in
-            if !parameter.type.containsAttribute(named: "@escaping"), let closure = parameter.type.findClosure() {
+            if !parameter.isPlaceholder, !parameter.type.containsAttribute(named: "@escaping"), let closure = parameter.type.findClosure() {
                 let parameterCount = closure.parameters.count
                 let parameterSignature = parameterCount > 0 ? (1...parameterCount).map { _ in "_" }.joined(separator: ", ") : "()"
 
