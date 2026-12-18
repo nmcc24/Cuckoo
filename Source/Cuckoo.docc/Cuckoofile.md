@@ -144,7 +144,9 @@ A mock also overrides the members its type inherits from the other protocols and
 as Swift finds it: in the type's own scope and the enclosing ones, written qualified or through a typealias in
 `sources`. A parent found nowhere in `sources`, such as Swift's `Error`, or one named through a typealias declared in
 another module, is declared outside them: the mock implements only the requirements that have default implementations,
-and says so in a comment. A protocol refining one of the standard library's with requirements of its own, such as
+and says so in a comment. If the mock doesn't conform, add the missing members in extensions in the test target, to
+the mock and to `<Type>Stub`, and, for a protocol with associated types, to the mock's `__DefaultImplCaller`, as the
+comment says. A protocol refining one of the standard library's with requirements of its own, such as
 `Identifiable`, `Comparable`, `Codable`, `Sequence` or `RawRepresentable`, gets a mock that doesn't conform: leave it
 out with `exclude`, or mock a protocol that doesn't refine it.
 
