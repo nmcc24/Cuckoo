@@ -1,0 +1,166 @@
+import Cuckoo
+import Foundation
+
+// MARK: - Mocks generated from file: 'Fixtures/Swift6/102_ConditionallyCopyableArguments.swift'
+
+nonisolated final class MockBooth: Booth, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = any Booth
+    typealias CuckooStubbing = __StubbingProxy_Booth
+    typealias CuckooVerification = __VerificationProxy_Booth
+
+    // Original typealiases
+
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
+
+    nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any Booth>()
+
+    nonisolated func enableDefaultImplementation(_ stub: any Booth) {
+        cuckooDefaultImplementation.value = stub
+        cuckooManager.enableDefaultImplementation()
+    }
+
+    func inspect(_ p0: borrowing Holder<Ticket>) -> Int {
+        return cuckooManager.call(
+            "inspect(_ p0: borrowing Holder<Ticket>) -> Int",
+            parameters: (Cuckoo.NoncopyableArgument(type: "Holder<Ticket>")),
+            escapingParameters: (Cuckoo.NoncopyableArgument(type: "Holder<Ticket>")),
+            invoke: { (implementation: (borrowing Holder<Ticket>) -> Int, arguments) in
+                implementation(p0)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: Cuckoo.MockManager.crashOnNoncopyableArgumentForward("inspect(_ p0: borrowing Holder<Ticket>) -> Int")
+        )
+    }
+
+    func keep(_ p0: Holder<Int>) {
+        return cuckooManager.call(
+            "keep(_ p0: Holder<Int>)",
+            parameters: (p0),
+            escapingParameters: (p0),
+            invoke: { (implementation: ((Holder<Int>)) -> Void, arguments) in
+                implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooDefaultImplementation.value.keep(p0)
+        )
+    }
+
+    func maybe(_ p0: borrowing Holder<Holder<Ticket>>?) {
+        return cuckooManager.call(
+            "maybe(_ p0: borrowing Holder<Holder<Ticket>>?)",
+            parameters: (Cuckoo.NoncopyableArgument(type: "Holder<Holder<Ticket>>?")),
+            escapingParameters: (Cuckoo.NoncopyableArgument(type: "Holder<Holder<Ticket>>?")),
+            invoke: { (implementation: (borrowing Holder<Holder<Ticket>>?) -> Void, arguments) in
+                implementation(p0)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: Cuckoo.MockManager.crashOnNoncopyableArgumentForward("maybe(_ p0: borrowing Holder<Holder<Ticket>>?)")
+        )
+    }
+
+    nonisolated struct __StubbingProxy_Booth: Cuckoo.StubbingProxy {
+        private let cuckooManager: Cuckoo.MockManager
+
+        init(manager: Cuckoo.MockManager) {
+            self.cuckooManager = manager
+        }
+
+        func inspect<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(Cuckoo.NoncopyableArgument), Int, (borrowing Holder<Ticket>) -> Int, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Cuckoo.NoncopyableArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.NoncopyableArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockBooth.self,
+                method: "inspect(_ p0: borrowing Holder<Ticket>) -> Int",
+                parameterMatchers: matchers
+            ))
+        }
+
+        func keep<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Holder<Int>), ((Holder<Int>)) -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Holder<Int> {
+            let matchers: [Cuckoo.ParameterMatcher<(Holder<Int>)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockBooth.self,
+                method: "keep(_ p0: Holder<Int>)",
+                parameterMatchers: matchers
+            ))
+        }
+
+        func maybe<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Cuckoo.NoncopyableArgument), (borrowing Holder<Holder<Ticket>>?) -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Cuckoo.NoncopyableArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.NoncopyableArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockBooth.self,
+                method: "maybe(_ p0: borrowing Holder<Holder<Ticket>>?)",
+                parameterMatchers: matchers
+            ))
+        }
+    }
+
+    nonisolated struct __VerificationProxy_Booth: Cuckoo.VerificationProxy {
+        private let cuckooManager: Cuckoo.MockManager
+        private let cuckooCallMatcher: Cuckoo.CallMatcher
+        private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+            self.cuckooManager = manager
+            self.cuckooCallMatcher = callMatcher
+            self.cuckooSourceLocation = sourceLocation
+        }
+
+        @discardableResult
+        func inspect<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Cuckoo.NoncopyableArgument), Int> where __M1.MatchedType == Cuckoo.NoncopyableArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.NoncopyableArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "inspect(_ p0: borrowing Holder<Ticket>) -> Int",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func keep<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Holder<Int>), Void> where __M1.MatchedType == Holder<Int> {
+            let matchers: [Cuckoo.ParameterMatcher<(Holder<Int>)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "keep(_ p0: Holder<Int>)",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func maybe<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Cuckoo.NoncopyableArgument), Void> where __M1.MatchedType == Cuckoo.NoncopyableArgument {
+            let matchers: [Cuckoo.ParameterMatcher<(Cuckoo.NoncopyableArgument)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "maybe(_ p0: borrowing Holder<Holder<Ticket>>?)",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+    }
+}
+
+nonisolated final class BoothStub: Booth {
+    func inspect(_ p0: borrowing Holder<Ticket>) -> Int {
+        typealias __CuckooDefault = Int
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    func keep(_ p0: Holder<Int>) {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+
+    func maybe(_ p0: borrowing Holder<Holder<Ticket>>?) {
+        typealias __CuckooDefault = Void
+        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
+    }
+}
