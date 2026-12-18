@@ -97,9 +97,13 @@ such an entry fails with a message saying so, and so does one whose entry lists 
   stale until another change regenerates them. So in a package, leave `sources`
   out of an entry named after a dependency unless it picks some of the module's files: the entry then depends on
   that module's files alone.
-- term `exclude`: Names of types not to mock, such as `["AppDelegate", "LegacyService"]`.
-- term `regex`: Mock only the protocols and classes whose name matches one of these regular expressions:
-  `regex = ["Service$", "^Repository"]`. A single pattern needs no array: `regex = "Service$"`.
+- term `exclude`: Protocols and classes not to mock, such as `["AppDelegate", "LegacyService"]`, each named as its
+  module qualifies it: `Store` is a top-level type, and `Settings.Store` the one nested in `Settings`. In an entry
+  whose `sources` table spans several modules, a name may also start with its module, as `Core.Store`. A name that
+  matches no protocol or class of the sources is a warning.
+- term `regex`: Mock only the protocols and classes whose name, qualified as `exclude` reads it, matches one of
+  these regular expressions: `regex = ["Service$", "^Repository"]`. A single pattern needs no array:
+  `regex = "Service$"`. A pattern that matches no protocol or class is a warning.
 - term `globalActors`: Global actors declared in other modules, such as `["DatabaseActor"]`. The generator
   knows `MainActor` and the global actors declared in `sources`; a type marked with another one, `@DatabaseActor`,
   gets a mock that isn't isolated to it, with a comment in the mock, and a warning when its name ends in `Actor`,
