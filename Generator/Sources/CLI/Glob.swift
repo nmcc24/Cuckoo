@@ -16,71 +16,21 @@ import Darwin
  Finds files on the file system using pattern matching.
  */
 final class Glob: Collection {
-    /**
-     * Different glob implementations have different behaviors, so the behavior of this
-     * implementation is customizable.
-     */
-    struct Behavior {
-        // If true then a globstar ("**") causes matching to be done recursively in subdirectories.
-        // If false then "**" is treated the same as "*"
-        let supportsGlobstar: Bool
-
-        // If true the results from the directory where the globstar is declared will be included as well.
-        // For example, with the pattern "dir/**/*.ext" the fie "dir/file.ext" would be included if this
-        // property is true, and would be omitted if it's false.
-        let includesFilesFromRootOfGlobstar: Bool
-
-        // If false then the results will not include directory entries. This does not affect recursion depth.
-        let includesDirectoriesInResults: Bool
-
-        // If false and the last characters of the pattern are "**/" then only directories are returned in the results.
-        let includesFilesInResultsIfTrailingSlash: Bool
-    }
-
-    static let defaultBehavior = Glob.Behavior(
-        supportsGlobstar: true,
-        includesFilesFromRootOfGlobstar: true,
-        includesDirectoriesInResults: false,
-        includesFilesInResultsIfTrailingSlash: false
-    )
-
-    private var isDirectoryCache = [String: Bool]()
-
-    let behavior: Behavior
     var paths = [String]()
     var startIndex: Int { return paths.startIndex }
     var endIndex: Int   { return paths.endIndex   }
 
-    init(pattern: String, behavior: Behavior = Glob.defaultBehavior) {
-
-        self.behavior = behavior
-
-        var adjustedPattern = pattern
-        let hasTrailingGlobstarSlash = pattern.hasSuffix("**/")
-        var includeFiles = !hasTrailingGlobstarSlash
-
-        if behavior.includesFilesInResultsIfTrailingSlash {
-            includeFiles = true
-            if hasTrailingGlobstarSlash {
-                // Grab the files too.
-                adjustedPattern += "*"
-            }
-        }
-
-        let patterns = behavior.supportsGlobstar ? expandGlobstar(pattern: adjustedPattern) : [adjustedPattern]
-
-        for pattern in patterns {
+    /// The files matching `pattern`, sorted; never directories. A `**` path component matches any number of
+    /// directories, including none.
+    init(pattern: String) {
+        for pattern in expandGlobstar(pattern: pattern) {
             var gt = glob_t()
             if executeGlob(pattern: pattern, gt: &gt) {
-                populateFiles(gt: gt, includeFiles: includeFiles)
+                addFiles(gt: gt)
             }
-
             globfree(&gt)
         }
-
         paths = Set(paths).sorted()
-
-        clearCaches()
     }
 
     // MARK: - Private
@@ -175,14 +125,10 @@ final class Glob: Collection {
         var results = [String]()
         var directories = Self.directories(under: root, globstarRoot: Self.resolvingLinks(root)).map(Self.escaped)
 
-        if behavior.includesFilesFromRootOfGlobstar {
-            // Check the base directory for the glob star as well.
-            directories.insert(firstPart, at: 0)
-
-            // Include the globstar root directory ("dir/") in a pattern like "dir/**" or "dir/**/"
-            if lastPart.isEmpty {
-                results.append(firstPart)
-            }
+        // The globstar's root directory is searched too, and a pattern like "dir/**" or "dir/**/" includes it.
+        directories.insert(firstPart, at: 0)
+        if lastPart.isEmpty {
+            results.append(firstPart)
         }
 
         let remainingPattern = lastPart.isEmpty ? "*" : lastPart
@@ -237,36 +183,11 @@ final class Glob: Collection {
         }
     }
 
-    private func isDirectory(path: String) -> Bool {
-        var isDirectory = isDirectoryCache[path]
-        if let isDirectory = isDirectory {
-            return isDirectory
-        }
-
-        isDirectory = Path(path).isDirectory
-        isDirectoryCache[path] = isDirectory!
-
-        return isDirectory!
-    }
-
-    private func clearCaches() {
-        isDirectoryCache.removeAll()
-    }
-
-    private func populateFiles(gt: glob_t, includeFiles: Bool) {
-        let includeDirectories = behavior.includesDirectoriesInResults
-
+    /// Adds the files among the matches of one `glob(3)` call.
+    private func addFiles(gt: glob_t) {
         for i in 0..<Int(gt.gl_pathc) {
-            if let path = String(validatingCString: gt.gl_pathv[i]!) {
-                if !includeFiles || !includeDirectories {
-                    let isDirectory = self.isDirectory(path: path)
-                    if (!includeFiles && !isDirectory) || (!includeDirectories && isDirectory) {
-                        continue
-                    }
-                }
-
-                paths.append(path)
-            }
+            guard let path = String(validatingCString: gt.gl_pathv[i]!), !Path(path).isDirectory else { continue }
+            paths.append(path)
         }
     }
 
