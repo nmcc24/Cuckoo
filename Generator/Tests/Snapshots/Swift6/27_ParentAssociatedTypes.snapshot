@@ -99,13 +99,6 @@ nonisolated final class MockRepository<Item, ID: Hashable>: Repository, nonisola
     }
 }
 
-nonisolated final class RepositoryStub<Item, ID: Hashable>: Repository {
-    func fetch(id p0: ID) -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockCachedRepository<Item, ID: Hashable>: CachedRepository, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_CachedRepository
@@ -286,23 +279,6 @@ nonisolated final class MockCachedRepository<Item, ID: Hashable>: CachedReposito
     }
 }
 
-nonisolated final class CachedRepositoryStub<Item, ID: Hashable>: CachedRepository {
-    func cached() -> [Item] {
-        typealias __CuckooDefault = [Item]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func evict(id p0: ID) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func fetch(id p0: ID) -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockPrimaryRepository<Element>: PrimaryRepository, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any PrimaryRepository<Element>
     typealias CuckooStubbing = __StubbingProxy_PrimaryRepository
@@ -369,13 +345,6 @@ nonisolated final class MockPrimaryRepository<Element>: PrimaryRepository, nonis
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class PrimaryRepositoryStub<Element>: PrimaryRepository {
-    func all() -> [Element] {
-        typealias __CuckooDefault = [Element]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -519,18 +488,6 @@ nonisolated final class MockSortedRepository<Element>: SortedRepository, nonisol
     }
 }
 
-nonisolated final class SortedRepositoryStub<Element>: SortedRepository {
-    func sorted(by p0: (Element, Element) -> Bool) -> [Element] {
-        typealias __CuckooDefault = [Element]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func all() -> [Element] {
-        typealias __CuckooDefault = [Element]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockStringRepository<ID: Hashable>: StringRepository, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_StringRepository
@@ -668,20 +625,6 @@ nonisolated final class MockStringRepository<ID: Hashable>: StringRepository, no
     }
 }
 
-nonisolated final class StringRepositoryStub<ID: Hashable>: StringRepository {
-    typealias Item = String
-
-    func joined() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func fetch(id p0: ID) -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockIntRepository: IntRepository, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any IntRepository
     typealias CuckooStubbing = __StubbingProxy_IntRepository
@@ -781,20 +724,6 @@ nonisolated final class MockIntRepository: IntRepository, nonisolated Cuckoo.Pro
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class IntRepositoryStub: IntRepository {
-    typealias Element = Int
-
-    func sum() -> Element {
-        typealias __CuckooDefault = Element
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func all() -> [Element] {
-        typealias __CuckooDefault = [Element]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1015,28 +944,6 @@ nonisolated final class MockHashedRepository<Item: Hashable, ID: Hashable>: Hash
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class HashedRepositoryStub<Item: Hashable, ID: Hashable>: HashedRepository {
-    func uniqued() -> Set<Item> {
-        typealias __CuckooDefault = Set<Item>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func cached() -> [Item] {
-        typealias __CuckooDefault = [Item]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func evict(id p0: ID) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func fetch(id p0: ID) -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1349,37 +1256,5 @@ nonisolated final class MockAuditedRepository<Item, ID: Hashable, Element>: Audi
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class AuditedRepositoryStub<Item, ID: Hashable, Element>: AuditedRepository {
-    func audit() -> (Item?, [Element]) {
-        typealias __CuckooDefault = (Item?, [Element])
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func cached() -> [Item] {
-        typealias __CuckooDefault = [Item]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func evict(id p0: ID) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func fetch(id p0: ID) -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func sorted(by p0: (Element, Element) -> Bool) -> [Element] {
-        typealias __CuckooDefault = [Element]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func all() -> [Element] {
-        typealias __CuckooDefault = [Element]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

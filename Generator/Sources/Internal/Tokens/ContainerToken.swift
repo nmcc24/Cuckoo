@@ -26,7 +26,7 @@ extension ContainerToken {
         }
     }
 
-    /// The members a mock and its stub declare, instance members first, then `static` and `class` ones.
+    /// The members a mock declares, instance members first, then `static` and `class` ones.
     var mockedProperties: [Variable] {
         let variables = accessibilityAdjustedMembers.compactMap { $0 as? Variable }.filter { !$0.isConstant }
         return variables.filter { !$0.isStatic } + variables.filter(\.isStatic)
@@ -47,7 +47,7 @@ extension ContainerToken {
         isClass ? [] : accessibilityAdjustedMembers.compactMap { $0 as? Initializer }
     }
 
-    /// With a default isolation, a class's mock or stub would inherit its `nonisolated init` as an initializer of
+    /// With a default isolation, a class's mock would inherit its `nonisolated init` as an initializer of
     /// the default actor, which can't override it: it overrides it as nonisolated instead. An override stops the
     /// class's other designated initializers from being inherited, so they're overridden too, as they are. A class
     /// declaring a designated initializer has only its own; otherwise it has its superclass's.
@@ -66,15 +66,15 @@ extension ContainerToken {
         }
     }
 
-    /// `, @unchecked Sendable` when the mock and stub subclass an `@unchecked Sendable` class, which a subclass has
+    /// `, @unchecked Sendable` when the mock subclasses an `@unchecked Sendable` class, which a subclass has
     /// to restate, or nothing.
     var restatedUncheckedSendable: String {
         asClass?.isUncheckedSendable == true || asProtocol?.isSuperclassUncheckedSendable == true ? ", @unchecked Sendable" : ""
     }
 
-    /// The initializer a public or package protocol's mock or stub declares so another module can create it, which
+    /// The initializer a public or package protocol's mock declares so another module can create it, which
     /// can't see the implicit internal one, or nil when it needs none. It's `nonisolated`, as the implicit one is,
-    /// unless it's an actor's, whose initializer can't be. One that subclasses a class inherits the class's
+    /// unless it's an actor's, whose initializer can't be. A mock that subclasses a class inherits the class's
     /// initializers: a class whose only one is its implicit, internal `init()` can't be created from another module
     /// either, and needs a `public init()` of its own.
     func crossModuleInitializer(isActor: Bool) -> String? {

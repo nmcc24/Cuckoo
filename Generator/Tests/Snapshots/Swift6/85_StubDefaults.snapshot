@@ -72,13 +72,6 @@ nonisolated final class MockEngine: Engine, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class EngineStub: Engine {
-    func start() -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockDashboard: Dashboard, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Dashboard
     typealias CuckooStubbing = __StubbingProxy_Dashboard
@@ -137,15 +130,6 @@ final class MockDashboard: Dashboard, nonisolated Cuckoo.ProtocolMock {
         @MainActor
         var title: Cuckoo.VerifyReadOnlyProperty<String> {
             return .init(manager: cuckooManager, name: "title", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
-        }
-    }
-}
-
-final class DashboardStub: Dashboard {
-    var title: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -213,13 +197,6 @@ actor MockTracker: Tracker, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor TrackerStub: Tracker {
-    func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -292,13 +269,6 @@ nonisolated final class MockStorage: Storage, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class StorageStub: Storage {
-    func read() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Garage {
     nonisolated final class MockDoor: Door, nonisolated Cuckoo.ProtocolMock {
         typealias CuckooMocksType = any Door
@@ -366,13 +336,6 @@ extension Garage {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class DoorStub: Door {
-        func open() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -446,13 +409,6 @@ extension Depot {
             }
         }
     }
-
-    nonisolated final class EngineStub: Engine {
-        func idle() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 extension Depot {
@@ -482,7 +438,7 @@ extension Depot {
                 },
                 superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
                 defaultCall: cuckooDefaultImplementation.value.nearest(),
-                unstubbedDefault: Depot.EngineStub()
+                unstubbedDefault: Depot.MockEngine().withEnabledDefaultValues()
             )
         }
 
@@ -557,18 +513,6 @@ extension Depot {
             }
         }
     }
-
-    nonisolated final class BayStub: Bay {
-        func nearest() -> any Engine {
-            typealias __CuckooDefault = any Engine
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Depot.EngineStub())
-        }
-
-        func aliased() -> any Motor {
-            typealias __CuckooDefault = any Motor
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 nonisolated final class MockShelf<Item>: Shelf, nonisolated Cuckoo.ProtocolMock {
@@ -640,13 +584,6 @@ nonisolated final class MockShelf<Item>: Shelf, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-nonisolated final class ShelfStub<Item>: Shelf {
-    func first() -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockNamed: Named, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Named
     typealias CuckooStubbing = __StubbingProxy_Named
@@ -684,11 +621,6 @@ nonisolated final class MockNamed: Named, nonisolated Cuckoo.ProtocolMock {
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
-    }
-}
-
-nonisolated final class NamedStub: Named {
-    required init(name p0: String) {
     }
 }
 
@@ -762,13 +694,6 @@ nonisolated final class MockProbe: Probe, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class ProbeStub: Probe {
-    func probe() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 #endif
 
 nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
@@ -798,7 +723,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
                 },
                 superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
                 defaultCall: cuckooDefaultImplementation.value.engine,
-                unstubbedDefault: EngineStub()
+                unstubbedDefault: MockEngine().withEnabledDefaultValues()
             )
         }
     }
@@ -812,7 +737,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
                 },
                 superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
                 defaultCall: cuckooDefaultImplementation.value.spare,
-                unstubbedDefault: EngineStub()
+                unstubbedDefault: MockEngine().withEnabledDefaultValues()
             )
         }
         set {
@@ -838,7 +763,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.aliased(),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -865,7 +790,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.nested(),
-            unstubbedDefault: Garage.DoorStub()
+            unstubbedDefault: Garage.MockDoor().withEnabledDefaultValues()
         )
     }
 
@@ -879,7 +804,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.parenthesized(),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -893,7 +818,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.dashboard(),
-            unstubbedDefault: DashboardStub()
+            unstubbedDefault: MockDashboard().withEnabledDefaultValues()
         )
     }
 
@@ -907,7 +832,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.tracker(),
-            unstubbedDefault: TrackerStub()
+            unstubbedDefault: MockTracker().withEnabledDefaultValues()
         )
     }
 
@@ -921,7 +846,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.storage(),
-            unstubbedDefault: StorageStub()
+            unstubbedDefault: MockStorage().withEnabledDefaultValues()
         )
     }
 
@@ -935,7 +860,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: await cuckooDefaultImplementation.value.later(),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -950,7 +875,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.failing(),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -1074,7 +999,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: Cuckoo.MockManager.crashOnStaticDefaultImplementationCall("static make() -> any Engine"),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -1089,7 +1014,7 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
                 },
                 superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
                 defaultCall: cuckooDefaultImplementation.value[p0],
-                unstubbedDefault: EngineStub()
+                unstubbedDefault: MockEngine().withEnabledDefaultValues()
             )
         }
     }
@@ -1543,122 +1468,6 @@ nonisolated final class MockCar: Car, nonisolated Cuckoo.ProtocolMock, nonisolat
     }
 }
 
-nonisolated final class CarStub: Car {
-    var engine: any Engine {
-        get {
-            typealias __CuckooDefault = any Engine
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-        }
-    }
-
-    var spare: any Engine {
-        get {
-            typealias __CuckooDefault = any Engine
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-        }
-        set {
-        }
-    }
-
-    func aliased() -> any Motor {
-        typealias __CuckooDefault = any Motor
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-
-    func qualified() -> any Fix.Engine {
-        typealias __CuckooDefault = any Fix.Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func nested() -> any Garage.Door {
-        typealias __CuckooDefault = any Garage.Door
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Garage.DoorStub())
-    }
-
-    func parenthesized() -> any Engine {
-        typealias __CuckooDefault = any Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-
-    func dashboard() -> any Dashboard {
-        typealias __CuckooDefault = any Dashboard
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: DashboardStub())
-    }
-
-    func tracker() -> any Tracker {
-        typealias __CuckooDefault = any Tracker
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: TrackerStub())
-    }
-
-    func storage() -> any Storage {
-        typealias __CuckooDefault = any Storage
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: StorageStub())
-    }
-
-    func later() async -> any Engine {
-        typealias __CuckooDefault = any Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-
-    func failing() throws -> any Engine {
-        typealias __CuckooDefault = any Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-
-    func optional() -> (any Engine)? {
-        typealias __CuckooDefault = (any Engine)?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func list() -> [any Engine] {
-        typealias __CuckooDefault = [any Engine]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func pair() -> (any Engine, Int) {
-        typealias __CuckooDefault = (any Engine, Int)
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func composed() -> any Engine & Sendable {
-        typealias __CuckooDefault = any Engine & Sendable
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func shelf() -> any Shelf<Int> {
-        typealias __CuckooDefault = any Shelf<Int>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func named() -> any Named {
-        typealias __CuckooDefault = any Named
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func generic<Engine> (_ p0: Engine) -> Engine {
-        typealias __CuckooDefault = Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #if (DEBUG)
-    func probe() -> any Probe {
-        typealias __CuckooDefault = any Probe
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-
-    static func make() -> any Engine {
-        typealias __CuckooDefault = any Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-
-    subscript(_ p0: Int) -> any Engine {
-        get {
-            typealias __CuckooDefault = any Engine
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-        }
-    }
-}
-
 final class MockCockpit: Cockpit, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Cockpit
     typealias CuckooStubbing = __StubbingProxy_Cockpit
@@ -1687,7 +1496,7 @@ final class MockCockpit: Cockpit, nonisolated Cuckoo.ProtocolMock {
                 },
                 superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
                 defaultCall: cuckooDefaultImplementation.value.dashboard,
-                unstubbedDefault: DashboardStub()
+                unstubbedDefault: MockDashboard().withEnabledDefaultValues()
             )
         }
     }
@@ -1702,7 +1511,7 @@ final class MockCockpit: Cockpit, nonisolated Cuckoo.ProtocolMock {
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.engine(),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -1716,7 +1525,7 @@ final class MockCockpit: Cockpit, nonisolated Cuckoo.ProtocolMock {
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: await cuckooDefaultImplementation.value.tracker(),
-            unstubbedDefault: TrackerStub()
+            unstubbedDefault: MockTracker().withEnabledDefaultValues()
         )
     }
 
@@ -1790,25 +1599,6 @@ final class MockCockpit: Cockpit, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-final class CockpitStub: Cockpit {
-    var dashboard: any Dashboard {
-        get {
-            typealias __CuckooDefault = any Dashboard
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: DashboardStub())
-        }
-    }
-
-    func engine() -> any Engine {
-        typealias __CuckooDefault = any Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-
-    func tracker() async -> any Tracker {
-        typealias __CuckooDefault = any Tracker
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: TrackerStub())
-    }
-}
-
 actor MockPit: Pit, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Pit
     typealias CuckooStubbing = __StubbingProxy_Pit
@@ -1832,7 +1622,7 @@ actor MockPit: Pit, Cuckoo.ProtocolMock {
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: Cuckoo.MockManager.crashOnActorDefaultImplementationCall("storage() -> any Storage"),
-            unstubbedDefault: StorageStub()
+            unstubbedDefault: MockStorage().withEnabledDefaultValues()
         )
     }
 
@@ -1846,7 +1636,7 @@ actor MockPit: Pit, Cuckoo.ProtocolMock {
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: Cuckoo.MockManager.crashOnActorDefaultImplementationCall("tracker() -> any Tracker"),
-            unstubbedDefault: TrackerStub()
+            unstubbedDefault: MockTracker().withEnabledDefaultValues()
         )
     }
 
@@ -1909,18 +1699,6 @@ actor MockPit: Pit, Cuckoo.ProtocolMock {
     }
 }
 
-actor PitStub: Pit {
-    func storage() -> any Storage {
-        typealias __CuckooDefault = any Storage
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: StorageStub())
-    }
-
-    func tracker() -> any Tracker {
-        typealias __CuckooDefault = any Tracker
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: TrackerStub())
-    }
-}
-
 nonisolated final class MockFleet<Vehicle>: Fleet, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_Fleet
@@ -1953,7 +1731,7 @@ nonisolated final class MockFleet<Vehicle>: Fleet, nonisolated Cuckoo.ProtocolMo
         }
 
         func tune(_ p0: inout Int) -> any Engine {
-            return cuckooManager.unforwardableDefaultImplementationCall("tune(_ p0: inout Int) -> any Engine", reason: "it takes an inout argument", unstubbedDefault: EngineStub())
+            return cuckooManager.unforwardableDefaultImplementationCall("tune(_ p0: inout Int) -> any Engine", reason: "it takes an inout argument", unstubbedDefault: MockEngine().withEnabledDefaultValues())
         }
     }
 
@@ -1991,7 +1769,7 @@ nonisolated final class MockFleet<Vehicle>: Fleet, nonisolated Cuckoo.ProtocolMo
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
             defaultCall: cuckooDefaultImplementation.value.tune(&p0),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -2058,18 +1836,6 @@ nonisolated final class MockFleet<Vehicle>: Fleet, nonisolated Cuckoo.ProtocolMo
     }
 }
 
-nonisolated final class FleetStub<Vehicle>: Fleet {
-    func lead() -> Vehicle {
-        typealias __CuckooDefault = Vehicle
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func tune(_ p0: inout Int) -> any Engine {
-        typealias __CuckooDefault = any Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-}
-
 final class MockWorkshop: Workshop, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Workshop
     typealias CuckooStubbing = __StubbingProxy_Workshop
@@ -2093,7 +1859,7 @@ final class MockWorkshop: Workshop, nonisolated Cuckoo.ClassMock {
                 },
                 superclassCall: super.storage,
                 defaultCall: cuckooDefaultImplementation.value.storage,
-                unstubbedDefault: StorageStub()
+                unstubbedDefault: MockStorage().withEnabledDefaultValues()
             )
         }
     }
@@ -2108,7 +1874,7 @@ final class MockWorkshop: Workshop, nonisolated Cuckoo.ClassMock {
             },
             superclassCall: super.engine(),
             defaultCall: cuckooDefaultImplementation.value.engine(),
-            unstubbedDefault: EngineStub()
+            unstubbedDefault: MockEngine().withEnabledDefaultValues()
         )
     }
 
@@ -2122,7 +1888,7 @@ final class MockWorkshop: Workshop, nonisolated Cuckoo.ClassMock {
             },
             superclassCall: super.door(at: p0),
             defaultCall: cuckooDefaultImplementation.value.door(at: p0),
-            unstubbedDefault: Garage.DoorStub()
+            unstubbedDefault: Garage.MockDoor().withEnabledDefaultValues()
         )
     }
 
@@ -2194,24 +1960,5 @@ final class MockWorkshop: Workshop, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class WorkshopStub: Workshop {
-    override var storage: any Storage {
-        get {
-            typealias __CuckooDefault = any Storage
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: StorageStub())
-        }
-    }
-
-    override func engine() -> any Engine {
-        typealias __CuckooDefault = any Engine
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: EngineStub())
-    }
-
-    override func door(at p0: Int) -> any Garage.Door {
-        typealias __CuckooDefault = any Garage.Door
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Garage.DoorStub())
     }
 }

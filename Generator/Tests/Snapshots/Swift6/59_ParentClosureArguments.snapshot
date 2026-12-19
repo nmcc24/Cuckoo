@@ -108,18 +108,6 @@ nonisolated final class MockTransforming<Output, Input>: Transforming, nonisolat
     }
 }
 
-nonisolated final class TransformingStub<Output, Input>: Transforming {
-    func make() -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func take(_ p0: Input) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockFormatter: Formatter, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Formatter
     typealias CuckooStubbing = __StubbingProxy_Formatter
@@ -256,25 +244,5 @@ nonisolated final class MockFormatter: Formatter, nonisolated Cuckoo.ProtocolMoc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class FormatterStub: Formatter {
-    typealias Output = (Int) -> String
-    typealias Input = [String: Int]
-
-    func reset() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func make() -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func take(_ p0: Input) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

@@ -3,8 +3,8 @@ import Testing
 @testable import CuckooMocks
 @testable import CuckooTestSources
 
-/// An unstubbed call returning a protocol the module mocks records its failure and answers with a new `…Stub` of
-/// the protocol, so the test goes on.
+/// An unstubbed call returning a protocol the module mocks records its failure and answers with a new mock of the
+/// protocol with default values, so the test goes on.
 struct StubDefaultTest {
     /// Collects the failures reported in its scope, so a test can check them without failing.
     private final class FailureLog: Sendable {
@@ -29,16 +29,16 @@ struct StubDefaultTest {
     }
 
     @Test
-    func anUnstubbedCallReturnsTheProtocolsStub() {
+    func anUnstubbedCallReturnsTheProtocolsMock() {
         let log = FailureLog()
         let mock = MockAssembly()
 
         CuckooConfiguration.$current.withValue(log.configuration) {
             let spare = mock.spare()
-            #expect(spare is PartStub)
-            // The stub does nothing and returns default values.
+            #expect(spare is MockPart)
+            // The mock does nothing and returns default values, without a failure.
             #expect(spare.name == "" && spare.weight() == 0)
-            #expect(mock.part is PartStub)
+            #expect(mock.part is MockPart)
             // Each call gets a new one.
             #expect(mock.spare() as AnyObject !== spare as AnyObject)
         }
@@ -54,22 +54,22 @@ struct StubDefaultTest {
         let workbench = MockWorkbench()
 
         await CuckooConfiguration.$current.withValue(log.configuration) {
-            #expect(await mock.fetched() is PartStub)
-            #expect(workbench.part() is PartStub)
+            #expect(await mock.fetched() is MockPart)
+            #expect(workbench.part() is MockPart)
         }
         #expect(log.all.count == 2)
     }
 
-    /// The stub of a `@MainActor` protocol is created wherever the mock is called.
+    /// The mock of a `@MainActor` protocol is created wherever the calling mock is called.
     @Test
-    func aMainActorProtocolsStubIsCreatedOffTheMainActor() async {
+    func aMainActorProtocolsMockIsCreatedOffTheMainActor() async {
         let log = FailureLog()
         let mock = MockAssembly()
 
         let gauge = CuckooConfiguration.$current.withValue(log.configuration) {
             mock.gauge()
         }
-        #expect(gauge is GaugeStub)
+        #expect(gauge is MockGauge)
         #expect(await gauge.reading() == 0)
         #expect(log.all.count == 1)
     }
@@ -86,7 +86,7 @@ struct StubDefaultTest {
         #expect(log.all.count == 2)
     }
 
-    /// A throwing member has a way to say it isn't stubbed, so it doesn't answer with a stub.
+    /// A throwing member has a way to say it isn't stubbed, so it doesn't answer with a mock.
     @Test
     func aThrowingMemberStillThrows() {
         let log = FailureLog()
@@ -101,7 +101,7 @@ struct StubDefaultTest {
     }
 
     @Test
-    func aRegisteredDefaultWinsOverTheStub() {
+    func aRegisteredDefaultWinsOverTheMock() {
         let log = FailureLog()
         let mock = MockAssembly()
         var configuration = log.configuration
@@ -148,35 +148,35 @@ struct StubDefaultTest {
         }
     }
 
-    /// A member the mock can't forward to its default implementation records the failure and answers with the stub:
+    /// A member the mock can't forward to its default implementation records the failure and answers with the mock:
     /// one taking `Self`, and an `inout` one a type eraser stands in for.
     @Test
     func anUnforwardableMemberReturnsItToo() {
         let log = FailureLog()
         let fitting = MockFitting()
-        fitting.enableDefaultImplementation(FittingStub())
+        fitting.enableDefaultImplementation(MockFitting().withEnabledDefaultValues())
         let crate = MockCrate<Int>()
         crate.enableDefaultImplementation(IntCrate())
         var count = 1
 
         CuckooConfiguration.$current.withValue(log.configuration) {
-            #expect(fitting.adapter(to: fitting) is PartStub)
+            #expect(fitting.adapter(to: fitting) is MockPart)
             #expect(crate.first() == 1)
-            #expect(crate.unpack(&count) is PartStub)
+            #expect(crate.unpack(&count) is MockPart)
         }
         #expect(count == 1)
         #expect(log.all.count == 2)
         #expect(log.all.allSatisfy { $0.contains("can't forward") })
     }
 
-    /// A generated stub's own members answer the same way, so a stub an unstubbed call returned can be used further.
+    /// A mock with default values answers the same way, so a mock an unstubbed call returned can be used further.
     @Test
-    func aStubsMembersReturnStubsToo() {
-        let assembly = AssemblyStub()
-        #expect(assembly.spare() is PartStub)
-        #expect(assembly.part is PartStub)
+    func aMockWithDefaultValuesReturnsMocksToo() {
+        let assembly = MockAssembly().withEnabledDefaultValues()
+        #expect(assembly.spare() is MockPart)
+        #expect(assembly.part is MockPart)
         #expect(assembly.optionalPart() == nil)
-        #expect(WorkbenchStub().part() is PartStub)
+        #expect(MockWorkbench().withEnabledDefaultValues().part() is MockPart)
 
         var configuration = CuckooConfiguration.current
         configuration.defaultValues.register(for: (any Part).self) { NamedPart(name: "registered") }

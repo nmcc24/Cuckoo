@@ -69,13 +69,6 @@ actor MockItemActor<Item>: ItemActor, Cuckoo.ProtocolMock {
     }
 }
 
-actor ItemActorStub<Item>: ItemActor {
-    func item() -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockStaticResetting<Value>: StaticResetting, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_StaticResetting
@@ -223,18 +216,6 @@ nonisolated final class MockStaticResetting<Value>: StaticResetting, nonisolated
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class StaticResettingStub<Value>: StaticResetting {
-    func value() -> Value {
-        typealias __CuckooDefault = Value
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func reset() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -478,24 +459,6 @@ nonisolated final class MockKeyedItems<Item>: KeyedItems, nonisolated Cuckoo.Pro
     }
 }
 
-nonisolated final class KeyedItemsStub<Item>: KeyedItems {
-    subscript <Key: Hashable>(_ p0: Key) -> Item {
-        get {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    subscript <Key: Hashable>(lookup p0: Key) -> Item? {
-        get {
-            typealias __CuckooDefault = Item?
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 nonisolated final class MockThrowingKeyedItems<Item>: ThrowingKeyedItems, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_ThrowingKeyedItems
@@ -611,15 +574,6 @@ nonisolated final class MockThrowingKeyedItems<Item>: ThrowingKeyedItems, noniso
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-}
-
-nonisolated final class ThrowingKeyedItemsStub<Item>: ThrowingKeyedItems {
-    subscript <Key: Hashable>(_ p0: Key) -> Item {
-        get async throws {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -775,20 +729,6 @@ nonisolated final class MockKeyedCounter<Key>: KeyedCounter, nonisolated Cuckoo.
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-}
-
-nonisolated final class KeyedCounterStub<Key>: KeyedCounter {
-    func count<Keys: Collection> (_ p0: Keys) -> Int where Keys.Element == Key {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    subscript <Keys: Collection>(keys p0: Keys) -> Int where Keys.Element == Key {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }

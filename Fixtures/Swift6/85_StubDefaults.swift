@@ -1,6 +1,6 @@
-// An unstubbed call returning a protocol mocked in the same module answers with a new `…Stub` of it, which the mock
-// hands the manager: the call's return type, an existential, has no default value of its own. `Fix`, the module the
-// fixture matrix compiles this as, qualifies a type only there.
+// An unstubbed call returning a protocol mocked in the same module answers with a new mock of it with default
+// values, which the mock hands the manager: the call's return type, an existential, has no default value of its own.
+// `Fix`, the module the fixture matrix compiles this as, qualifies a type only there.
 
 protocol Engine {
     func start() -> Bool
@@ -25,8 +25,8 @@ enum Garage {
     }
 }
 
-// Inside `Depot`, `EngineStub` is `Depot.Engine`'s stub, so a member there that names the top-level `Engine` through
-// `Motor` has no default: the mock can't name that stub.
+// Inside `Depot`, `MockEngine` is `Depot.Engine`'s mock, so a member there that names the top-level `Engine` through
+// `Motor` has no default: the mock can't name the top-level `MockEngine`.
 enum Depot {
     protocol Engine {
         func idle()

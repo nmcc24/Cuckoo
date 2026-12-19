@@ -45,7 +45,7 @@ struct TaskGroupBodyTests {
         }
         let unstubbed = MockTestedProtocol()
         let withDefault = MockTestedProtocol()
-        withDefault.enableDefaultImplementation(TestedProtocolStub())
+        withDefault.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
 
         let counts = await CuckooConfiguration.$current.withValue(configuration) {
             await withTaskGroup(of: Int.self) { group in

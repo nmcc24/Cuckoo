@@ -100,19 +100,3 @@ nonisolated final class MockAnalytics: Analytics, nonisolated Cuckoo.ProtocolMoc
         }
     }
 }
-
-nonisolated final class AnalyticsStub: Analytics {
-    @MainActor
-    var lastEvent: String? {
-        get {
-            typealias __CuckooDefault = String?
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    @MainActor
-    func track(event p0: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}

@@ -388,47 +388,6 @@ nonisolated final class MockLogger: Logger, nonisolated Cuckoo.ProtocolMock, non
     }
 }
 
-nonisolated final class LoggerStub: Logger {
-    func log(_ p0: String...) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func log(level p0: Int, _ p1: Any..., separator p2: String) -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func sum(_ p0: Int...) async throws -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func first<T: Equatable> (of p0: T...) -> T? {
-        typealias __CuckooDefault = T?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func handlers(_ p0: () -> Void...) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func reset(_ p0: String...) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    subscript(_ p0: String...) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-}
-
 actor MockLoggerActor: LoggerActor, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any LoggerActor
     typealias CuckooStubbing = __StubbingProxy_LoggerActor
@@ -494,13 +453,6 @@ actor MockLoggerActor: LoggerActor, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor LoggerActorStub: LoggerActor {
-    func log(_ p0: String...) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -578,13 +530,6 @@ final class MockMainActorLogger: MainActorLogger, nonisolated Cuckoo.ProtocolMoc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class MainActorLoggerStub: MainActorLogger {
-    func log(_ p0: String...) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -796,25 +741,6 @@ nonisolated final class MockStore<Item>: Store, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-nonisolated final class StoreStub<Item>: Store {
-    func save(_ p0: Item...) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func count(of p0: Int...) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    subscript(_ p0: Item...) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 final class MockPrinter: Printer, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Printer
     typealias CuckooStubbing = __StubbingProxy_Printer
@@ -944,20 +870,6 @@ final class MockPrinter: Printer, nonisolated Cuckoo.ClassMock {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-}
-
-final class PrinterStub: Printer {
-    override func print(_ p0: String..., terminator p1: String) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override subscript(_ p0: Int...) -> String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }

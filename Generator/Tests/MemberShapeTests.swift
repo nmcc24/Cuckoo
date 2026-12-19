@@ -163,8 +163,8 @@ struct MemberShapeTests {
         #expect(loading.split(separator: "func value() -> Cuckoo.VerifiedCall<(), Int>").count == 3)
         // No proxy member is `async`: different parameters tell `load` apart already.
         #expect(!loading.contains("async -> Cuckoo."))
-        // Mock, stubbing, verification and stub class: `refresh()` has no sync overload, and no member in `async`.
-        #expect(loading.split(separator: "func refresh()").count == 5)
+        // Mock, stubbing and verification: `refresh()` has no sync overload, and no member in `async`.
+        #expect(loading.split(separator: "func refresh()").count == 4)
         #expect(!output[plainStart.lowerBound...].contains("__Async"))
     }
 
@@ -337,8 +337,8 @@ struct MemberShapeTests {
         // In each proxy's `async`: `value()` and `shared()`, and not `load(_:)`, whose overloads take different types.
         let stubbing = try #require(output.firstRange(of: "struct __StubbingProxy_Loader"))
         let verification = try #require(output.firstRange(of: "struct __VerificationProxy_Loader"))
-        let stub = try #require(output.firstRange(of: "class LoaderStub"))
-        for proxy in [String(output[stubbing.lowerBound..<verification.lowerBound]), String(output[verification.lowerBound..<stub.lowerBound])] {
+        let mockEnd = try #require(output[verification.lowerBound...].firstRange(of: "\n}\n"))
+        for proxy in [String(output[stubbing.lowerBound..<verification.lowerBound]), String(output[verification.lowerBound..<mockEnd.lowerBound])] {
             let namespace = try #require(proxy.firstRange(of: "struct __Async {").map { String(proxy[$0.lowerBound...]) })
             #expect(namespace.contains("func value() -> Cuckoo."))
             #expect(namespace.contains("func shared() -> Cuckoo."))
@@ -457,7 +457,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockMaker:")).lowerBound
-        let end = try #require(output.firstRange(of: "class MakerStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("override func make() -> [Int] {"))
         #expect(classMock.contains("override func first(of p0: [Int]) -> Int? {"))
@@ -494,7 +494,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockPairer:")).lowerBound
-        let end = try #require(output.firstRange(of: "class PairerStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("    func f(_ p0: (Output, Int)) {"))
         #expect(classMock.contains("    func h(_ p0: (Output) -> Void) {"))
@@ -522,7 +522,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockPicker:")).lowerBound
-        let end = try #require(output.firstRange(of: "class PickerStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("override func pick<T> (_ p0: T) -> String? where T: Sequence, T.Element == String {"))
         #expect(!classMock.contains("func pick<T> (_ p0: T) -> Key? where T: Sequence, T.Element == Key {"))
@@ -555,7 +555,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockLister:")).lowerBound
-        let end = try #require(output.firstRange(of: "class ListerStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("override func all() -> [Int] {"))
         #expect(!classMock.contains("func all() -> Items {"))
@@ -589,7 +589,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockOwnMerger:")).lowerBound
-        let end = try #require(output.firstRange(of: "class OwnMergerStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("override func merged(with p0: OwnMerger) -> Bool {"))
         #expect(classMock.contains("override func describe(_ p0: OwnMerger.Type) -> String {"))
@@ -621,7 +621,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockIntIndex:")).lowerBound
-        let end = try #require(output.firstRange(of: "class IntIndexStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("override func first() -> Int? {"))
         #expect(!classMock.contains("-> Output.Element? {"))
@@ -650,7 +650,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockKeyStore:")).lowerBound
-        let end = try #require(output.firstRange(of: "class KeyStoreStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("override func over<T: Sequence> (_ p0: T) where T.Element == Int {"))
         #expect(!classMock.contains("where T.Element == Key {"))
@@ -684,14 +684,14 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockSpeller:")).lowerBound
-        let end = try #require(output.firstRange(of: "class SpellerStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(!classMock.contains("func all() -> [Key] {"))
         #expect(!classMock.contains("func take(_ p0: Item?) {"))
         #expect(!classMock.contains("func put(_ p0: String) {"))
         #expect(!classMock.contains("func table() -> [String: Int] {"))
         let subStart = try #require(output.firstRange(of: "class MockSubSpeller:")).lowerBound
-        let subEnd = try #require(output.firstRange(of: "class SubSpellerStub:")).lowerBound
+        let subEnd = try #require(output[subStart...].firstRange(of: "\n}\n")).lowerBound
         #expect(output[subStart..<subEnd].ranges(of: "func put(").count == 1)
     }
 
@@ -713,7 +713,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockWrapper:")).lowerBound
-        let end = try #require(output.firstRange(of: "class WrapperStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         // One declaration each, the class's member's override, next to the proxies' members.
         #expect(classMock.ranges(of: "\n    override func wrap<T> (").count == 1)
@@ -740,7 +740,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockLists:")).lowerBound
-        let end = try #require(output.firstRange(of: "class ListsStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("\n    override func list() -> [String] {"))
         #expect(!classMock.contains("\n    func list() -> Output {"))
@@ -779,13 +779,13 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockConverter:")).lowerBound
-        let end = try #require(output.firstRange(of: "class ConverterStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         let classMock = output[start..<end]
         #expect(classMock.contains("\n    override func convert(_ p0: Int) -> [Int] {"))
         #expect(classMock.contains("\n    override func echo(_ p0: Input) -> [Input] {"))
         #expect(!classMock.contains("-> Output {"))
         let pairStart = try #require(output.firstRange(of: "class MockPairer:")).lowerBound
-        let pairEnd = try #require(output.firstRange(of: "class PairerStub:")).lowerBound
+        let pairEnd = try #require(output[pairStart...].firstRange(of: "\n}\n")).lowerBound
         #expect(!output[pairStart..<pairEnd].contains("-> Output {"))
     }
 
@@ -806,7 +806,7 @@ struct MemberShapeTests {
             """
         let output = try await generateMocks(source: source)
         let start = try #require(output.firstRange(of: "class MockSubMerger:")).lowerBound
-        let end = try #require(output.firstRange(of: "class SubMergerStub:")).lowerBound
+        let end = try #require(output[start...].firstRange(of: "\n}\n")).lowerBound
         #expect(output[start..<end].contains("    // - 'merged(with:)' names `Self` and is left to the protocol's default implementation, which calls run."))
     }
 
@@ -832,8 +832,8 @@ struct MemberShapeTests {
         #expect(!output.contains("    @MainActor\n    override func display(_ p0: String) {"))
     }
 
-    /// With a default isolation, a class's explicit `nonisolated init` is overridden as nonisolated in the mock and
-    /// the stub, which would otherwise inherit it as an initializer of the default actor.
+    /// With a default isolation, a class's explicit `nonisolated init` is overridden as nonisolated in the mock, which
+    /// would otherwise inherit it as an initializer of the default actor.
     @Test
     func aNonisolatedInitIsOverriddenAsNonisolated() async throws {
         let source = """
@@ -846,10 +846,10 @@ struct MemberShapeTests {
             }
             """
         let output = try await generateMocks(source: source, options: Self.mainActor)
-        #expect(output.ranges(of: "nonisolated override init() {\n        super.init()\n    }").count == 2)
-        #expect(output.ranges(of: "nonisolated override init(seed p0: Int) throws {\n        try super.init(seed: p0)\n    }").count == 2)
+        #expect(output.ranges(of: "nonisolated override init() {\n        super.init()\n    }").count == 1)
+        #expect(output.ranges(of: "nonisolated override init(seed p0: Int) throws {\n        try super.init(seed: p0)\n    }").count == 1)
         // The other designated initializer is overridden too, as it is; the convenience one is inherited.
-        #expect(output.ranges(of: "    override init(name p0: String) {\n        super.init(name: p0)\n    }").count == 2)
+        #expect(output.ranges(of: "    override init(name p0: String) {\n        super.init(name: p0)\n    }").count == 1)
         #expect(!output.contains("init(other"))
         let plain = try await generateMocks(source: source)
         #expect(!plain.contains("nonisolated override init"))

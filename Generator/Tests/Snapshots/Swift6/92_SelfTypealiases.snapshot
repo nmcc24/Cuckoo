@@ -349,58 +349,6 @@ nonisolated final class MockIdentifying: Identifying, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class IdentifyingStub: Identifying {
-    typealias ID = Int
-    typealias Callback = (ID) -> Void
-    typealias Pair<T> = (T, ID)
-
-    var current: ID {
-        get {
-            typealias __CuckooDefault = ID
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    func find(_ p0: ID) -> ID? {
-        typealias __CuckooDefault = ID?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func all() -> [ID: [ID]] {
-        typealias __CuckooDefault = [ID: [ID]]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func run(_ p0: (ID) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func keep(_ p0: @escaping (ID) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func pair(_ p0: Pair<ID>) -> Pair<String> {
-        typealias __CuckooDefault = Pair<String>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func matching<T: Sequence> (_ p0: T) -> Bool where T.Element == ID {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    subscript(_ p0: ID) -> ID {
-        get {
-            typealias __CuckooDefault = ID
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 nonisolated final class MockLabelling: Labelling, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Labelling
     typealias CuckooStubbing = __StubbingProxy_Labelling
@@ -816,69 +764,6 @@ nonisolated final class MockLabelling: Labelling, nonisolated Cuckoo.ProtocolMoc
     }
 }
 
-nonisolated final class LabellingStub: Labelling {
-    typealias __CuckooSelf = LabellingStub
-    typealias ID = Int
-    typealias Callback = (ID) -> Void
-    typealias Pair<T> = (T, ID)
-
-    var current: ID {
-        get {
-            typealias __CuckooDefault = ID
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    func label(_ p0: ID) -> Label {
-        typealias __CuckooDefault = Label
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func kind() -> __CuckooSelf.Type {
-        typealias __CuckooDefault = __CuckooSelf.Type
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func find(_ p0: ID) -> ID? {
-        typealias __CuckooDefault = ID?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func all() -> [ID: [ID]] {
-        typealias __CuckooDefault = [ID: [ID]]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func run(_ p0: (ID) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func keep(_ p0: @escaping (ID) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func pair(_ p0: Pair<ID>) -> Pair<String> {
-        typealias __CuckooDefault = Pair<String>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func matching<T: Sequence> (_ p0: T) -> Bool where T.Element == ID {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    subscript(_ p0: ID) -> ID {
-        get {
-            typealias __CuckooDefault = ID
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 nonisolated final class MockListing<Item>: Listing, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_Listing
@@ -1067,30 +952,6 @@ nonisolated final class MockListing<Item>: Listing, nonisolated Cuckoo.ProtocolM
     }
 }
 
-nonisolated final class ListingStub<Item>: Listing {
-    typealias Items = [Item]
-    typealias Key = String
-
-    var keys: [Key] {
-        get {
-            typealias __CuckooDefault = [Key]
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    func items() -> Items {
-        typealias __CuckooDefault = Items
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func key(_ p0: Key) -> Key {
-        typealias __CuckooDefault = Key
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockStoring: Storing, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Storing
     typealias CuckooStubbing = __StubbingProxy_Storing
@@ -1207,21 +1068,6 @@ nonisolated final class MockStoring: Storing, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class StoringStub: Storing {
-    typealias Key = String
-    typealias __CuckooSelf_Key = Key
-
-    func get<Key> (_ p0: Key) -> __CuckooSelf_Key {
-        typealias __CuckooDefault = __CuckooSelf_Key
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func put<Key> (_ p0: Key, as p1: __CuckooSelf_Key, all p2: [__CuckooSelf_Key]) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1401,27 +1247,6 @@ nonisolated final class MockCaching<Item>: Caching, nonisolated Cuckoo.ProtocolM
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class CachingStub<Item>: Caching {
-    typealias Key = [Int]
-    typealias Handler = (Item) -> Void
-    typealias __CuckooSelf_Key = Key
-
-    func get<Key> (_ p0: Key) -> __CuckooSelf_Key.Element {
-        typealias __CuckooDefault = __CuckooSelf_Key.Element
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func run<Handler> (_ p0: Handler, with p1: Key?) -> Key {
-        typealias __CuckooDefault = Key
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func item() -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1698,40 +1523,6 @@ nonisolated final class MockPairStoring<Item>: PairStoring, nonisolated Cuckoo.P
     }
 }
 
-nonisolated final class PairStoringStub<Item>: PairStoring {
-    typealias Pair<T> = (T, Int)
-    typealias Items = [Item]
-    typealias Handler = (Int) -> Void
-    typealias __CuckooSelf_Items = Items
-    typealias __CuckooSelf_Pair<T> = Pair<T>
-    typealias __CuckooSelf_Tag = Tag
-
-    func pair<Pair> (_ p0: Pair) -> __CuckooSelf_Pair<Int> {
-        typealias __CuckooDefault = __CuckooSelf_Pair<Int>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func items<Items> (_ p0: Items, default p1: __CuckooSelf_Items) -> __CuckooSelf_Items {
-        typealias __CuckooDefault = __CuckooSelf_Items
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func handle<Handler> (_ p0: Handler, with p1: (Int) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func tag<Tag> (_ p0: Tag) -> __CuckooSelf_Tag {
-        typealias __CuckooDefault = __CuckooSelf_Tag
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func item() -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Stores {
     nonisolated final class MockNested: Nested, nonisolated Cuckoo.ProtocolMock {
         typealias CuckooMocksType = any Nested
@@ -1843,23 +1634,6 @@ extension Stores {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class NestedStub: Nested {
-        typealias Key = String
-        typealias Pair<T> = (T, Int)
-        typealias __CuckooSelf_Key = Key
-        typealias __CuckooSelf_Pair<T> = Pair<T>
-
-        func get<Key> (_ p0: Key) -> __CuckooSelf_Key {
-            typealias __CuckooDefault = __CuckooSelf_Key
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-
-        func pair<Pair> (_ p0: Pair) -> __CuckooSelf_Pair<Int> {
-            typealias __CuckooDefault = __CuckooSelf_Pair<Int>
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }

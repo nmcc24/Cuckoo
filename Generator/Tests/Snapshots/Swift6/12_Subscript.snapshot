@@ -141,17 +141,6 @@ nonisolated final class MockCache: Cache, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class CacheStub: Cache {
-    subscript(_ p0: String) -> Int? {
-        get {
-            typealias __CuckooDefault = Int?
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-}
-
 nonisolated final class MockGrid: Grid, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Grid
     typealias CuckooStubbing = __StubbingProxy_Grid
@@ -411,31 +400,6 @@ nonisolated final class MockGrid: Grid, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class GridStub: Grid {
-    subscript(row p0: Int, column p1: Int) -> Double {
-        get {
-            typealias __CuckooDefault = Double
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    subscript(remote p0: String) -> String {
-        get async throws {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript <T: Equatable>(echo p0: T) -> T {
-        get {
-            typealias __CuckooDefault = T
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 final class MockMainActorTable: MainActorTable, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any MainActorTable
     typealias CuckooStubbing = __StubbingProxy_MainActorTable
@@ -579,17 +543,6 @@ final class MockMainActorTable: MainActorTable, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-final class MainActorTableStub: MainActorTable {
-    subscript(_ p0: Int) -> String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-}
-
 nonisolated final class MockSendableLookup: SendableLookup, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any SendableLookup
     typealias CuckooStubbing = __StubbingProxy_SendableLookup
@@ -683,15 +636,6 @@ nonisolated final class MockSendableLookup: SendableLookup, nonisolated Cuckoo.P
     }
 }
 
-nonisolated final class SendableLookupStub: SendableLookup {
-    subscript(_ p0: String) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 actor MockActorStore: ActorStore, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ActorStore
     typealias CuckooStubbing = __StubbingProxy_ActorStore
@@ -778,15 +722,6 @@ actor MockActorStore: ActorStore, Cuckoo.ProtocolMock {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-}
-
-actor ActorStoreStub: ActorStore {
-    subscript(_ p0: String) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }

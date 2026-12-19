@@ -76,14 +76,6 @@ final class MockRegister: Register, nonisolated Cuckoo.ClassMock {
     }
 }
 
-@available(macOS 26, iOS 26, tvOS 26, watchOS 26, *)
-final class RegisterStub: Register {
-    override func total() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockPool<Item: ~Copyable>: Pool<Item>, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Pool<Item>
     typealias CuckooStubbing = __StubbingProxy_Pool
@@ -154,13 +146,6 @@ final class MockPool<Item: ~Copyable>: Pool<Item>, nonisolated Cuckoo.ClassMock 
     }
 }
 
-final class PoolStub<Item: ~Copyable>: Pool<Item> {
-    override func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockMocked: Mocked, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Mocked
     typealias CuckooStubbing = __StubbingProxy_Mocked
@@ -227,12 +212,5 @@ nonisolated final class MockMocked: Mocked, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class MockedStub: Mocked {
-    func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

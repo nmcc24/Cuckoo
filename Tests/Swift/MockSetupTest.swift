@@ -9,10 +9,10 @@ struct MockSetupTest {
     @Test
     func replacingTheDefaultImplementationBeforeTheFirstCallIsAllowed() {
         let mock = MockTestedProtocol()
-        mock.enableDefaultImplementation(TestedProtocolStub())
+        mock.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
 
         let failure = TestUtils.catchCuckooFail {
-            mock.enableDefaultImplementation(TestedProtocolStub())
+            mock.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
         }
 
         #expect(failure == nil)

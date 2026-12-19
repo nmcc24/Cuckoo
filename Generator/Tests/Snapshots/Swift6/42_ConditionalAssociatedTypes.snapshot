@@ -182,21 +182,6 @@ nonisolated final class MockDebugFeed<Item>: DebugFeed, nonisolated Cuckoo.Proto
     }
 }
 
-nonisolated final class DebugFeedStub<Item>: DebugFeed {
-    #if (DEBUG)
-    func next() -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-    #if !(DEBUG)
-    func next() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-}
-
 nonisolated final class MockEitherFeed<Key, Value>: EitherFeed, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_EitherFeed
@@ -442,27 +427,6 @@ nonisolated final class MockEitherFeed<Key, Value>: EitherFeed, nonisolated Cuck
     }
 }
 
-nonisolated final class EitherFeedStub<Key, Value>: EitherFeed {
-    #if (DEBUG)
-    func value(for p0: Key) -> Value {
-        typealias __CuckooDefault = Value
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-    #if !(DEBUG) && (os(Linux))
-    func value(for p0: Key) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-    #if !(DEBUG) && !(os(Linux))
-    func value(for p0: Key) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-}
-
 nonisolated final class MockTwoConditionFeed<Item, Tag>: TwoConditionFeed, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_TwoConditionFeed
@@ -692,21 +656,6 @@ nonisolated final class MockTwoConditionFeed<Item, Tag>: TwoConditionFeed, nonis
     }
 }
 
-nonisolated final class TwoConditionFeedStub<Item, Tag>: TwoConditionFeed {
-    #if (DEBUG)
-    func item() -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-    #if (CUCKOO_FIXTURE_FLAG)
-    func tag() -> Tag {
-        typealias __CuckooDefault = Tag
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-}
-
 nonisolated final class MockBothClausesFeed<Element: Equatable>: BothClausesFeed, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_BothClausesFeed
@@ -796,12 +745,5 @@ nonisolated final class MockBothClausesFeed<Element: Equatable>: BothClausesFeed
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class BothClausesFeedStub<Element: Equatable>: BothClausesFeed {
-    func element() -> Element {
-        typealias __CuckooDefault = Element
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

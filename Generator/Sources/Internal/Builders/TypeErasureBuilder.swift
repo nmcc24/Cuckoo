@@ -8,7 +8,7 @@ import SwiftSyntax
 /// the default implementation from the box when it runs, and a mutating requirement writes it back, so a value-type
 /// default implementation keeps its changes.
 ///
-/// Like ``NopImplStubBuilder``, each member is parsed as it's built, and `GeneratorHelper.format` lays the file out.
+/// Like ``MockMembersBuilder``, each member is parsed as it's built, and `GeneratorHelper.format` lays the file out.
 enum TypeErasureBuilder {
     static func build(_ container: any ContainerToken) throws -> String {
         let name = GeneratedNames.typeErasureClassName

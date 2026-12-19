@@ -110,8 +110,7 @@ final class Module: Sendable {
         }
     }
 
-    /// The mock's name must be a different identifier from the mocked type's, and from the `<Type>Stub` class
-    /// generated next to it.
+    /// The mock's name must be a different identifier from the mocked type's.
     private static func validate(_ naming: MockNaming, moduleName: String) throws {
         let identifierCharacters = { (text: String) in
             text.allSatisfy { $0 == "_" || $0.isLetter || $0.isNumber }
@@ -122,9 +121,6 @@ final class Module: Sendable {
         }
         guard !naming.prefix.isEmpty || !naming.suffix.isEmpty else {
             throw ModuleInitError.invalidMockNaming(name: moduleName, reason: "`mockPrefix` and `mockSuffix` can't both be empty, or each mock would have its mocked type's name.")
-        }
-        guard !(naming.prefix.isEmpty && naming.suffix == "Stub") else {
-            throw ModuleInitError.invalidMockNaming(name: moduleName, reason: "`mockSuffix = \"Stub\"` without a prefix gives mocks the name of the `<Type>Stub` classes Cuckoo generates next to them.")
         }
     }
 

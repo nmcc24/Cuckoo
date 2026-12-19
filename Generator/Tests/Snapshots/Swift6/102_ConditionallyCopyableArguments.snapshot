@@ -147,20 +147,3 @@ nonisolated final class MockBooth: Booth, nonisolated Cuckoo.ProtocolMock {
         }
     }
 }
-
-nonisolated final class BoothStub: Booth {
-    func inspect(_ p0: borrowing Holder<Ticket>) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func keep(_ p0: Holder<Int>) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func maybe(_ p0: borrowing Holder<Holder<Ticket>>?) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}

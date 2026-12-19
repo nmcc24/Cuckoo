@@ -269,38 +269,6 @@ nonisolated final class MockConsumer: Consumer, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-nonisolated final class ConsumerStub: Consumer {
-    func consume(_ p0: consuming Token) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func inspect(_ p0: borrowing Token) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func redeem(_ p0: consuming Ticket?, seat p1: Int) async throws -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func take<T: ~Copyable> (_ p0: consuming T) -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func check<T> (_ p0: borrowing T, label p1: String) -> Bool where T: ~Copyable {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func visit(_ p0: (borrowing Token) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 actor MockTokenVault: TokenVault, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any TokenVault
     typealias CuckooStubbing = __StubbingProxy_TokenVault
@@ -368,13 +336,6 @@ actor MockTokenVault: TokenVault, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor TokenVaultStub: TokenVault {
-    func deposit(_ p0: consuming Token, note p1: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -446,12 +407,5 @@ final class MockShredder: Shredder, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class ShredderStub: Shredder {
-    override func shred(_ p0: consuming Token) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

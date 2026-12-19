@@ -57,10 +57,10 @@ struct PackageAccessTest {
         verify(plain).ping()
     }
 
-    /// The stubs of public protocols can be created from another module too.
+    /// The mocks of public protocols can be created with default values from another module too.
     @Test
-    func stubsOfPublicTypesCanBeCreated() async {
-        #expect(PublicPlainBoundServiceStub().ping() == false)
-        #expect(await PublicActorServiceStub().count() == 0)
+    func mocksOfPublicTypesHaveDefaultValues() async {
+        #expect(MockPublicPlainBoundService().withEnabledDefaultValues().ping() == false)
+        #expect(await MockPublicActorService().withEnabledDefaultValues().count() == 0)
     }
 }

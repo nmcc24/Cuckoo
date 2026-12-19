@@ -121,22 +121,3 @@ actor MockStore: Store, Cuckoo.ProtocolMock {
         }
     }
 }
-
-actor StoreStub: Store {
-    var count: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func increment() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func fetch() async -> [String] {
-        typealias __CuckooDefault = [String]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}

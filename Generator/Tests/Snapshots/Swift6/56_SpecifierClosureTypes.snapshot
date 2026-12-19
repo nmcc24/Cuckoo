@@ -315,52 +315,6 @@ nonisolated final class MockSpecifierClosures: SpecifierClosures, nonisolated Cu
     }
 }
 
-nonisolated final class SpecifierClosuresStub: SpecifierClosures {
-    var borrowingHandler: (borrowing Token) -> Void {
-        get {
-            typealias __CuckooDefault = (borrowing Token) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func consumingHandler() -> (consuming Token) -> Void {
-        typealias __CuckooDefault = (consuming Token) -> Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func isolatedHandler() -> (isolated any Actor) -> Void {
-        typealias __CuckooDefault = (isolated any Actor) -> Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func sendingHandler() -> (sending Token) -> sending Token {
-        typealias __CuckooDefault = (sending Token) -> sending Token
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func ownedHandler() -> (__owned Token, __shared Token) -> Void {
-        typealias __CuckooDefault = (__owned Token, __shared Token) -> Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func pair() -> (count: Int, handler: (borrowing Token) -> Void) {
-        typealias __CuckooDefault = (Int, (borrowing Token) -> Void)
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func made() -> sending Token {
-        typealias __CuckooDefault = Token
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    subscript(_ p0: Int) -> (consuming Token) -> Int {
-        get {
-            typealias __CuckooDefault = (consuming Token) -> Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 final class MockSpecifierClosureService: SpecifierClosureService, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = SpecifierClosureService
     typealias CuckooStubbing = __StubbingProxy_SpecifierClosureService
@@ -450,19 +404,5 @@ final class MockSpecifierClosureService: SpecifierClosureService, nonisolated Cu
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class SpecifierClosureServiceStub: SpecifierClosureService {
-    override var pair: (Int, (consuming Token) -> Void) {
-        get {
-            typealias __CuckooDefault = (Int, (consuming Token) -> Void)
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    override func handler() -> (borrowing Token) -> Void {
-        typealias __CuckooDefault = (borrowing Token) -> Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

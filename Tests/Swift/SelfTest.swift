@@ -40,7 +40,7 @@ struct SelfTests {
     @Test
     func defaultImplementationOfAMemberTakingSelfRecordsAFailure() {
         let mock = MockShape()
-        mock.enableDefaultImplementation(ShapeStub())
+        mock.enableDefaultImplementation(MockShape().withEnabledDefaultValues())
 
         withKnownIssue {
             #expect(!mock.overlaps(mock))

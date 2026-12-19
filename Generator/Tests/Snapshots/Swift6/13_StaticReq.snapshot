@@ -254,41 +254,6 @@ nonisolated final class MockFactory: Factory, nonisolated Cuckoo.ProtocolMock, n
     }
 }
 
-nonisolated final class FactoryStub: Factory {
-    typealias __CuckooSelf = FactoryStub
-
-    static var count: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    func build() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func make() -> __CuckooSelf {
-        typealias __CuckooDefault = __CuckooSelf
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func load(id p0: Int) async throws -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static subscript(_ p0: String) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 final class MockMainActorRegistry: MainActorRegistry, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
     typealias CuckooMocksType = any MainActorRegistry
     typealias CuckooStubbing = __StubbingProxy_MainActorRegistry
@@ -406,20 +371,6 @@ final class MockMainActorRegistry: MainActorRegistry, nonisolated Cuckoo.Protoco
     }
 }
 
-final class MainActorRegistryStub: MainActorRegistry {
-    static var shared: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    static func current() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockSendableClock: SendableClock, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
     typealias CuckooMocksType = any SendableClock
     typealias CuckooStubbing = __StubbingProxy_SendableClock
@@ -508,13 +459,6 @@ nonisolated final class MockSendableClock: SendableClock, nonisolated Cuckoo.Pro
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class SendableClockStub: SendableClock {
-    static func now() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -635,18 +579,6 @@ actor MockActorCatalog: ActorCatalog, Cuckoo.ProtocolMock, Cuckoo.StaticMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor ActorCatalogStub: ActorCatalog {
-    func items() -> [String] {
-        typealias __CuckooDefault = [String]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func identifier() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -774,17 +706,5 @@ nonisolated final class MockGenericFactory<Product>: GenericFactory, nonisolated
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class GenericFactoryStub<Product>: GenericFactory {
-    func use(_ p0: Product) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func make() -> Product {
-        typealias __CuckooDefault = Product
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
