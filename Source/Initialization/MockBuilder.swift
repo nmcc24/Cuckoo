@@ -10,4 +10,9 @@ public final class MockBuilder {
     public func enableSuperclassSpy() {
         manager.enableSuperclassSpy()
     }
+
+    /// Makes the new mock return a default value for every unstubbed member, without recording a failure.
+    public func enableDefaultValues() {
+        manager.enableDefaultValues()
+    }
 }
