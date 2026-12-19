@@ -177,8 +177,8 @@ defaults.
 
 A mock also builds a default itself for some types that the same Cuckoofile module's sources declare:
 
-- A protocol the module mocks: `any Engine` answers with a new `EngineStub`, the generated type whose members do
-  nothing and return default values.
+- A protocol the module mocks: `any Engine` answers with a new `MockEngine().withEnabledDefaultValues()`, a mock
+  whose members do nothing and return default values.
 - A struct with an initializer that takes no arguments: `Settings()`. That's an `init()` it declares, its only
   initializer whose parameters all have default values, or the implicit one when every stored property has a
   default value. The call runs that initializer, and the default expressions of the stored properties with it.
@@ -187,16 +187,16 @@ A mock also builds a default itself for some types that the same Cuckoofile modu
 A class or an actor has no such default, since creating one can do anything: stub the member, or register a
 factory for the type.
 
-The members of a generated `…Stub` return the same defaults, so a stub that an unstubbed call returned can be used
-further. An optional of such a type stays `nil` and a collection empty. Only a type the generator can be sure of gets such
+A mock with default values, described below, returns the same defaults, so a mock that an unstubbed call returned
+can be used further. An optional of such a type stays `nil` and a collection empty. Only a type the generator can be sure of gets such
 a default, so these have none:
 
 - a generic type, a protocol with associated types, and a composition such as `any Engine & Sendable`;
 - a type declared under `#if` or `@available`, and a type of another module, such as `Foundation.Locale`;
-- a protocol with an initializer requirement or a required superclass, and one whose stub the mock can't name,
-  because a type nested nearer to the mock has the stub's name;
+- a protocol with an initializer requirement or a required superclass, and one whose mock the calling mock can't
+  name, because a type nested nearer to it has that mock's name;
 - a struct or an enum with an attribute that may isolate it, such as `@MainActor`, or nested in such a type (a
-  `@MainActor` protocol does get its stub);
+  `@MainActor` protocol does get its mock);
 - a struct with a conformance other than the standard library's common ones (`Sendable`, `Equatable`, `Hashable`,
   `Codable` and the like), which may isolate it;
 - a struct whose initializer is failable, throwing, `async`, `private` or carries an attribute, and one with an
@@ -243,8 +243,8 @@ stub(greeter) { stub in
 
 A `struct` passed in is copied once: changes made through the mock stay in the mock's copy, and later changes to
 your own variable don't reach it. Pass a class instance to share state with the test. Enable it before the mock's
-first stub or call, as the spy below; calling it again before then replaces the implementation. A mock has either a
-default implementation or a superclass spy, not both. Actor mocks have no default implementation: forwarding a call's
+first stub or call, as the spy below; calling it again before then replaces the implementation. A mock has a
+default implementation, a superclass spy or default values, one at most. Actor mocks have no default implementation: forwarding a call's
 arguments to another actor would race. Stub their members instead.
 
 The mock of a class can call the class itself. ``ClassMock/enableSuperclassSpy()``, or `withEnabledSuperclassSpy()`
@@ -254,12 +254,21 @@ mock's first stub or call, or the test stops: a mock is set up when it's created
 enable the spy with ``createMock(_:configuration:)``'s ``MockBuilder/enableSuperclassSpy()``, which applies before
 the initializer runs. Call it first in the closure, before stubbing.
 
-Each generated mock `MockGreeter` comes with `GreeterStub`, a type with no stubbing or verification whose members return
-default values and do nothing else. `MockGreeter().withEnabledDefaultImplementation(GreeterStub())` makes every
-unstubbed call of a mock answer quietly, except members a mock can't forward to another implementation: those with a
-variadic or `~Copyable` parameter, or that take or return `Self`; in a protocol with associated types, a `rethrows`
-member and one whose closure takes an `inout` associated type; and, with a default isolation, such a protocol's async
-member that rethrows or throws a typed error. Calling one unstubbed stops the test, so stub those.
+### Default values
+
+``Mock/enableDefaultValues()``, or `withEnabledDefaultValues()` when creating the mock, makes every unstubbed call
+return its default value without recording a failure, for a test that needs a mock only to pass along:
+
+```swift
+let screen = WelcomeScreen(greeter: MockGreeter().withEnabledDefaultValues())
+```
+
+The mock still records its calls, and its stubs still answer the calls they match. A member that throws returns its
+default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. The defaults are the ones an unstubbed call
+returns, described above: a call whose return type has none, such as a member returning `Self`, still stops the
+test, so stub it or register a value. Enable default values before the mock's first stub or call, as the spy above,
+or with ``createMock(_:configuration:)``'s ``MockBuilder/enableDefaultValues()`` for a class whose initializer calls
+its own members.
 
 ### Static members
 

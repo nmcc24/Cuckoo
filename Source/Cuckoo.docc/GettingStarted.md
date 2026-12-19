@@ -105,8 +105,7 @@ sources = ["App/**/*.swift"]
 
 ### Write a test
 
-Each mocked type `Greeter` gets a mock `MockGreeter`, with the same initializers, and a stub `GreeterStub` that
-returns default values:
+Each mocked type `Greeter` gets a mock `MockGreeter`, with the same initializers:
 
 ```swift
 import Cuckoo
@@ -126,6 +125,9 @@ func welcomesTheUser() {
     verify(greeter).greet(name: "Ann")
 }
 ```
+
+A test that only needs a mock to pass along, with no stubs, creates it with
+`MockGreeter().withEnabledDefaultValues()`: its unstubbed calls return default values instead of failing.
 
 A mock declares names of its own for Cuckoo, which all start with `Cuckoo`, `cuckoo` or `__`, such as
 `CuckooStubbing` and `cuckooManager`. Don't give your own declarations such names: they would clash in the mock.
