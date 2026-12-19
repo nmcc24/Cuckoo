@@ -49,6 +49,51 @@ struct DefaultValuesTest {
         #expect(log.all.isEmpty)
     }
 
+    /// A throwing member whose return type has no default value throws, as a plain mock's unstubbed call does,
+    /// and records why.
+    @Test
+    func aThrowingMemberWithoutADefaultThrows() {
+        let log = FailureLog()
+        let shape = MockShape().withEnabledDefaultValues()
+
+        CuckooConfiguration.$current.withValue(log.configuration) {
+            #expect(throws: CuckooError.unstubbedCall(method: "resized(to p0: Int) throws -> Self")) {
+                try shape.resized(to: 2)
+            }
+        }
+        #expect(log.all.count == 1)
+        #expect(log.all.first?.hasPrefix("No stub for resized(to:) with (2), and its return type") == true)
+    }
+
+    /// A call from a task outside the scope the mock was created in gets that scope's default values.
+    @Test(.cuckoo(defaultValues: {
+        var values = DefaultValues()
+        values.register(42)
+        return values
+    }()))
+    func aDetachedCallGetsTheCreatingScopesDefaults() async {
+        let mock = MockTestedProtocol().withEnabledDefaultValues()
+
+        let count = await Task.detached { mock.count(characters: "a") }.value
+        #expect(count == 42)
+    }
+
+    /// `reset` clears stubs and calls, not the mock's setup.
+    @Test
+    func resetKeepsThem() {
+        let log = FailureLog()
+        let mock = MockTestedProtocol().withEnabledDefaultValues()
+        stub(mock) { stub in
+            when(stub.count(characters: any())).thenReturn(1)
+        }
+        reset(mock)
+
+        CuckooConfiguration.$current.withValue(log.configuration) {
+            #expect(mock.count(characters: "a") == 0)
+        }
+        #expect(log.all.isEmpty)
+    }
+
     @Test
     func stubsStillWin() {
         let mock = MockTestedProtocol().withEnabledDefaultValues()

@@ -40,7 +40,7 @@ enum Depot {
 
 typealias Motor = Engine
 
-// No stub default: the stub is generic, has no `init()`, or isn't always declared.
+// No mock default: the mock is generic, has no `init()`, or isn't always declared.
 protocol Shelf<Item> {
     associatedtype Item
     func first() -> Item?

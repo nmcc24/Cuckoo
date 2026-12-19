@@ -1,6 +1,6 @@
 // `where` clauses on associated types and on the protocol: requirements on an associated type constrain the mock's
 // generic parameter, a same-type requirement becomes a typealias, and one on a nested type, such as
-// `Items.Element == Int`, goes in the mock's and stub's own `where` clause.
+// `Items.Element == Int`, goes in the mock's own `where` clause.
 protocol ConstrainedElement {
     associatedtype Element where Element: Equatable
     func get() -> Element

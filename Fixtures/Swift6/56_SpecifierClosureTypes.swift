@@ -1,5 +1,5 @@
-// Return and property types naming closures whose parameters have specifiers, which `(type).self` can't spell: the
-// Stub class and a tuple's unstubbed default name them through a local typealias.
+// Return and property types naming closures whose parameters have specifiers, which `(type).self` can't spell: a
+// tuple's unstubbed default names them through a local typealias.
 final class Token {}
 
 protocol SpecifierClosures {

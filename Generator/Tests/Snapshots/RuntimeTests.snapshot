@@ -26897,6 +26897,20 @@ nonisolated final class MockShape: Shape, nonisolated Cuckoo.ProtocolMock {
         )
     }
 
+    func resized(to p0: Int) throws -> __CuckooSelf {
+        return try cuckooManager.callThrows(
+            "resized(to p0: Int) throws -> Self",
+            parameters: (p0),
+            escapingParameters: (p0),
+            errorType: (any Swift.Error).self,
+            invoke: { (implementation: ((Int)) throws -> __CuckooSelf, arguments) throws(any Swift.Error) in
+                try implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooManager.unforwardableDefaultImplementationCall("resized(to p0: Int) throws -> Self", reason: "it names Self, which is another type in the default implementation")
+        )
+    }
+
     func overlaps(_ p0: __CuckooSelf) -> Bool {
         return cuckooManager.call(
             "overlaps(_ p0: Self) -> Bool",
@@ -26944,6 +26958,16 @@ nonisolated final class MockShape: Shape, nonisolated Cuckoo.ProtocolMock {
             ))
         }
 
+        func resized<__M1: Cuckoo._Matchable>(to p0: __M1) -> Cuckoo.ProtocolStubThrowingFunction<(Int), __CuckooSelf, any Swift.Error, ((Int)) throws -> __CuckooSelf, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Int {
+            let matchers: [Cuckoo.ParameterMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockShape.self,
+                method: "resized(to p0: Int) throws -> Self",
+                parameterMatchers: matchers
+            ))
+        }
+
         func overlaps<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubFunction<(__CuckooSelf), Bool, ((__CuckooSelf)) -> Bool, Cuckoo.StubSharing.Confined> where __M1.MatchedType == __CuckooSelf {
             let matchers: [Cuckoo.ParameterMatcher<(__CuckooSelf)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
                     $0
@@ -26987,6 +27011,19 @@ nonisolated final class MockShape: Shape, nonisolated Cuckoo.ProtocolMock {
                 }]
             return cuckooManager.verify(
                 "scaled(by p0: Int) -> Self",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @discardableResult
+        func resized<__M1: Cuckoo._Matchable>(to p0: __M1) -> Cuckoo.VerifiedCall<(Int), __CuckooSelf> where __M1.MatchedType == Int {
+            let matchers: [Cuckoo.ParameterMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "resized(to p0: Int) throws -> Self",
                 callMatcher: cuckooCallMatcher,
                 parameterMatchers: matchers,
                 sourceLocation: cuckooSourceLocation

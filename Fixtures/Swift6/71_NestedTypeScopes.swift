@@ -27,7 +27,7 @@ class Owner {
     }
 }
 
-// A backticked type name: its mock, stub and proxies are named without the backticks.
+// A backticked type name: its mock and proxies are named without the backticks.
 class `Type` {
     init() {}
     func a() {}

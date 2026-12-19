@@ -155,8 +155,8 @@ class ReviewCounter {
     func count() -> Int { 0 }
 }
 
-// A class's explicit `nonisolated init`: with a default isolation, the mock and stub override it as nonisolated,
-// since the one they'd inherit takes the default actor, and its other designated initializers too, which an override
+// A class's explicit `nonisolated init`: with a default isolation, the mock overrides it as nonisolated,
+// since the one it'd inherit takes the default actor, and its other designated initializers too, which an override
 // would otherwise stop them inheriting. A convenience initializer is inherited.
 class ReviewPlainMaker {
     nonisolated init() {}
