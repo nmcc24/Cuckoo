@@ -42,9 +42,9 @@ public final class MockManager: Sendable {
         case stubbed(StubAction<OUT, ERROR, IMPL>)
         case superclass
         case defaultImplementation
-        /// No stub answers the call, described as `call`, and the mock answers it with a default value without
-        /// reporting it.
-        case defaultValue(call: String)
+        /// No stub answers the call, and the mock answers it with a default value without reporting it. `call` is
+        /// described only if it has none, since describing it runs the arguments' `description`.
+        case defaultValue(call: any StubCall)
         /// No stub answers the call, for the reason `failure` gives. It's reported once the call knows whether it
         /// returns a default value or stops the process, so a crash reports it only once.
         case unstubbed(failure: String)
@@ -125,7 +125,7 @@ public final class MockManager: Sendable {
         } else if fallback == .defaultImplementation {
             return .defaultImplementation
         } else if fallback == .defaultValues {
-            return .defaultValue(call: call.memberAndArguments)
+            return .defaultValue(call: call)
         } else if sawUnfinishedStub {
             return .unstubbed(failure: "The stub that matches \(call.memberAndArguments) has no answer. Give it one, such as thenReturn(_:), after when(_:).")
         } else {
@@ -183,23 +183,36 @@ public final class MockManager: Sendable {
         return value
     }
 
-    /// The default value a mock with ``enableDefaultValues()`` returns for `call`, which no
-    /// stub answers, without reporting it. If its type has none, it reports that and crashes.
-    private func quietDefaultValue<OUT>(call: String, generated: () -> Any?) -> OUT {
+    /// The default value a mock with ``enableDefaultValues()`` returns for `call`, which no stub answers, without
+    /// reporting it. If its type has none, a member that can throw ``CuckooError/unstubbedCall(method:)`` reports
+    /// that and throws it, as an unstubbed call of a plain mock does; any other reports it and crashes.
+    private func quietDefaultValue<OUT, ERROR: Error>(
+        _ method: String,
+        call: any StubCall,
+        throwing _: ERROR.Type,
+        unstubbedThrows: Bool,
+        generated: () -> Any?
+    ) throws(ERROR) -> OUT {
         let value = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
             DefaultValueRegistry.unstubbedValue(for: OUT.self) ?? generated() as? OUT
         }
-        guard let value else {
-            failAndCrash("No stub for \(call), and its return type, \(OUT.self), has no default value. Stub it, or register one with `DefaultValueRegistry` or the `.cuckoo(defaultValues:)` trait.")
+        if let value {
+            return value
         }
-        return value
+        let failure = "No stub for \(call.memberAndArguments), and its return type, \(OUT.self), has no default value. Stub it, or register one with `DefaultValueRegistry` or the `.cuckoo(defaultValues:)` trait."
+        if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
+            fail(failure)
+            throw error
+        }
+        failAndCrash(failure)
     }
 
     /// Stands in for forwarding `member` to a default implementation that a protocol mock's type eraser can't
     /// forward it to, for `reason`, such as an `inout` parameter: it records a failure saying to stub the member, for
     /// the test that created the mock, and returns the default value an unstubbed call would, even for a member that
     /// throws, so the test goes on. Generated mocks pass `unstubbedDefault` for a member returning a tuple, or a type
-    /// they build a default of themselves: a mocked protocol's stub, or a value of one of the sources' own types.
+    /// they build a default of themselves: a new mock with default values of a mocked protocol, or a value of one of
+    /// the sources' own types.
     public func unforwardableDefaultImplementationCall<OUT>(_ member: String, reason: String, unstubbedDefault: @autoclosure () -> Any? = nil) -> OUT {
         unstubbedValue(failure: "Cuckoo can't forward \(member) to the default implementation: \(reason). Stub it instead.", generated: unstubbedDefault)
     }
@@ -254,7 +267,7 @@ public final class MockManager: Sendable {
             }
             return try result.get()
         case .defaultValue(let call):
-            return quietDefaultValue(call: call, generated: unstubbedDefault)
+            return try quietDefaultValue(method, call: call, throwing: ERROR.self, unstubbedThrows: unstubbedThrows, generated: unstubbedDefault)
         case .unstubbed(let failure):
             if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
                 fail(failure)
@@ -296,7 +309,7 @@ public final class MockManager: Sendable {
             }
             return try result.get()
         case .defaultValue(let call):
-            return quietDefaultValue(call: call, generated: unstubbedDefault)
+            return try quietDefaultValue(method, call: call, throwing: ERROR.self, unstubbedThrows: unstubbedThrows, generated: unstubbedDefault)
         case .unstubbed(let failure):
             if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
                 fail(failure)
@@ -779,8 +792,8 @@ extension MockManager {
 }
 
 extension MockManager {
-    /// Records a call of a rethrowing `method` and answers it from a stub, the superclass or the default
-    /// implementation.
+    /// Records a call of a rethrowing `method` and answers it from a stub, the superclass, the default
+    /// implementation or the mock's default values.
     ///
     /// An unstubbed call returns a default value instead of throwing ``CuckooError/unstubbedCall(method:)``: the
     /// caller may have passed closures that don't throw, and then has no `try` to catch the error with.

@@ -265,8 +265,10 @@ let screen = WelcomeScreen(greeter: MockGreeter().withEnabledDefaultValues())
 
 The mock still records its calls, and its stubs still answer the calls they match. A member that throws returns its
 default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. The defaults are the ones an unstubbed call
-returns, described above: a call whose return type has none, such as a member returning `Self`, still stops the
-test, so stub it or register a value. Enable default values before the mock's first stub or call, as the spy above,
+returns, described above. A call whose return type has none, such as a member returning `Self`, records a failure,
+then throws ``CuckooError/unstubbedCall(method:)`` if the member throws `any Error`, and otherwise stops the test:
+stub it or register a value. Static members aren't covered, since their stubs belong to the test rather than the
+mock: stub them. Enable default values before the mock's first stub or call, as the spy above,
 or with ``createMock(_:configuration:)``'s ``MockBuilder/enableDefaultValues()`` for a class whose initializer calls
 its own members.
 

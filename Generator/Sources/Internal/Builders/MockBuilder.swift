@@ -144,7 +144,7 @@ enum MockBuilder {
     /// mocked type and Cuckoo's mock protocols.
     private static func header(of container: any ContainerToken, isActor: Bool, hasStaticMembers: Bool) -> String {
         let isNonisolatedProtocol = container.asProtocol.map { protocolDeclaration in
-            // Its mock is explicitly `nonisolated`, so they don't take on the module's default isolation
+            // Its mock is explicitly `nonisolated`, so it doesn't take on the module's default isolation
             // (`-default-isolation MainActor`). A subclass of a declared class takes on that class's isolation instead.
             !protocolDeclaration.isActor && (protocolDeclaration.isolation == nil || protocolDeclaration.isolation == .nonisolated)
                 && !protocolDeclaration.isSuperclassDeclared

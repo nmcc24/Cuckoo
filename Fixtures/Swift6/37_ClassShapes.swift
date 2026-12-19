@@ -39,8 +39,8 @@ actor ShapeStore {
     }
 }
 
-// An `@unchecked Sendable` class: a subclass has to restate it, so its mock and stub do, as does a protocol's mock
-// bound to one.
+// An `@unchecked Sendable` class: a subclass has to restate it, so its mock does, as does a protocol's mock bound to
+// one.
 class UncheckedCache: @unchecked Sendable {
     init() {}
     func value() -> Int { 0 }
@@ -49,7 +49,7 @@ protocol UncheckedCacheUser: UncheckedCache {
     func use() -> Bool
 }
 
-// `@unchecked Sendable` declared in an extension, which the mock and stub restate too.
+// `@unchecked Sendable` declared in an extension, which the mock restates too.
 class LateUncheckedCache {
     init() {}
     func value() -> Int { 0 }

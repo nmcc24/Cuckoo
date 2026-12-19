@@ -24,9 +24,11 @@
   for the types they register, and the suite's fill in for the rest.
 - The generated `<Type>Stub` classes are removed: their names ignored `mockPrefix` and `mockSuffix`, so two modules
   mocking a type of the same name couldn't share a test target. A mock serves default values itself instead:
-  `MockGreeter().withEnabledDefaultValues()` answers every unstubbed call with its default value without recording a
-  failure, while still recording calls. Replace `GreeterStub()` with it, and `enableDefaultImplementation(GreeterStub())`
-  with `enableDefaultValues()`. An unstubbed call returning a protocol the module mocks returns a new mock of it with
+  `MockGreeter().withEnabledDefaultValues()` answers every unstubbed call of an instance member with its default
+  value without recording a failure, while still recording calls. Replace `GreeterStub()` with it, and
+  `enableDefaultImplementation(GreeterStub())` with `enableDefaultValues()`; for a class whose initializer calls its
+  own members, enable them in `createMock` with `MockBuilder.enableDefaultValues()`. Stub static members, which the
+  stubs answered with default values. An unstubbed call returning a protocol the module mocks returns a new mock of it with
   default values, where it returned the protocol's stub. `DefaultValueRegistry.defaultValue(for:generated:)`, which
   only the stubs called, is removed, and `mockSuffix = "Stub"` without a prefix is allowed.
 

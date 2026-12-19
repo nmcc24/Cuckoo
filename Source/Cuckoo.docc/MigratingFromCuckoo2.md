@@ -76,7 +76,9 @@ behaviour on top.
 - The generated `<Type>Stub` classes are gone. Where a test passes `GreeterStub()` along, pass
   `MockGreeter().withEnabledDefaultValues()`, whose unstubbed calls return default values without failing; where it
   passes one to `enableDefaultImplementation(_:)`, call `enableDefaultValues()` instead. A class's stub had the
-  class's initializers, and so has its mock.
+  class's initializers, and so has its mock. For a class whose initializer calls its own members, enable them before
+  it runs: `createMock(MockGreeter.self) { builder, _ in builder.enableDefaultValues(); return MockGreeter() }`.
+  The stubs' static members returned default values too; stub a mock's static members instead.
 - `MockManager.fail` is gone, with no replacement: failures go to the framework running the test, Swift Testing
   or XCTest. A test that expects Cuckoo to fail, such as one checking that a call isn't stubbed, wraps it in
   `withKnownIssue { … }` in Swift Testing or `XCTExpectFailure { … }` in XCTest, which only Apple platforms have.

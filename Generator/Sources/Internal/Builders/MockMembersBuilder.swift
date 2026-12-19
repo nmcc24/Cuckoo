@@ -5,8 +5,8 @@ import SwiftSyntax
 ///
 /// Each member is parsed as it's built (see ``Fragment``), and the members are joined into the type's member block.
 /// The file is laid out by `GeneratorHelper.format` afterwards, so the pieces only need the right lines, not the
-/// right indentation. A method's nested closures for non-escaping closure parameters open and close inside its one member, so no fragment
-/// opens a block another closes.
+/// right indentation. A method's nested closures for non-escaping closure parameters open and close inside its one
+/// member, so no fragment opens a block another closes.
 enum MockMembersBuilder {
     struct Options {
         /// Whether members keep their documentation comments.
