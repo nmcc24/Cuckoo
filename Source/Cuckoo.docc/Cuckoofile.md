@@ -151,8 +151,7 @@ as Swift finds it: in the type's own scope and the enclosing ones, written quali
 `sources`. A parent found nowhere in `sources`, such as Swift's `Error`, or one named through a typealias declared in
 another module, is declared outside them: the mock implements only the requirements that have default implementations,
 and says so in a comment. If the mock doesn't conform, add the missing members in extensions in the test target, to
-the mock and to `<Type>Stub`, and, for a protocol with associated types, to the mock's `__DefaultImplCaller`, as the
-comment says; under MainActor default isolation, declare them `nonisolated`. A protocol refining one of the standard library's with requirements of its own, such as
+the mock and, for a protocol with associated types, to its `__DefaultImplCaller`, as the comment says; under MainActor default isolation, declare them `nonisolated`. A protocol refining one of the standard library's with requirements of its own, such as
 `Identifiable`, `Comparable`, `Codable`, `Sequence` or `RawRepresentable`, gets a mock that doesn't conform: leave it
 out with `exclude`, or mock a protocol that doesn't refine it.
 
@@ -199,8 +198,7 @@ The `[modules.<Name>.options]` table:
 - term `protocolsOnly`: Mock protocols only, not classes. `false` by default.
 - term `mockPrefix`, `mockSuffix`: Mocks are named `<mockPrefix><Type><mockSuffix>`, `MockGreeter` by default
   (`"Mock"` and `""`). Each may hold letters, digits and underscores; they can't both be empty, and the prefix
-  can't start with a digit. `mockSuffix = "Stub"` with no prefix is refused, because the generated
-  `<Type>Stub` classes already have those names.
+  can't start with a digit.
 - term `defaultIsolation`: The module's default actor isolation, `"MainActor"` or `"nonisolated"` (the default).
   The generator can't read build settings, so set this when the module builds with
   `.defaultIsolation(MainActor.self)` in SwiftPM, or Xcode's Default Actor Isolation setting: the mocks of types

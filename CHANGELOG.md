@@ -22,8 +22,19 @@
   longer public. Generated mocks don't use them; `StubCall` stays public for `CallMatcher`'s closures.
 - A test's `.cuckoo(defaultValues:)` adds to its suite's default values instead of replacing them: the test's win
   for the types they register, and the suite's fill in for the rest.
+- The generated `<Type>Stub` classes are removed: their names ignored `mockPrefix` and `mockSuffix`, so two modules
+  mocking a type of the same name couldn't share a test target. A mock serves default values itself instead:
+  `MockGreeter().withEnabledDefaultValues()` answers every unstubbed call with its default value without recording a
+  failure, while still recording calls. Replace `GreeterStub()` with it, and `enableDefaultImplementation(GreeterStub())`
+  with `enableDefaultValues()`. An unstubbed call returning a protocol the module mocks returns a new mock of it with
+  default values, where it returned the protocol's stub. `DefaultValueRegistry.defaultValue(for:generated:)`, which
+  only the stubs called, is removed, and `mockSuffix = "Stub"` without a prefix is allowed.
 
 ### Added
+- `Mock.enableDefaultValues()` and `withEnabledDefaultValues()`, and `MockBuilder.enableDefaultValues()` for
+  `createMock`: a mock whose unstubbed calls return default values without a failure, a throwing member's included.
+  Like the superclass spy and the default implementation, it's enabled before the mock's first stub or call, and a
+  mock has one of the three at most.
 - A non-escaping `@isolated(any)` closure parameter is recorded as an `IsolatedAnyClosureArgument` placeholder,
   which `any()` matches, and a `then` closure receives the closure itself. Swift can't make such a closure escaping
   (6.3 reports it unimplemented, and 6.4 crashes), so a protocol or class with one broke the build of its mocks.
