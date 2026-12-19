@@ -40,9 +40,6 @@ nonisolated final class MockNestedShape: NestedShape, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class NestedShapeStub: NestedShape {
-}
-
 nonisolated final class MockNestedSome: NestedSome, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any NestedSome
     typealias CuckooStubbing = __StubbingProxy_NestedSome
@@ -188,23 +185,6 @@ nonisolated final class MockNestedSome: NestedSome, nonisolated Cuckoo.ProtocolM
     }
 }
 
-nonisolated final class NestedSomeStub: NestedSome {
-    func optional(_ p0: (some NestedShape)?) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func array(_ p0: [some NestedShape]) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func tuple(_ p0: (Int, some NestedShape)) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockMainCoordinator: MainCoordinator, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any MainCoordinator
     typealias CuckooStubbing = __StubbingProxy_MainCoordinator
@@ -333,27 +313,6 @@ final class MockMainCoordinator: MainCoordinator, nonisolated Cuckoo.ProtocolMoc
     }
 }
 
-final class MainCoordinatorStub: MainCoordinator {
-    nonisolated
-    var name: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    nonisolated
-    func identifier() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func start() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockQualifiedMain: QualifiedMain, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any QualifiedMain
     typealias CuckooStubbing = __StubbingProxy_QualifiedMain
@@ -427,13 +386,6 @@ final class MockQualifiedMain: QualifiedMain, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-final class QualifiedMainStub: QualifiedMain {
-    func load() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension FeatureOne {
     nonisolated final class MockService: Service, nonisolated Cuckoo.ProtocolMock {
         typealias CuckooMocksType = any Service
@@ -501,13 +453,6 @@ extension FeatureOne {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class ServiceStub: Service {
-        func one() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -579,13 +524,6 @@ extension FeatureTwo {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class ServiceStub: Service {
-        func two() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -691,18 +629,6 @@ extension FeatureTwo {
             }
         }
     }
-
-    nonisolated final class ChildStub: Child {
-        func child() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-
-        func two() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 extension FeatureTwo {
@@ -806,18 +732,6 @@ extension FeatureTwo {
             }
         }
     }
-
-    nonisolated final class QualifiedStub: Qualified {
-        func qualified() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-
-        func one() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 nonisolated final class MockPartA: PartA, nonisolated Cuckoo.ProtocolMock {
@@ -889,13 +803,6 @@ nonisolated final class MockPartA: PartA, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class PartAStub: PartA {
-    func a() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockPartB: PartB, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any PartB
     typealias CuckooStubbing = __StubbingProxy_PartB
@@ -962,13 +869,6 @@ nonisolated final class MockPartB: PartB, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class PartBStub: PartB {
-    func b() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1105,31 +1005,14 @@ nonisolated final class MockComposed: Composed, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-nonisolated final class ComposedStub: Composed {
-    func composed() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func a() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func b() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockIdentified: Identified, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Identified
     typealias CuckooStubbing = __StubbingProxy_Identified
     typealias CuckooVerification = __VerificationProxy_Identified
 
-    // Identified inherits 'Identifiable', declared outside the mocked sources, so this mock and
-    // IdentifiedStub only implement requirements that have default implementations. If they don't
-    // conform, add the missing members to them in an extension in the test target.
+    // Identified inherits 'Identifiable', declared outside the mocked sources, so this mock only
+    // implements requirements that have default implementations. If it doesn't conform, add the missing
+    // members to it in an extension in the test target.
 
     // Original typealiases
 
@@ -1192,13 +1075,6 @@ nonisolated final class MockIdentified: Identified, nonisolated Cuckoo.ProtocolM
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class IdentifiedStub: Identified {
-    func describe() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1269,13 +1145,6 @@ extension Aliased {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class ServiceStub: Service {
-        func aliased() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -1381,18 +1250,6 @@ nonisolated final class MockThroughAlias: ThroughAlias, nonisolated Cuckoo.Proto
     }
 }
 
-nonisolated final class ThroughAliasStub: ThroughAlias {
-    func own() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func aliased() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Outermost {
     nonisolated final class MockService: Service, nonisolated Cuckoo.ProtocolMock {
         typealias CuckooMocksType = any Service
@@ -1460,13 +1317,6 @@ extension Outermost {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class ServiceStub: Service {
-        func outer() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -1572,18 +1422,6 @@ extension Fix.Outermost {
             }
         }
     }
-
-    nonisolated final class ModuleQualifiedStub: ModuleQualified {
-        func qualified() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-
-        func outer() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 extension OutermostAlias {
@@ -1687,18 +1525,6 @@ extension OutermostAlias {
             }
         }
     }
-
-    nonisolated final class AliasExtendedStub: AliasExtended {
-        func extended() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-
-        func outer() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 extension Net {
@@ -1768,13 +1594,6 @@ extension Net {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class ErrorStub: Error {
-        func netOnly() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -1848,13 +1667,6 @@ nonisolated final class MockFailing: Failing, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class FailingStub: Failing {
-    func fail() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension DescribedA {
     nonisolated final class MockCustomStringConvertible: CustomStringConvertible, nonisolated Cuckoo.ProtocolMock {
         typealias CuckooMocksType = any CustomStringConvertible
@@ -1922,13 +1734,6 @@ extension DescribedA {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class CustomStringConvertibleStub: CustomStringConvertible {
-        func a() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -2002,13 +1807,6 @@ extension DescribedB {
             }
         }
     }
-
-    nonisolated final class CustomStringConvertibleStub: CustomStringConvertible {
-        func b() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 nonisolated final class MockDescribed: Described, nonisolated Cuckoo.ProtocolMock {
@@ -2016,9 +1814,9 @@ nonisolated final class MockDescribed: Described, nonisolated Cuckoo.ProtocolMoc
     typealias CuckooStubbing = __StubbingProxy_Described
     typealias CuckooVerification = __VerificationProxy_Described
 
-    // Described inherits 'CustomStringConvertible', declared outside the mocked sources, so this mock and
-    // DescribedStub only implement requirements that have default implementations. If they don't
-    // conform, add the missing members to them in an extension in the test target.
+    // Described inherits 'CustomStringConvertible', declared outside the mocked sources, so this mock only
+    // implements requirements that have default implementations. If it doesn't conform, add the missing
+    // members to it in an extension in the test target.
 
     // Original typealiases
 
@@ -2084,13 +1882,6 @@ nonisolated final class MockDescribed: Described, nonisolated Cuckoo.ProtocolMoc
     }
 }
 
-nonisolated final class DescribedStub: Described {
-    func other() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension BoundScope {
     final class MockBase: Base, nonisolated Cuckoo.ClassMock {
         typealias CuckooMocksType = Base
@@ -2125,9 +1916,6 @@ extension BoundScope {
                 self.cuckooSourceLocation = sourceLocation
             }
         }
-    }
-
-    final class BaseStub: Base {
     }
 }
 
@@ -2200,13 +1988,6 @@ extension BoundScope {
             }
         }
     }
-
-    final class BoundStub: BoundScope.Base, Bound {
-        func bound() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 extension OtherScope {
@@ -2276,13 +2057,6 @@ extension OtherScope {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class BoundStub: Bound {
-        func other() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -2388,26 +2162,14 @@ final class MockRefinesBound: BoundScope.Base, RefinesBound, nonisolated Cuckoo.
     }
 }
 
-final class RefinesBoundStub: BoundScope.Base, RefinesBound {
-    func refined() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func bound() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockNamedEntity: NamedEntity, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any NamedEntity
     typealias CuckooStubbing = __StubbingProxy_NamedEntity
     typealias CuckooVerification = __VerificationProxy_NamedEntity
 
-    // NamedEntity inherits 'Identifiable', declared outside the mocked sources, so this mock and
-    // NamedEntityStub only implement requirements that have default implementations. If they don't
-    // conform, add the missing members to them in an extension in the test target.
+    // NamedEntity inherits 'Identifiable', declared outside the mocked sources, so this mock only
+    // implements requirements that have default implementations. If it doesn't conform, add the missing
+    // members to it in an extension in the test target.
 
     // Original typealiases
     typealias ID = String
@@ -2474,23 +2236,14 @@ nonisolated final class MockNamedEntity: NamedEntity, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class NamedEntityStub: NamedEntity {
-    typealias ID = String
-
-    func name() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockKeyedEntity: KeyedEntity, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any KeyedEntity
     typealias CuckooStubbing = __StubbingProxy_KeyedEntity
     typealias CuckooVerification = __VerificationProxy_KeyedEntity
 
-    // KeyedEntity inherits 'Identifiable', declared outside the mocked sources, so this mock and
-    // KeyedEntityStub only implement requirements that have default implementations. If they don't
-    // conform, add the missing members to them in an extension in the test target.
+    // KeyedEntity inherits 'Identifiable', declared outside the mocked sources, so this mock only
+    // implements requirements that have default implementations. If it doesn't conform, add the missing
+    // members to it in an extension in the test target.
 
     // Original typealiases
 
@@ -2553,13 +2306,6 @@ nonisolated final class MockKeyedEntity: KeyedEntity, nonisolated Cuckoo.Protoco
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class KeyedEntityStub: KeyedEntity {
-    func key() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -2628,13 +2374,6 @@ extension Ledger {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    final class StoreStub<Element>: Store<Element> {
-        override func all() -> [Element] {
-            typealias __CuckooDefault = [Element]
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -2706,13 +2445,6 @@ extension Ledger {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    final class EntryStoreStub: Ledger.Store<Ledger.Entry>, EntryStore {
-        func refresh() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -2818,18 +2550,6 @@ final class MockTopEntryStore: Ledger.Store<Ledger.Entry>, TopEntryStore, noniso
     }
 }
 
-final class TopEntryStoreStub: Ledger.Store<Ledger.Entry>, TopEntryStore {
-    func top() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func refresh() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension OtherLedger {
     final class MockOtherEntryStore: Ledger.Store<Ledger.Entry>, OtherEntryStore, nonisolated Cuckoo.ProtocolMock {
         typealias CuckooMocksType = any OtherEntryStore
@@ -2931,18 +2651,6 @@ extension OtherLedger {
             }
         }
     }
-
-    final class OtherEntryStoreStub: Ledger.Store<Ledger.Entry>, OtherEntryStore {
-        func other() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-
-        func refresh() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 final class MockDebugStore<Element>: DebugStore<Element>, nonisolated Cuckoo.ClassMock {
@@ -2980,9 +2688,6 @@ final class MockDebugStore<Element>: DebugStore<Element>, nonisolated Cuckoo.Cla
     }
 }
 
-final class DebugStoreStub<Element>: DebugStore<Element> {
-}
-
 final class MockReleaseStore<Element>: ReleaseStore<Element>, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = ReleaseStore<Element>
     typealias CuckooStubbing = __StubbingProxy_ReleaseStore
@@ -3016,9 +2721,6 @@ final class MockReleaseStore<Element>: ReleaseStore<Element>, nonisolated Cuckoo
             self.cuckooSourceLocation = sourceLocation
         }
     }
-}
-
-final class ReleaseStoreStub<Element>: ReleaseStore<Element> {
 }
 
 #if (DEBUG)
@@ -3088,13 +2790,6 @@ final class MockBuildStore: DebugStore<Int>, BuildStore, nonisolated Cuckoo.Prot
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class BuildStoreStub: DebugStore<Int>, BuildStore {
-    func build() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -3170,13 +2865,6 @@ final class MockBuildStore: ReleaseStore<String>, BuildStore, nonisolated Cuckoo
     }
 }
 
-final class BuildStoreStub: ReleaseStore<String>, BuildStore {
-    func build() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 #endif
 
 extension Ledger {
@@ -3246,13 +2934,6 @@ extension Ledger {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    final class AmountStoreStub: Ledger.Store<Ledger.Amount>, AmountStore {
-        func total() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -3355,17 +3036,5 @@ final class MockTopAmountStore: Ledger.Store<Ledger.Amount>, TopAmountStore, non
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class TopAmountStoreStub: Ledger.Store<Ledger.Amount>, TopAmountStore {
-    func topTotal() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func total() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

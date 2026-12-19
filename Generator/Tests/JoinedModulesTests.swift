@@ -85,8 +85,8 @@ struct JoinedModulesTests {
             let stop = try #require(output[start.upperBound...].firstRange(of: end))
             return output[start.lowerBound..<stop.lowerBound]
         }
-        #expect(try mock("AppService", until: "class AppServiceStub").contains("func fetch() -> Int"))
-        #expect(try mock("AppBase", until: "class AppBaseStub").contains("override func work() -> Int"))
+        #expect(try mock("AppService", until: "\n}\n").contains("func fetch() -> Int"))
+        #expect(try mock("AppBase", until: "\n}\n").contains("override func work() -> Int"))
     }
 
 }

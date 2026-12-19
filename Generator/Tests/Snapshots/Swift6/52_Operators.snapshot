@@ -379,50 +379,6 @@ nonisolated final class MockVector: Vector, nonisolated Cuckoo.ProtocolMock, non
     }
 }
 
-nonisolated final class VectorStub: Vector {
-    typealias __CuckooSelf = VectorStub
-
-    static func + (_ p0: __CuckooSelf, _ p1: __CuckooSelf) -> __CuckooSelf {
-        typealias __CuckooDefault = __CuckooSelf
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static prefix func - (_ p0: __CuckooSelf) -> __CuckooSelf {
-        typealias __CuckooDefault = __CuckooSelf
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static postfix func ++ (_ p0: inout __CuckooSelf) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static prefix func ++ (_ p0: inout __CuckooSelf) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func += (_ p0: inout __CuckooSelf, _ p1: __CuckooSelf) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func <~> (_ p0: __CuckooSelf, _ p1: Int) -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static prefix func √ (_ p0: __CuckooSelf) -> Double {
-        typealias __CuckooDefault = Double
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func == (_ p0: __CuckooSelf, _ p1: __CuckooSelf) -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockScore: Score, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
     typealias CuckooMocksType = any Score
     typealias CuckooStubbing = __StubbingProxy_Score
@@ -527,15 +483,6 @@ final class MockScore: Score, nonisolated Cuckoo.ProtocolMock, nonisolated Cucko
     }
 }
 
-final class ScoreStub: Score {
-    typealias __CuckooSelf = ScoreStub
-
-    static func < (_ p0: __CuckooSelf, _ p1: __CuckooSelf) -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockMoney: Money, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Money
     typealias CuckooStubbing = __StubbingProxy_Money
@@ -600,12 +547,5 @@ final class MockMoney: Money, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class MoneyStub: Money {
-    override func amount() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

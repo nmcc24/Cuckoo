@@ -117,7 +117,7 @@ struct ValueDefaultTest {
     func anUnforwardableMemberReturnsItToo() {
         let log = FailureLog()
         let mock = MockDial()
-        mock.enableDefaultImplementation(DialStub())
+        mock.enableDefaultImplementation(MockDial().withEnabledDefaultValues())
 
         CuckooConfiguration.$current.withValue(log.configuration) {
             #expect(mock.heading(relativeTo: mock) == .north)
@@ -126,14 +126,14 @@ struct ValueDefaultTest {
         #expect(log.all.first?.contains("can't forward") == true)
     }
 
-    /// A generated stub's own members answer the same way.
+    /// A mock with default values answers the same way.
     @Test
-    func aStubsMembersReturnTheValuesToo() async {
-        let console = ConsoleStub()
+    func aMockWithDefaultValuesReturnsTheValuesToo() async {
+        let console = MockConsole().withEnabledDefaultValues()
         #expect(console.preferences == Preferences())
         #expect(console.heading() == .north)
         #expect(await console.progress() == .idle)
-        #expect(CabinetStub().heading() == .north)
+        #expect(MockCabinet().withEnabledDefaultValues().heading() == .north)
 
         var configuration = CuckooConfiguration.current
         configuration.defaultValues.register(Heading.south)

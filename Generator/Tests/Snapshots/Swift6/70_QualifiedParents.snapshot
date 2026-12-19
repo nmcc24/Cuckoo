@@ -61,15 +61,6 @@ nonisolated final class MockError: Error, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class ErrorStub: Error {
-    var code: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 #if (canImport(ObjectiveC))
 nonisolated final class MockThread: Thread, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Thread
@@ -138,13 +129,6 @@ nonisolated final class MockThread: Thread, nonisolated Cuckoo.ClassMock {
     }
 }
 
-nonisolated final class ThreadStub: Thread {
-    override func extra() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 #endif
 
 extension Net {
@@ -202,15 +186,6 @@ extension Net {
 
             var code: Cuckoo.VerifyReadOnlyProperty<Int> {
                 return .init(manager: cuckooManager, name: "code", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
-            }
-        }
-    }
-
-    nonisolated final class ErrorStub: Error {
-        var code: Int {
-            get {
-                typealias __CuckooDefault = Int
-                return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
             }
         }
     }
@@ -291,22 +266,6 @@ nonisolated final class MockFailure: Failure, nonisolated Cuckoo.ProtocolMock {
 
         var code: Cuckoo.VerifyReadOnlyProperty<Int> {
             return .init(manager: cuckooManager, name: "code", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
-        }
-    }
-}
-
-nonisolated final class FailureStub: Failure {
-    var reason: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var code: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }

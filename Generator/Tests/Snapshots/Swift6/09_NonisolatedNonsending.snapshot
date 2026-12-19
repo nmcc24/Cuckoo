@@ -105,17 +105,3 @@ nonisolated final class MockLoader: Loader, nonisolated Cuckoo.ProtocolMock {
         }
     }
 }
-
-nonisolated final class LoaderStub: Loader {
-    nonisolated(nonsending)
-    func load() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @concurrent
-    func compute() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}

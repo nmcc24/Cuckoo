@@ -233,34 +233,6 @@ final class MockInventory<Item: Sendable>: Inventory, nonisolated Cuckoo.Protoco
     }
 }
 
-final class InventoryStub<Item: Sendable>: Inventory {
-    var count: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var items: [Item] {
-        get {
-            typealias __CuckooDefault = [Item]
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    func item(at p0: Int) -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func reload() async throws {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockLedger<Entry, Key: Hashable>: Ledger, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_Ledger
@@ -412,17 +384,5 @@ final class MockLedger<Entry, Key: Hashable>: Ledger, nonisolated Cuckoo.Protoco
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class LedgerStub<Entry, Key: Hashable>: Ledger {
-    func entry(for p0: Key) -> Entry? {
-        typealias __CuckooDefault = Entry?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func record(_ p0: Entry, for p1: Key) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

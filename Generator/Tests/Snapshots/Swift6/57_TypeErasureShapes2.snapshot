@@ -236,39 +236,6 @@ nonisolated final class MockIsolatedAsyncStore<Item>: IsolatedAsyncStore, noniso
     }
 }
 
-nonisolated final class IsolatedAsyncStoreStub<Item>: IsolatedAsyncStore {
-    @MainActor
-    var mainValue: Item {
-        get async {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    @MainActor
-    func onMain() async -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    nonisolated(nonsending)
-    func nonsending() async -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @concurrent
-    func concurrent() async -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func plain() -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockOddSubscripts<Item>: OddSubscripts, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_OddSubscripts
@@ -703,49 +670,6 @@ nonisolated final class MockOddSubscripts<Item>: OddSubscripts, nonisolated Cuck
     }
 }
 
-nonisolated final class OddSubscriptsStub<Item>: OddSubscripts {
-    typealias __CuckooSelf = OddSubscriptsStub
-
-    @MainActor
-    subscript(main p0: Int) -> Item {
-        get {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript(same p0: __CuckooSelf) -> Item {
-        get {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript(typed p0: Int) -> Item {
-        get throws(StoreError) {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript(plain p0: Int) -> Item {
-        get {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    @MainActor
-    subscript(settable p0: Int) -> Item {
-        get {
-            typealias __CuckooDefault = Item
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-}
-
 nonisolated final class MockNoncopyableArguments<Item>: NoncopyableArguments, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_NoncopyableArguments
@@ -995,32 +919,5 @@ nonisolated final class MockNoncopyableArguments<Item>: NoncopyableArguments, no
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class NoncopyableArgumentsStub<Item>: NoncopyableArguments {
-    func borrow(_ p0: borrowing Ticket) -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func consume(_ p0: consuming Ticket) -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func generic<T: ~Copyable> (_ p0: borrowing T) -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func update(_ p0: inout Ticket) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func run(isolation p0: isolated (any Actor)?) async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

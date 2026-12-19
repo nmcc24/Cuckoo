@@ -116,18 +116,6 @@ nonisolated final class MockLoading: Loading, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class LoadingStub: Loading {
-    func load(_ p0: Int) -> Swift.Result<Int, any Error> {
-        typealias __CuckooDefault = Swift.Result<Int, any Error>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func swap<T, U> (a p0: T, b p1: U) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockReloading: Reloading, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Reloading
     typealias CuckooStubbing = __StubbingProxy_Reloading
@@ -277,23 +265,6 @@ nonisolated final class MockReloading: Reloading, nonisolated Cuckoo.ProtocolMoc
     }
 }
 
-nonisolated final class ReloadingStub: Reloading {
-    func load(_ p0: Int) -> Result<Int, any Error> {
-        typealias __CuckooDefault = Result<Int, any Error>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func swap<U, T> (a p0: T, b p1: U) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load(_ p0: Int) -> Swift.Result<Int, any Error> {
-        typealias __CuckooDefault = Swift.Result<Int, any Error>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockKeyed<Keys: Collection>: Keyed, nonisolated Cuckoo.ProtocolMock where Keys.Element: Hashable {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_Keyed
@@ -386,13 +357,6 @@ nonisolated final class MockKeyed<Keys: Collection>: Keyed, nonisolated Cuckoo.P
     }
 }
 
-nonisolated final class KeyedStub<Keys: Collection>: Keyed where Keys.Element: Hashable {
-    func keys() -> Keys {
-        typealias __CuckooDefault = Keys
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockStringKeyed: StringKeyed, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any StringKeyed
     typealias CuckooStubbing = __StubbingProxy_StringKeyed
@@ -463,15 +427,6 @@ nonisolated final class MockStringKeyed: StringKeyed, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class StringKeyedStub: StringKeyed {
-    typealias Keys = [String]
-
-    func keys() -> Keys {
-        typealias __CuckooDefault = Keys
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Outermost.Isolated {
     final class MockInner: Inner, nonisolated Cuckoo.ClassMock {
         typealias CuckooMocksType = Inner
@@ -537,13 +492,6 @@ extension Outermost.Isolated {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    final class InnerStub: Inner {
-        override func f() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -698,22 +646,5 @@ nonisolated final class MockAliased: Aliased, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class AliasedStub: Aliased {
-    func many(_ p0: (((Int) -> Void)...) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func sent(_ p0: (sending @escaping (Int) -> Void) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func value(_ p0: Scope.Value) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

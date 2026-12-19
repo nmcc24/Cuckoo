@@ -8,10 +8,9 @@ nonisolated final class MockLabeled<Value>: Labeled, nonisolated Cuckoo.Protocol
     typealias CuckooStubbing = __StubbingProxy_Labeled
     typealias CuckooVerification = __VerificationProxy_Labeled
 
-    // Labeled inherits 'CustomStringConvertible', declared outside the mocked sources, so this mock and
-    // LabeledStub only implement requirements that have default implementations. If they don't
-    // conform, add the missing members to them, and to this mock's __DefaultImplCaller, in
-    // extensions in the test target.
+    // Labeled inherits 'CustomStringConvertible', declared outside the mocked sources, so this mock only
+    // implements requirements that have default implementations. If it doesn't conform, add the missing
+    // members to it, and to its __DefaultImplCaller, in extensions in the test target.
 
     // Original typealiases
 
@@ -87,15 +86,6 @@ nonisolated final class MockLabeled<Value>: Labeled, nonisolated Cuckoo.Protocol
 
         var value: Cuckoo.VerifyReadOnlyProperty<Value> {
             return .init(manager: cuckooManager, name: "value", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
-        }
-    }
-}
-
-nonisolated final class LabeledStub<Value>: Labeled {
-    var value: Value {
-        get {
-            typealias __CuckooDefault = Value
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }

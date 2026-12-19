@@ -72,13 +72,6 @@ nonisolated final class MockService: Service, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class ServiceStub: Service {
-    func load() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Outer {
     nonisolated final class MockDelegate: Delegate, nonisolated Cuckoo.ProtocolMock {
         typealias CuckooMocksType = any Delegate
@@ -146,13 +139,6 @@ extension Outer {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    nonisolated final class DelegateStub: Delegate {
-        func done() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -224,13 +210,6 @@ extension Outer {
             }
         }
     }
-
-    final class InnerStub: Inner {
-        override func run() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 final class MockOwner: Owner, nonisolated Cuckoo.ClassMock {
@@ -297,13 +276,6 @@ final class MockOwner: Owner, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class OwnerStub: Owner {
-    override func make() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -374,13 +346,6 @@ final class MockType: `Type`, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class TypeStub: `Type` {
-    override func a() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockProtocol: `Protocol`, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any `Protocol`
     typealias CuckooStubbing = __StubbingProxy_Protocol
@@ -447,13 +412,6 @@ nonisolated final class MockProtocol: `Protocol`, nonisolated Cuckoo.ProtocolMoc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ProtocolStub: `Protocol` {
-    func a() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -527,13 +485,6 @@ extension Namespace {
             }
         }
     }
-
-    nonisolated final class InExtensionStub: InExtension {
-        func e() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 @available(macOS 14, iOS 17, tvOS 17, watchOS 10, *)
@@ -604,13 +555,6 @@ extension Namespace {
             }
         }
     }
-
-    final class ClassInExtensionStub: ClassInExtension {
-        override func c() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 extension Box where T == Int {
@@ -678,13 +622,6 @@ extension Box where T == Int {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    final class CounterStub: Counter {
-        override func count() -> T {
-            typealias __CuckooDefault = T
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -793,19 +730,6 @@ nonisolated final class MockDeprecating: Deprecating, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class DeprecatingStub: Deprecating {
-    @available(*, deprecated, message: "old, unavailable soon, use new()")
-    func old() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func new() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 #if (canImport(ObjectiveC))
 nonisolated final class MockOptionals: Optionals, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Optionals
@@ -894,20 +818,6 @@ nonisolated final class MockOptionals: Optionals, nonisolated Cuckoo.ProtocolMoc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class OptionalsStub: Optionals {
-    var count: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func refresh() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 

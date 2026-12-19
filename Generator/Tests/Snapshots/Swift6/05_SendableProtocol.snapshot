@@ -111,18 +111,6 @@ nonisolated final class MockNetworking: Networking, nonisolated Cuckoo.ProtocolM
     }
 }
 
-nonisolated final class NetworkingStub: Networking {
-    func get(url p0: String, completion p1: @escaping @Sendable (Result<String, any Error>) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func get(url p0: String) async throws -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockKeyValueStore<Key: Hashable & Sendable>: KeyValueStore, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_KeyValueStore
@@ -245,19 +233,5 @@ nonisolated final class MockKeyValueStore<Key: Hashable & Sendable>: KeyValueSto
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class KeyValueStoreStub<Key: Hashable & Sendable>: KeyValueStore {
-    var count: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func value(for p0: Key) -> String? {
-        typealias __CuckooDefault = String?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

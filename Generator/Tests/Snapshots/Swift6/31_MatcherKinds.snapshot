@@ -116,18 +116,6 @@ nonisolated final class MockProfileStore: ProfileStore, nonisolated Cuckoo.Proto
     }
 }
 
-nonisolated final class ProfileStoreStub: ProfileStore {
-    func save(_ p0: Profile, tags p1: [String]) -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func open(_ p0: Session) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockProfileCache: ProfileCache, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ProfileCache
     typealias CuckooStubbing = __StubbingProxy_ProfileCache
@@ -232,17 +220,5 @@ nonisolated final class MockProfileCache: ProfileCache, nonisolated Cuckoo.Proto
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ProfileCacheStub: ProfileCache {
-    func lookup(_ p0: String, limit p1: Int?) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func names(matching p0: [String]) -> [String] {
-        typealias __CuckooDefault = [String]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

@@ -278,35 +278,6 @@ nonisolated final class MockObserving<Value>: Observing, nonisolated Cuckoo.Prot
     }
 }
 
-nonisolated final class ObservingStub<Value>: Observing {
-    var onChange: (Value) -> Void {
-        get {
-            typealias __CuckooDefault = (Value) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var handler: @Sendable (Int) -> Void {
-        get {
-            typealias __CuckooDefault = @Sendable (Int) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    subscript(key p0: Int) -> (Value) -> Void {
-        get {
-            typealias __CuckooDefault = (Value) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-}
-
 nonisolated final class MockMapping<Element>: Mapping, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_Mapping
@@ -456,18 +427,6 @@ nonisolated final class MockMapping<Element>: Mapping, nonisolated Cuckoo.Protoc
     }
 }
 
-nonisolated final class MappingStub<Element>: Mapping {
-    func map<T> (_ p0: (Element) -> T) -> [T] {
-        typealias __CuckooDefault = [T]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func each(_ p0: (Element) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockLabelled: Labelled, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Labelled
     typealias CuckooStubbing = __StubbingProxy_Labelled
@@ -559,15 +518,6 @@ nonisolated final class MockLabelled: Labelled, nonisolated Cuckoo.ProtocolMock 
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-}
-
-nonisolated final class LabelledStub: Labelled {
-    subscript(p0 p0: Int) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -727,22 +677,6 @@ nonisolated final class MockKeyed: Keyed, nonisolated Cuckoo.ProtocolMock {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-}
-
-nonisolated final class KeyedStub: Keyed {
-    subscript(_ p0: (Int) -> Int) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript <T>(_ p0: T) -> Int where T: Sendable {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -1086,43 +1020,6 @@ final class MockOverloads: Overloads, nonisolated Cuckoo.ClassMock, nonisolated 
     }
 }
 
-final class OverloadsStub: Overloads {
-    override func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func value() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func load(_ p0: Int, as p1: String) throws -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func load(_ p0: Int, as p1: String) async throws -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func only() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override static func shared() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override static func shared() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockRunning: Running, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Running
     typealias CuckooStubbing = __StubbingProxy_Running
@@ -1250,18 +1147,6 @@ nonisolated final class MockRunning: Running, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class RunningStub: Running {
-    func run<T> (isolation p0: isolated (any Actor)?, _ p1: () async throws -> T) async rethrows -> T {
-        typealias __CuckooDefault = T
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func run(_ p0: isolated (any Actor)?, body p1: () -> Void) async {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Feature.Screen {
     final class MockViewModel: ViewModel, nonisolated Cuckoo.ClassMock {
         typealias CuckooMocksType = ViewModel
@@ -1335,16 +1220,6 @@ extension Feature.Screen {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    final class ViewModelStub: ViewModel {
-        typealias Model = Feature.Model
-        typealias Screen = Feature.Screen
-
-        override func load(_ p0: Model) -> Screen? {
-            typealias __CuckooDefault = Screen?
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -1430,16 +1305,6 @@ extension Feature.Screen {
             }
         }
     }
-
-    nonisolated final class RoutingStub: Routing {
-        typealias Model = Feature.Model
-        typealias Models = [Model]
-
-        func route(to p0: Model, all p1: Models) {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 nonisolated final class MockSyncRunning: SyncRunning, nonisolated Cuckoo.ProtocolMock {
@@ -1523,13 +1388,6 @@ nonisolated final class MockSyncRunning: SyncRunning, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class SyncRunningStub: SyncRunning {
-    func run(_ p0: isolated Worker, body p1: () -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockSyncRunner: SyncRunner, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = SyncRunner
     typealias CuckooStubbing = __StubbingProxy_SyncRunner
@@ -1609,13 +1467,6 @@ final class MockSyncRunner: SyncRunner, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class SyncRunnerStub: SyncRunner {
-    override func run(_ p0: isolated Worker, body p1: () -> Int) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Area.Screen {
     final class MockBase: Base, nonisolated Cuckoo.ClassMock {
         typealias CuckooMocksType = Base
@@ -1650,9 +1501,6 @@ extension Area.Screen {
                 self.cuckooSourceLocation = sourceLocation
             }
         }
-    }
-
-    final class BaseStub: Base {
     }
 }
 
@@ -1777,23 +1625,5 @@ extension Area.Screen {
             }
             #endif
         }
-    }
-
-    final class ViewModelStub: ViewModel {
-        #if (DEBUG)
-        typealias Debugged = Area.Debugged
-        #endif
-        typealias Model = Area.Model
-
-        override func load(_ p0: Thing, _ p1: Model) {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        #if (DEBUG)
-        override func debug(_ p0: Debugged) {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        #endif
     }
 }

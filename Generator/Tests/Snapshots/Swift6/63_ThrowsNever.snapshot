@@ -125,25 +125,6 @@ nonisolated final class MockNeverFailing: NeverFailing, nonisolated Cuckoo.Proto
     }
 }
 
-nonisolated final class NeverFailingStub: NeverFailing {
-    var value: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func run() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load() async -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockNeverFailingService: NeverFailingService, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = NeverFailingService
     typealias CuckooStubbing = __StubbingProxy_NeverFailingService
@@ -208,12 +189,5 @@ final class MockNeverFailingService: NeverFailingService, nonisolated Cuckoo.Cla
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class NeverFailingServiceStub: NeverFailingService {
-    override func run() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

@@ -109,7 +109,6 @@ struct CuckoofileTests {
 
     @Test(arguments: [
         ("\"\"", "\"\"", "can't both be empty"),
-        ("\"\"", "\"Stub\"", "`<Type>Stub` classes"),
         ("\"Mock-\"", "\"\"", "letters, digits and underscores"),
         ("\"1Mock\"", "\"\"", "can't start with a digit"),
         ("\"Mock\"", "\" Fake\"", nil),

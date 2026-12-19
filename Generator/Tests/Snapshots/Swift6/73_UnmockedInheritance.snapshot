@@ -72,13 +72,6 @@ extension Second {
             }
         }
     }
-
-    nonisolated final class IssuerStub: Issuer {
-        func count() -> Int {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 nonisolated final class MockCounting: Counting, nonisolated Cuckoo.ProtocolMock {
@@ -179,18 +172,6 @@ nonisolated final class MockCounting: Counting, nonisolated Cuckoo.ProtocolMock 
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class CountingStub: Counting {
-    func reset() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -297,18 +278,6 @@ final class MockContainer<T>: Container<T>, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class ContainerStub<T>: Container<T> {
-    override func take(_ p0: T) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func plain() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockIntContainer: IntContainer, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = IntContainer
     typealias CuckooStubbing = __StubbingProxy_IntContainer
@@ -379,13 +348,6 @@ final class MockIntContainer: IntContainer, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class IntContainerStub: IntContainer {
-    override func own() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockGuessing: Guessing, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Guessing
     typealias CuckooStubbing = __StubbingProxy_Guessing
@@ -449,17 +411,6 @@ final class MockGuessing: Guessing, nonisolated Cuckoo.ClassMock {
 
         var count: Cuckoo.VerifyProperty<Int> {
             return .init(manager: cuckooManager, name: "count", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
-        }
-    }
-}
-
-final class GuessingStub: Guessing {
-    override var count: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
         }
     }
 }

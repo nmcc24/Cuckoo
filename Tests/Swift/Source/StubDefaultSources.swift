@@ -1,4 +1,4 @@
-/// A protocol the module mocks, so a mock that returns it without a stub answers with a `PartStub`.
+/// A protocol the module mocks, so a mock that returns it without a stub answers with a `MockPart` with default values.
 protocol Part {
     var name: String { get }
     func weight() -> Int

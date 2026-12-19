@@ -16,7 +16,7 @@ struct ProtocolDeclaration: ContainerToken, HasEnclosingCompilationConditions {
     var enclosingCompilationConditions: [String]
     /// The global actor the type is isolated to, if any.
     var isolation: Isolation?
-    /// The class every conforming type must inherit from, which the mock and stub then subclass: a class the
+    /// The class every conforming type must inherit from, which the mock then subclasses: a class the
     /// protocol names, directly or through another protocol, or `NSObject` for an `NSObjectProtocol`.
     var superclass: String?
     /// Whether ``superclass`` is declared in the sources. The mock then takes on the class's isolation, as
@@ -25,7 +25,7 @@ struct ProtocolDeclaration: ContainerToken, HasEnclosingCompilationConditions {
     /// Whether the declared superclass is `@unchecked Sendable`, which a subclass has to restate.
     var isSuperclassUncheckedSendable = false
     /// Requirements of the protocol's or its associated types' `where` clauses that neither constrain an associated
-    /// type nor fix one, such as `Items.Element == Int`: the mock and stub repeat them in their own `where` clause.
+    /// type nor fix one, such as `Items.Element == Int`: the mock repeats them in its own `where` clause.
     var whereRequirements: [String] = []
     /// Whether ``isolation`` is the module's default isolation rather than one the protocol states. A parent's
     /// stated isolation replaces it, as it does in Swift.
@@ -39,7 +39,7 @@ struct ProtocolDeclaration: ContainerToken, HasEnclosingCompilationConditions {
     /// Parent protocols declared outside the mocked sources, whose requirements the mock doesn't implement.
     var parentsOutsideSources: [String] = []
     /// Typealiases, as `Model = Feature.Model`, for the types the scopes around the one this is nested in declare:
-    /// the mock and stub sit in an extension of that type, which doesn't see them. See `Generator.outerScopeTypealiases`.
+    /// the mock sits in an extension of that type, which doesn't see them. See `Generator.outerScopeTypealiases`.
     var outerScopeTypealiases: [OuterScopeTypealias] = []
     /// The protocol's typealiases, its parents' included, of types that name a non-primary associated type, as
     /// `typealias Items = [Item]`, by the names the mock has for them. The members' `parent` keeps only the

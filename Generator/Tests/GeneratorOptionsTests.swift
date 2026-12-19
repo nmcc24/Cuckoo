@@ -181,7 +181,6 @@ struct GeneratorOptionsTests {
         #expect(output.contains("actor FakeStoreDouble: Store,"))
         #expect(output.contains("typealias __CuckooSelf = FakeServiceDouble"))
         #expect(output.contains("cuckooManager.createStub(for: FakeServiceDouble.self,"))
-        #expect(output.contains("final class ServiceStub: Service"))
         #expect(!output.contains("MockService"))
         #expect(!output.contains("MockStore"))
     }
@@ -219,13 +218,11 @@ struct GeneratorOptionsTests {
             "import Dispatch",
             "@_spi(Internal) @_spi(Admin) @testable public import App",
         ])
-        // The mock and the nop stub declare the member public. (Fixture 28 compiles the default implementation
-        // caller's copy.)
-        #expect(occurrences(of: "@_spi(Internal)\n    public func secret(_ p0: Token)", in: output) == 2)
+        // The mock declares the member public. (Fixture 28 compiles the default implementation caller's copy.)
+        #expect(occurrences(of: "@_spi(Internal)\n    public func secret(_ p0: Token)", in: output) == 1)
         // The proxies' members are internal, and can't be SPI.
         #expect(!output.contains("@_spi(Internal)\n    func secret"))
         #expect(output.contains("@_spi(Admin)\npublic nonisolated final class MockAdminService"))
-        #expect(output.contains("@_spi(Admin)\npublic nonisolated final class AdminServiceStub"))
         #expect(!output.contains("@_spi(Admin)\n    public func reset"))
     }
 

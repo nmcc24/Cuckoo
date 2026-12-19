@@ -93,18 +93,3 @@ nonisolated final class MockEvents: Events, nonisolated Cuckoo.ProtocolMock {
         }
     }
 }
-
-@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
-nonisolated final class EventsStub: Events {
-    var stream: AsyncStream<Int> {
-        get {
-            typealias __CuckooDefault = AsyncStream<Int>
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func updates() -> any AsyncSequence<Int, Never> {
-        typealias __CuckooDefault = any AsyncSequence<Int, Never>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}

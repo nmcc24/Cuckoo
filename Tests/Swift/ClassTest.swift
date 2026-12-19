@@ -278,7 +278,7 @@ struct ClassTest {
 
     @Test
     func defaultImplCall() {
-        mock.enableDefaultImplementation(TestedClassStub())
+        mock.enableDefaultImplementation(MockTestedClass().withEnabledDefaultValues())
 
         #expect(mock.callingCountCharactersMethodWithHello() == 0)
         verify(mock).callingCountCharactersMethodWithHello()

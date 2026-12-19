@@ -22,8 +22,8 @@ struct ClassDeclaration: ContainerToken, HasEnclosingCompilationConditions {
     var unknownAttributes: [String] = []
     /// The non-public type whose use by a non-public member made a public class's mock internal, if any.
     var internalMockReason: String?
-    /// Whether the class, or an extension of it, is declared `@unchecked Sendable`, which a subclass, its mock and
-    /// stub, has to restate.
+    /// Whether the class, or an extension of it, is declared `@unchecked Sendable`, which a subclass, its mock
+    /// included, has to restate.
     var isUncheckedSendable = false
     /// Members the mock can't override that hide inherited ones: a `final` or unavailable override hides the
     /// superclass's member, which the mock would otherwise override, and a `final` or `static` member the requirement
@@ -32,7 +32,7 @@ struct ClassDeclaration: ContainerToken, HasEnclosingCompilationConditions {
     /// A generic superclass in the sources, `Base<Int>`, whose members the mock doesn't override, with their names.
     var unmockedGenericSuperclass: (name: String, members: [String])?
     /// Typealiases, as `Model = Feature.Model`, for the types the scopes around the one this is nested in declare:
-    /// the mock and stub sit in an extension of that type, which doesn't see them. See `Generator.outerScopeTypealiases`.
+    /// the mock sits in an extension of that type, which doesn't see them. See `Generator.outerScopeTypealiases`.
     var outerScopeTypealiases: [OuterScopeTypealias] = []
 
     func replacing(members: [any Token]) -> ClassDeclaration {

@@ -40,9 +40,6 @@ nonisolated final class MockShapeProtocol: ShapeProtocol, nonisolated Cuckoo.Pro
     }
 }
 
-nonisolated final class ShapeProtocolStub: ShapeProtocol {
-}
-
 final class MockWhereBox<T: Hashable, U>: WhereBox<T, U>, nonisolated Cuckoo.ClassMock where U: Sendable {
     typealias CuckooMocksType = WhereBox<T, U>
     typealias CuckooStubbing = __StubbingProxy_WhereBox
@@ -111,13 +108,6 @@ final class MockWhereBox<T: Hashable, U>: WhereBox<T, U>, nonisolated Cuckoo.Cla
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class WhereBoxStub<T: Hashable, U>: WhereBox<T, U> where U: Sendable {
-    override func put(_ p0: U) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -456,60 +446,6 @@ final class MockShapePrinter: ShapePrinter, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class ShapePrinterStub: ShapePrinter {
-    override var items: [Int] {
-        get {
-            typealias __CuckooDefault = [Int]
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    override var list: [Int] {
-        get {
-            typealias __CuckooDefault = [Int]
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    override var table: [String: Int] {
-        get {
-            typealias __CuckooDefault = [String: Int]
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    override func print(_ p0: String, terminator p1: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func count(level p0: ShapeLevel, times p1: Int, tags p2: [String]) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func `default`(`in` p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func labelled(p0: Int, p1: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func generic<M1: Equatable> (_ p0: M1, count p1: Int) -> M1 {
-        typealias __CuckooDefault = M1
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension ShapeStore {
     final class MockCache: Cache, nonisolated Cuckoo.ClassMock {
         typealias CuckooMocksType = Cache
@@ -575,13 +511,6 @@ extension ShapeStore {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    final class CacheStub: Cache {
-        override func clear() {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -650,13 +579,6 @@ final class MockUncheckedCache: UncheckedCache, nonisolated Cuckoo.ClassMock, @u
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class UncheckedCacheStub: UncheckedCache, @unchecked Sendable {
-    override func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -729,13 +651,6 @@ final class MockUncheckedCacheUser: UncheckedCache, UncheckedCacheUser, nonisola
     }
 }
 
-final class UncheckedCacheUserStub: UncheckedCache, UncheckedCacheUser, @unchecked Sendable {
-    func use() -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockLateUncheckedCache: LateUncheckedCache, nonisolated Cuckoo.ClassMock, @unchecked Sendable {
     typealias CuckooMocksType = LateUncheckedCache
     typealias CuckooStubbing = __StubbingProxy_LateUncheckedCache
@@ -800,13 +715,6 @@ final class MockLateUncheckedCache: LateUncheckedCache, nonisolated Cuckoo.Class
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class LateUncheckedCacheStub: LateUncheckedCache, @unchecked Sendable {
-    override func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -877,13 +785,6 @@ final class MockGenericRepository<Item>: GenericRepository<Item>, nonisolated Cu
     }
 }
 
-final class GenericRepositoryStub<Item>: GenericRepository<Item> {
-    override func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockIntRepositoryUser: GenericRepository<Int>, IntRepositoryUser, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any IntRepositoryUser
     typealias CuckooStubbing = __StubbingProxy_IntRepositoryUser
@@ -950,12 +851,5 @@ final class MockIntRepositoryUser: GenericRepository<Int>, IntRepositoryUser, no
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class IntRepositoryUserStub: GenericRepository<Int>, IntRepositoryUser {
-    func refresh() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

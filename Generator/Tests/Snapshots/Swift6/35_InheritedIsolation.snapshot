@@ -131,26 +131,6 @@ final class MockMainParent: MainParent, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-final class MainParentStub: MainParent {
-    var title: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func load() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    nonisolated
-    func identifier() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockMainChild: MainChild, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any MainChild
     typealias CuckooStubbing = __StubbingProxy_MainChild
@@ -313,31 +293,6 @@ final class MockMainChild: MainChild, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class MainChildStub: MainChild {
-    var title: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func refresh(_ p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    nonisolated
-    func identifier() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -539,36 +494,6 @@ final class MockMainGrandchild: MainGrandchild, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-final class MainGrandchildStub: MainGrandchild {
-    var title: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func reset() async {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func refresh(_ p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    nonisolated
-    func identifier() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockStoreParent: StoreParent, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any StoreParent
     typealias CuckooStubbing = __StubbingProxy_StoreParent
@@ -643,13 +568,6 @@ final class MockStoreParent: StoreParent, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class StoreParentStub: StoreParent {
-    func save(_ p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -763,18 +681,6 @@ final class MockStoreChild: StoreChild, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-final class StoreChildStub: StoreChild {
-    func fetch() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func save(_ p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 actor MockActorParent: ActorParent, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ActorParent
     typealias CuckooStubbing = __StubbingProxy_ActorParent
@@ -838,13 +744,6 @@ actor MockActorParent: ActorParent, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor ActorParentStub: ActorParent {
-    func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -948,18 +847,6 @@ actor MockActorChild: ActorChild, Cuckoo.ProtocolMock {
     }
 }
 
-actor ActorChildStub: ActorChild {
-    func increment(by p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockSendableParent: SendableParent, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any SendableParent
     typealias CuckooStubbing = __StubbingProxy_SendableParent
@@ -1026,13 +913,6 @@ nonisolated final class MockSendableParent: SendableParent, nonisolated Cuckoo.P
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class SendableParentStub: SendableParent {
-    func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1136,17 +1016,5 @@ nonisolated final class MockSendableChild: SendableChild, nonisolated Cuckoo.Pro
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class SendableChildStub: SendableChild {
-    func update(_ p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
