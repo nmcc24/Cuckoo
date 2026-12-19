@@ -67,7 +67,7 @@ struct CrashTest {
             let late = MockTestedProtocol()
             _ = late.count(characters: "a")
             clearInvocations(late)
-            late.enableDefaultImplementation(TestedProtocolStub())
+            late.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
         })
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Enabling the default implementation is not allowed after the mock's first stub or call"))
     }
@@ -77,9 +77,9 @@ struct CrashTest {
     func replacingTheDefaultImplementationAfterTheFirstCallStopsTheProcess() async throws {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             let late = MockTestedProtocol()
-            late.enableDefaultImplementation(TestedProtocolStub())
+            late.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
             _ = late.count(characters: "a")
-            late.enableDefaultImplementation(TestedProtocolStub())
+            late.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
         })
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Enabling the default implementation is not allowed after the mock's first stub or call"))
     }
@@ -125,7 +125,7 @@ struct CrashTest {
     func defaultImplementationOfAMemberReturningSelfStopsTheProcess() async throws {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             let mock = MockShape()
-            mock.enableDefaultImplementation(ShapeStub())
+            mock.enableDefaultImplementation(MockShape().withEnabledDefaultValues())
             _ = mock.scaled(by: 2)
         })
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("has no default value"))
@@ -155,7 +155,7 @@ struct CrashTest {
     func superclassSpyWithTheDefaultImplementationEnabledStopsTheProcess() async throws {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             let mock = MockTestedClass()
-            mock.enableDefaultImplementation(TestedClassStub())
+            mock.enableDefaultImplementation(MockTestedClass().withEnabledDefaultValues())
             mock.enableSuperclassSpy()
         })
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("not allowed with the default implementation enabled"))
@@ -166,7 +166,7 @@ struct CrashTest {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             let mock = MockTestedClass()
             mock.enableSuperclassSpy()
-            mock.enableDefaultImplementation(TestedClassStub())
+            mock.enableDefaultImplementation(MockTestedClass().withEnabledDefaultValues())
         })
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("not allowed with superclass spy enabled"))
     }
@@ -179,9 +179,48 @@ struct CrashTest {
                 when(stub.noReturn()).thenDoNothing()
             }
             mock.noReturn()
-            mock.enableDefaultImplementation(TestedProtocolStub())
+            mock.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
         })
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Enabling the default implementation is not allowed after the mock's first stub or call"))
+    }
+
+
+    /// A mock with default values still stops at a call whose return type has none.
+    @Test
+    func defaultValuesOfAMemberReturningSelfStopsTheProcess() async throws {
+        let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+            _ = MockShape().withEnabledDefaultValues().scaled(by: 2)
+        })
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("No stub for scaled(by:) with (2), and its return type, MockShape, has no default value"))
+    }
+
+    @Test
+    func defaultValuesAfterTheFirstCallStopsTheProcess() async throws {
+        let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+            let late = MockTestedProtocol()
+            late.noReturn()
+            late.enableDefaultValues()
+        })
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Enabling default values is not allowed after the mock's first stub or call"))
+    }
+
+    @Test
+    func defaultValuesWithTheSuperclassSpyEnabledStopsTheProcess() async throws {
+        let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+            let mock = MockTestedClass()
+            mock.enableSuperclassSpy()
+            mock.enableDefaultValues()
+        })
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Enabling default values is not allowed with superclass spy enabled"))
+    }
+
+    @Test
+    func defaultImplementationWithDefaultValuesEnabledStopsTheProcess() async throws {
+        let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+            let mock = MockTestedProtocol().withEnabledDefaultValues()
+            mock.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
+        })
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("not allowed with default values enabled"))
     }
 
 }
