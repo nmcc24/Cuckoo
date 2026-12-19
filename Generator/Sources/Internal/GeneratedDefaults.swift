@@ -1,9 +1,9 @@
 import SwiftParser
 import SwiftSyntax
 
-/// The values a mock builds itself for an unstubbed call, when its return type has no registered default: a new
-/// `…Stub` for a protocol mocked in the same module, and for a struct or an enum of the sources, a value from its
-/// initializer without arguments or its first case without associated values.
+/// The values a mock builds itself for an unstubbed call, when its return type has no registered default: a new mock
+/// with default values for a protocol mocked in the same module, and for a struct or an enum of the sources, a value
+/// from its initializer without arguments or its first case without associated values.
 ///
 /// A mock names such a value in the call it hands the manager, as it does a tuple's default. Only a type the sources
 /// declare and the generator resolves without doubt gets one: a wrong guess wouldn't compile.
@@ -23,12 +23,12 @@ struct GeneratedDefaults: Sendable {
     /// One file's value defaults, and whether the mocks import its Swift module with `@testable`, where that's known.
     typealias FileValues = (values: Crawler.ValueDefaults, isTestable: Bool?)
 
-    /// The mocked protocols whose stub `init()` creates, by canonical qualified name.
-    private var stubbedProtocols: Set<String> = []
+    /// The mocked protocols whose mock `init()` creates, by canonical qualified name.
+    private var defaultMockedProtocols: Set<String> = []
     private var values: [String: Value] = [:]
     /// Every type and typealias the sources declare, by qualified name: where a name is looked up.
     private var declaredTypes: Set<String> = []
-    /// The mocked protocols and classes, by canonical qualified name: each has a `…Stub` next to it.
+    /// The mocked protocols and classes, by canonical qualified name: each has a mock next to it.
     private var mockedTypes: Set<String> = []
     /// The names a type of the sources may be qualified with: the Swift modules of the sources, where they're known,
     /// and the Cuckoofile module's.
@@ -59,10 +59,10 @@ struct GeneratedDefaults: Sendable {
         self.moduleNames = moduleNames
         let containers = files.flatMap(\.tokens).compactMap { $0 as? any ContainerToken }
         mockedTypes = Set(containers.map { canonical($0.fullyQualifiedName) })
-        stubbedProtocols = Set(
+        defaultMockedProtocols = Set(
             containers
                 .compactMap { $0 as? ProtocolDeclaration }
-                .filter(Self.hasDefaultConstructibleStub)
+                .filter(Self.hasDefaultConstructibleMock)
                 .map { canonical($0.fullyQualifiedName) }
         )
 
@@ -100,9 +100,9 @@ struct GeneratedDefaults: Sendable {
         }
     }
 
-    /// Whether `Stub()` creates the protocol's stub wherever its mocks are: it isn't generic, takes no initializer
+    /// Whether `init()` creates the protocol's mock wherever the mocks are: it isn't generic, takes no initializer
     /// from a requirement or a superclass, and is declared whenever the code that names the protocol is.
-    private static func hasDefaultConstructibleStub(_ declaration: ProtocolDeclaration) -> Bool {
+    private static func hasDefaultConstructibleMock(_ declaration: ProtocolDeclaration) -> Bool {
         !declaration.isGeneric
             && declaration.mockedInitializers.isEmpty
             && (declaration.superclass ?? "").isEmpty
@@ -120,10 +120,11 @@ struct GeneratedDefaults: Sendable {
         guard !generics.contains(where: { $0.name == name }),
               let scope = (container as? any HasName)?.fullyQualifiedName,
               let resolved = resolve(name, from: scope) else { return nil }
-        if stubbedProtocols.contains(resolved) {
-            // The stub is named from the top level, where another declaration nearer to the mock mustn't be found.
-            let stub = "\(resolved)Stub"
-            return isShadowed(stub, from: scope) ? nil : "\(stub)()"
+        if defaultMockedProtocols.contains(resolved) {
+            // The mock is named from the top level, where another declaration nearer to the calling mock mustn't be
+            // found.
+            let mock = Self.mockName(of: resolved)
+            return isShadowed(mock, from: scope) ? nil : "\(mock)().withEnabledDefaultValues()"
         }
         guard !isExistential, let value = values[resolved] else { return nil }
         // A mock of an internal type is compiled where the module's internals are visible.
@@ -167,15 +168,21 @@ struct GeneratedDefaults: Sendable {
         return names.canonical(components.joined(separator: "."))
     }
 
+    /// The qualified name of the mock of the type `name`, a canonical qualified name: it's nested where the type is.
+    private static func mockName(of name: String) -> String {
+        var components = name.split(separator: ".").map(String.init)
+        guard let last = components.popLast() else { return name }
+        return (components + [MockNaming.current.mockName(ofDeclared: last)]).joined(separator: ".")
+    }
+
     /// Whether `name`, a qualified name read from the top level, finds another declaration from inside `scope`: a
-    /// type of the sources, or a mocked type's stub, nested in one of the scopes and named as its first component.
+    /// type of the sources, or a mocked type's mock, nested in one of the scopes and named as its first component.
     private func isShadowed(_ name: String, from scope: String) -> Bool {
         guard let first = name.split(separator: ".").first.map(String.init) else { return false }
-        let stubSuffix = "Stub"
         var enclosing = canonical(scope).split(separator: ".").map(String.init)
         while !enclosing.isEmpty {
             let nested = (enclosing + [first]).joined(separator: ".")
-            if declaredTypes.contains(nested) || (first.hasSuffix(stubSuffix) && mockedTypes.contains(String(nested.dropLast(stubSuffix.count)))) {
+            if declaredTypes.contains(nested) || mockedTypes.contains(where: { Self.mockName(of: $0) == nested }) {
                 return true
             }
             enclosing.removeLast()

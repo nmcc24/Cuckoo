@@ -285,35 +285,3 @@ nonisolated final class MockClosureSpecifierService: ClosureSpecifierService, no
         }
     }
 }
-
-nonisolated final class ClosureSpecifierServiceStub: ClosureSpecifierService {
-    func run(_ p0: sending () -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func swap(_ p0: inout () -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func read(_ p0: borrowing () -> Int) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func aliased(_ p0: sending () -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func generic(_ p0: borrowing (any Sendable) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func asyncRun(_ p0: sending () async -> Void) async {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}

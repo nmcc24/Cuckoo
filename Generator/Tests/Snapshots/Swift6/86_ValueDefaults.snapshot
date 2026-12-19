@@ -70,17 +70,6 @@ final class MockDocument: Document, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class DocumentStub: Document {
-    override var title: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-}
-
 nonisolated final class MockDesk: Desk, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
     typealias CuckooMocksType = any Desk
     typealias CuckooStubbing = __StubbingProxy_Desk
@@ -1270,187 +1259,6 @@ nonisolated final class MockDesk: Desk, nonisolated Cuckoo.ProtocolMock, nonisol
     }
 }
 
-nonisolated final class DeskStub: Desk {
-    var settings: Settings {
-        get {
-            typealias __CuckooDefault = Settings
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Settings())
-        }
-    }
-
-    var direction: Direction {
-        get {
-            typealias __CuckooDefault = Direction
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Direction.north)
-        }
-        set {
-        }
-    }
-
-    func options() -> Options {
-        typealias __CuckooDefault = Options
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Options())
-    }
-
-    func report() -> Report {
-        typealias __CuckooDefault = Report
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Report())
-    }
-
-    func outcome() -> Outcome {
-        typealias __CuckooDefault = Outcome
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Outcome.pending)
-    }
-
-    func flags() -> Feature.Flags {
-        typealias __CuckooDefault = Feature.Flags
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Feature.Flags())
-    }
-
-    func stage() -> Feature.Stage {
-        typealias __CuckooDefault = Feature.Stage
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Feature.Stage.alpha)
-    }
-
-    func limits() -> Feature.Limits {
-        typealias __CuckooDefault = Feature.Limits
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Feature.Limits())
-    }
-
-    func qualified() -> Fix.Settings {
-        typealias __CuckooDefault = Fix.Settings
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func later() async -> Settings {
-        typealias __CuckooDefault = Settings
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Settings())
-    }
-
-    func failing() throws -> Settings {
-        typealias __CuckooDefault = Settings
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Settings())
-    }
-
-    func optional() -> Settings? {
-        typealias __CuckooDefault = Settings?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func list() -> [Settings] {
-        typealias __CuckooDefault = [Settings]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func pair() -> (Settings, Direction) {
-        typealias __CuckooDefault = (Settings, Direction)
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func coordinates() -> Coordinates {
-        typealias __CuckooDefault = Coordinates
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func token() -> Token {
-        typealias __CuckooDefault = Token
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func secret() -> Secret {
-        typealias __CuckooDefault = Secret
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func parsed() -> Parsed {
-        typealias __CuckooDefault = Parsed
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func loaded() -> Loaded {
-        typealias __CuckooDefault = Loaded
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func box() -> Box<Int> {
-        typealias __CuckooDefault = Box<Int>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func screen() -> Screen {
-        typealias __CuckooDefault = Screen
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func range() -> Range {
-        typealias __CuckooDefault = Range
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func modern() -> Modern {
-        typealias __CuckooDefault = Modern
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func canvas() -> Canvas {
-        typealias __CuckooDefault = Canvas
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func document() -> Document {
-        typealias __CuckooDefault = Document
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func counter() -> Counter {
-        typealias __CuckooDefault = Counter
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func locale() -> Locale {
-        typealias __CuckooDefault = Locale
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Locale())
-    }
-
-    func foreignLocale() -> Foundation.Locale {
-        typealias __CuckooDefault = Foundation.Locale
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func wrapped() -> Wrapped {
-        typealias __CuckooDefault = Wrapped
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func payload() -> Payload {
-        typealias __CuckooDefault = Payload
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func generic<Settings> (_ p0: Settings) -> Settings {
-        typealias __CuckooDefault = Settings
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #if (DEBUG)
-    func probe() -> Probe {
-        typealias __CuckooDefault = Probe
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-
-    static func make() -> Settings {
-        typealias __CuckooDefault = Settings
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Settings())
-    }
-
-    subscript(_ p0: Int) -> Direction {
-        get {
-            typealias __CuckooDefault = Direction
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Direction.north)
-        }
-    }
-}
-
 public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock {
     public typealias CuckooMocksType = any Kiosk
     public typealias CuckooStubbing = __StubbingProxy_Kiosk
@@ -1552,21 +1360,6 @@ public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-public nonisolated final class KioskStub: Kiosk {
-    public nonisolated init() {
-    }
-
-    public func report() -> Report {
-        typealias __CuckooDefault = Report
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Report())
-    }
-
-    public func summary() -> Summary {
-        typealias __CuckooDefault = Summary
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1701,25 +1494,6 @@ final class MockPanel: Panel, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-final class PanelStub: Panel {
-    var settings: Settings {
-        get {
-            typealias __CuckooDefault = Settings
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Settings())
-        }
-    }
-
-    func options() -> Options {
-        typealias __CuckooDefault = Options
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Options())
-    }
-
-    func direction() async -> Direction {
-        typealias __CuckooDefault = Direction
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Direction.north)
-    }
-}
-
 actor MockVault: Vault, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Vault
     typealias CuckooStubbing = __StubbingProxy_Vault
@@ -1817,18 +1591,6 @@ actor MockVault: Vault, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor VaultStub: Vault {
-    func settings() -> Settings {
-        typealias __CuckooDefault = Settings
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Settings())
-    }
-
-    func outcome() -> Outcome {
-        typealias __CuckooDefault = Outcome
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Outcome.pending)
     }
 }
 
@@ -1956,24 +1718,5 @@ final class MockStudio: Studio, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class StudioStub: Studio {
-    override var direction: Direction {
-        get {
-            typealias __CuckooDefault = Direction
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Direction.north)
-        }
-    }
-
-    override func settings() -> Settings {
-        typealias __CuckooDefault = Settings
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Settings())
-    }
-
-    override func limits(named p0: String) -> Feature.Limits {
-        typealias __CuckooDefault = Feature.Limits
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Feature.Limits())
     }
 }

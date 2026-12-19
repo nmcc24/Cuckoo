@@ -1179,220 +1179,6 @@ nonisolated final class MockTestedProtocol: TestedProtocol, nonisolated Cuckoo.P
     }
 }
 
-nonisolated final class TestedProtocolStub: TestedProtocol {
-    var readOnlyProperty: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var readWriteProperty: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var optionalProperty: Int? {
-        get {
-            typealias __CuckooDefault = Int?
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var closureProperty: ((String) -> Int) -> Void {
-        get {
-            typealias __CuckooDefault = ((String) -> Int) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var closureWithArgumentNameProperty: (_ i: (_ j: String) -> Int) -> Void {
-        get {
-            typealias __CuckooDefault = (_ i: (_ j: String) -> Int) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var closureWithArgumentNameMultilineProperty: (_ i: (_ j: Int) -> String) -> Void {
-        get {
-            typealias __CuckooDefault = (_ i: (_ j: Int) -> String) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var closureWithComplexArgumentNameProperty: (_ i_iI0: (_ j_jJ0: String) -> Int) -> Void {
-        get {
-            typealias __CuckooDefault = (_ i_iI0: (_ j_jJ0: String) -> Int) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var closureWithComplexArgumentNameMultilineProperty: (_ i_iI0: (_ j_jJ0: Int) -> String) -> Void {
-        get {
-            typealias __CuckooDefault = (_ i_iI0: (_ j_jJ0: Int) -> String) -> Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var throwsProperty: Int {
-        get throws {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
-    var asyncProperty: Int {
-        get async {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
-    var asyncThrowsProperty: Int {
-        get async throws {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    required init() {
-    }
-
-    required init(labelA p0: String, _ p1: String) {
-    }
-
-    func noReturn() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func count(characters p0: String) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withThrows() throws -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withNoReturnThrows() throws {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withClosure(_ p0: (String) -> Int) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withAutoClosure(action p0: @autoclosure () -> Int) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withClosureAndParam(_ p0: String, closure p1: (String) -> Int) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withEscape(_ p0: String, action p1: @escaping (String) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withOptionalClosure(_ p0: String, closure p1: ((String) -> Void)?) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withOptionalClosureAndReturn(_ p0: String, closure p1: ((String) -> Void)?) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withLabelAndUnderscore(labelA p0: String, _ p1: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withReservedKeywords(for p0: String, in p1: String) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withNamedTuple(tuple p0: (a: String, b: String)) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func withImplicitlyUnwrappedOptional(i p0: Int!) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func protocolMethod() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func methodWithParameter(_ p0: String) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func genericReturn() -> Dictionary<Int, Void> {
-        typealias __CuckooDefault = Dictionary<Int, Void>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func multilineMethod(completion p0: @escaping (_ bar: Int, _ baz: Int, _ qux: Int) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func genericMultilineMethod<T, U, V> (completion p0: @escaping (_ bar: V, _ baz: U, _ qux: T) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func frobnicate() -> LongType<Int, String, Bool, Void> {
-        typealias __CuckooDefault = LongType<Int, String, Bool, Void>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @available(iOS 13.0, *)
-    @available(tvOS 13.0, *)
-    @available(macOS 10.15, *)
-    func asyncMethod() async {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func compositionalParameters(param1 p0: any Numeric, param2 p1: any OnlyLabelProtocol & Codable) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockEmptyLabelProtocol<T>: EmptyLabelProtocol, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_EmptyLabelProtocol
@@ -1577,23 +1363,6 @@ nonisolated final class MockEmptyLabelProtocol<T>: EmptyLabelProtocol, nonisolat
     }
 }
 
-nonisolated final class EmptyLabelProtocolStub<T>: EmptyLabelProtocol {
-    func empty(_ p0: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func empty(_ p0: String) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func empty(_ p0: T) -> T {
-        typealias __CuckooDefault = T
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockOnlyLabelProtocol: OnlyLabelProtocol, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any OnlyLabelProtocol
     typealias CuckooStubbing = __StubbingProxy_OnlyLabelProtocol
@@ -1739,23 +1508,6 @@ nonisolated final class MockOnlyLabelProtocol: OnlyLabelProtocol, nonisolated Cu
     }
 }
 
-nonisolated final class OnlyLabelProtocolStub: OnlyLabelProtocol {
-    func empty(_ p0: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func some(some p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func double(here p0: Bool) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockOnlyLabelClass: OnlyLabelClass, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = OnlyLabelClass
     typealias CuckooStubbing = __StubbingProxy_OnlyLabelClass
@@ -1896,23 +1648,6 @@ final class MockOnlyLabelClass: OnlyLabelClass, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class OnlyLabelClassStub: OnlyLabelClass {
-    override func empty(_ p0: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func some(some p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func double(here p0: Bool) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -2067,28 +1802,6 @@ public nonisolated final class MockPublicoProtocolo<InternaloTypo>: PublicoProto
     }
 }
 
-public nonisolated final class PublicoProtocoloStub<InternaloTypo>: PublicoProtocolo {
-    public var stringoStar: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    public nonisolated init() {
-    }
-
-    public required init(hola p0: String) {
-    }
-
-    public func internalMethod() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockSimpleProtocol: SimpleProtocol, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any SimpleProtocol
     typealias CuckooStubbing = __StubbingProxy_SimpleProtocol
@@ -2147,15 +1860,6 @@ nonisolated final class MockSimpleProtocol: SimpleProtocol, nonisolated Cuckoo.P
     }
 }
 
-nonisolated final class SimpleProtocolStub: SimpleProtocol {
-    var constant: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 nonisolated final class MockSendableProtocol: SendableProtocol, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any SendableProtocol
     typealias CuckooStubbing = __StubbingProxy_SendableProtocol
@@ -2191,9 +1895,6 @@ nonisolated final class MockSendableProtocol: SendableProtocol, nonisolated Cuck
             self.cuckooSourceLocation = sourceLocation
         }
     }
-}
-
-nonisolated final class SendableProtocolStub: SendableProtocol {
 }
 
 nonisolated final class MockConcurrentCounter: ConcurrentCounter, nonisolated Cuckoo.ProtocolMock {
@@ -2267,13 +1968,6 @@ nonisolated final class MockConcurrentCounter: ConcurrentCounter, nonisolated Cu
     }
 }
 
-nonisolated final class ConcurrentCounterStub: ConcurrentCounter {
-    func count(characters p0: String) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockSimpleClass: SimpleClass, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = SimpleClass
     typealias CuckooStubbing = __StubbingProxy_SimpleClass
@@ -2309,9 +2003,6 @@ final class MockSimpleClass: SimpleClass, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class SimpleClassStub: SimpleClass {
-}
-
 final class MockSimpleSubclass: SimpleSubclass, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = SimpleSubclass
     typealias CuckooStubbing = __StubbingProxy_SimpleSubclass
@@ -2345,9 +2036,6 @@ final class MockSimpleSubclass: SimpleSubclass, nonisolated Cuckoo.ClassMock {
             self.cuckooSourceLocation = sourceLocation
         }
     }
-}
-
-final class SimpleSubclassStub: SimpleSubclass {
 }
 
 // MARK: - Mocks generated from file: 'Tests/Swift/Source/UnicodeTestProtocol.swift'
@@ -2458,18 +2146,6 @@ nonisolated final class MockUnicodeTest: UnicodeTest, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class UnicodeTestStub: UnicodeTest {
-    func doSomething(str p0: String) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func 💩() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockUnicodeNameTest_トř🦅: UnicodeNameTest_トř🦅, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any UnicodeNameTest_トř🦅
     typealias CuckooStubbing = __StubbingProxy_UnicodeNameTest_トř🦅
@@ -2540,12 +2216,5 @@ nonisolated final class MockUnicodeNameTest_トř🦅: UnicodeNameTest_トř🦅
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class UnicodeNameTest_トř🦅Stub: UnicodeNameTest_トř🦅 {
-    func doSomething(🛳 p0: String) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

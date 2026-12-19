@@ -70,17 +70,6 @@ final class MockNonSendableBox: NonSendableBox, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class NonSendableBoxStub: NonSendableBox {
-    override var v: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-}
-
 nonisolated final class MockTransfer: Transfer, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Transfer
     typealias CuckooStubbing = __StubbingProxy_Transfer
@@ -187,18 +176,6 @@ nonisolated final class MockTransfer: Transfer, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-nonisolated final class TransferStub: Transfer {
-    func take(_ p0: sending NonSendableBox) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func make() -> sending NonSendableBox {
-        typealias __CuckooDefault = NonSendableBox
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockConverter<Input, Output>: Converter, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_Converter
@@ -300,13 +277,6 @@ nonisolated final class MockConverter<Input, Output>: Converter, nonisolated Cuc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ConverterStub<Input, Output>: Converter {
-    func convert<T> (value p0: sending T, input p1: sending Input, fallback p2: Output) async -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -552,37 +522,5 @@ actor MockSendingActor: SendingActor, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor SendingActorStub: SendingActor {
-    func take(_ p0: sending NonSendableBox) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load(_ p0: sending NonSendableBox) async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func update(_ p0: inout Int, box p1: sending NonSendableBox) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func maybe(_ p0: sending NonSendableBox?) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func all(_ p0: sending [NonSendableBox]) async throws -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func run(_ p0: sending @escaping () -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

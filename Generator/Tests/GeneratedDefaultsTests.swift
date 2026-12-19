@@ -18,6 +18,11 @@ struct GeneratedDefaultsTests {
             .map { String($0.dropFirst(argument.count)) }
     }
 
+    /// The default a mock builds for a protocol mocked as `mock`: a new mock with default values.
+    private func quiet(_ mock: String) -> String {
+        "\(mock)().withEnabledDefaultValues()"
+    }
+
     @Test(arguments: [
         ("Engine", "Engine", false),
         ("any Engine", "Engine", true),
@@ -39,7 +44,7 @@ struct GeneratedDefaultsTests {
     }
 
     @Test
-    func anExistentialOfAMockedProtocolGetsItsStub() async throws {
+    func anExistentialOfAMockedProtocolGetsItsMock() async throws {
         let source = """
             protocol Engine {}
             protocol Car {
@@ -57,10 +62,22 @@ struct GeneratedDefaultsTests {
                 func engine() -> any Engine { fatalError() }
             }
             """
-        #expect(try await defaults(in: source) == Array(repeating: "EngineStub()", count: 5))
+        #expect(try await defaults(in: source) == Array(repeating: quiet("MockEngine"), count: 5))
     }
 
-    /// A protocol the module doesn't mock has no stub.
+    /// The mock is named as the module's options name it.
+    @Test
+    func theMockFollowsTheModulesNaming() async throws {
+        let source = """
+            protocol Engine {}
+            protocol Car {
+                func engine() -> any Engine
+            }
+            """
+        #expect(try await defaults(in: source, options: "mockPrefix = \"Fake\"\nmockSuffix = \"Double\"") == [quiet("FakeEngineDouble")])
+    }
+
+    /// A protocol the module doesn't mock has no mock to return.
     @Test
     func anUnmockedProtocolGetsNone() async throws {
         let source = """
@@ -73,7 +90,7 @@ struct GeneratedDefaultsTests {
         #expect(try await defaults(in: source, moduleKeys: #"regex = "Car""#).isEmpty)
     }
 
-    /// `Stub()` has to compile wherever the mock is.
+    /// `MockEngine()` has to compile wherever the calling mock is.
     @Test(arguments: [
         "protocol Engine { associatedtype Fuel }",
         "protocol Engine<Fuel> { associatedtype Fuel }",
@@ -83,7 +100,7 @@ struct GeneratedDefaultsTests {
         "@available(*, deprecated)\nprotocol Engine {}",
         "#if DEBUG\nprotocol Engine {}\n#endif",
     ])
-    func aStubThatInitCannotAlwaysCreateIsLeftOut(engine: String) async throws {
+    func aMockThatInitCannotAlwaysCreateIsLeftOut(engine: String) async throws {
         let source = """
             \(engine)
             protocol Car {
@@ -124,11 +141,11 @@ struct GeneratedDefaultsTests {
             }
             """
         #expect(try await defaults(in: source) == [
-            // `aliased()` has none: inside `Feature`, `EngineStub` is the stub of `Feature.Engine`.
-            "Feature.EngineStub()", "Feature.EngineStub()", "Feature.EngineStub()",
+            // `aliased()` has none: inside `Feature`, `MockEngine` is the mock of `Feature.Engine`.
+            quiet("Feature.MockEngine"), quiet("Feature.MockEngine"), quiet("Feature.MockEngine"),
             // The struct nearest to the member, not a protocol further out.
             "Engine()",
-            "EngineStub()", "EngineStub()", "Feature.EngineStub()",
+            quiet("MockEngine"), quiet("MockEngine"), quiet("Feature.MockEngine"),
         ])
     }
 
@@ -216,25 +233,26 @@ struct GeneratedDefaultsTests {
                 func ownNested() -> App.Feature.Flags
             }
             """
-        #expect(try await defaults(in: source) == ["Notification()", "App.Locale.english", "EngineStub()", "App.Feature.Flags()"])
+        #expect(try await defaults(in: source) == ["Notification()", "App.Locale.english", quiet("MockEngine"), "App.Feature.Flags()"])
         // The Swift module of the sources, where the Cuckoofile names it, qualifies them too.
         let inCore = #"{ Core = ["Source.swift"] }"#
         let core = source.replacing("Vendor.", with: "Core.")
         #expect(try await defaults(in: core, sources: inCore, moduleKeys: #"testableImports = ["Core"]"#) == [
-            "EngineStub()", "Core.Feature.Flags()", "Notification()", "App.Locale.english", "EngineStub()", "App.Feature.Flags()",
+            quiet("MockEngine"), "Core.Feature.Flags()", "Notification()", "App.Locale.english", quiet("MockEngine"), "App.Feature.Flags()",
         ])
     }
 
-    /// A stub is named from the top level, so a declaration of that name nearer to the mock would be found instead.
+    /// A mock is named from the top level, so a declaration of that name nearer to the calling mock would be found
+    /// instead.
     @Test
-    func aShadowedStubIsLeftOut() async throws {
+    func aShadowedMockIsLeftOut() async throws {
         let source = """
             protocol Engine {}
             protocol Wheel {}
             typealias Motor = Engine
             enum Feature {
                 protocol Engine {}
-                struct WheelStub {}
+                struct MockWheel {}
                 protocol Car {
                     func aliased() -> any Motor
                     func qualified() -> any App.Engine
@@ -251,7 +269,7 @@ struct GeneratedDefaultsTests {
                 func wheel() -> any Wheel
             }
             """
-        #expect(try await defaults(in: source) == ["Feature.EngineStub()", "EngineStub()", "WheelStub()"])
+        #expect(try await defaults(in: source) == [quiet("Feature.MockEngine"), quiet("MockEngine"), quiet("MockWheel")])
     }
 
     /// An internal initializer, an implicit one included, is the mocks' to call only with the module's internals in

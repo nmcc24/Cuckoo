@@ -115,19 +115,6 @@ nonisolated final class MockRunner: Runner, nonisolated Cuckoo.ProtocolMock {
 }
 
 @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
-nonisolated final class RunnerStub: Runner {
-    func run(_ p0: @isolated(any) () async -> Int) async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func runSendable(_ p0: @Sendable @isolated(any) () async throws -> Void) async throws {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
-@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
 final class MockScheduler: Scheduler, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Scheduler
     typealias CuckooStubbing = __StubbingProxy_Scheduler
@@ -196,14 +183,6 @@ final class MockScheduler: Scheduler, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
-final class SchedulerStub: Scheduler {
-    override func schedule(_ p0: @isolated(any) () async -> Void) async {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -296,13 +275,5 @@ nonisolated final class MockPipeline<Output>: Pipeline, nonisolated Cuckoo.Proto
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-@available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
-nonisolated final class PipelineStub<Output>: Pipeline {
-    func process(_ p0: @isolated(any) () async -> Output) async -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

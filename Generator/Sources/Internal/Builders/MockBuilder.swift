@@ -1,5 +1,5 @@
-/// Builds a mocked type's whole output: the mock, with its members and proxies, then its nop stub, inside the
-/// extension of the type it's nested in and the `#if` it's declared under.
+/// Builds a mocked type's whole output: the mock, with its members and proxies, inside the extension of the type it's
+/// nested in and the `#if` it's declared under.
 ///
 /// The other builders make the pieces. This one lays them out line by line, and `GeneratorHelper.format` lays the
 /// file out, so the pieces' own lines keep the indentation they were built with.
@@ -67,13 +67,12 @@ enum MockBuilder {
         }
         if let outside = container.asProtocol?.parentsOutsideSources, !outside.isEmpty {
             let names = outside.map { "'\($0)'" }.joined(separator: ", ")
-            lines.append("    // \(container.name) inherits \(names), declared outside the mocked sources, so this mock and")
-            lines.append("    // \(container.name)Stub only implement requirements that have default implementations. If they don't")
+            lines.append("    // \(container.name) inherits \(names), declared outside the mocked sources, so this mock only")
+            lines.append("    // implements requirements that have default implementations. If it doesn't conform, add the missing")
             if usesTypeErasure {
-                lines.append("    // conform, add the missing members to them, and to this mock's \(GeneratedNames.typeErasureClassName), in")
-                lines.append("    // extensions in the test target.")
+                lines.append("    // members to it, and to its \(GeneratedNames.typeErasureClassName), in extensions in the test target.")
             } else {
-                lines.append("    // conform, add the missing members to them in an extension in the test target.")
+                lines.append("    // members to it in an extension in the test target.")
             }
             lines.append("")
         }
@@ -87,7 +86,7 @@ enum MockBuilder {
             lines.append(contentsOf: unmockedMembers.map { "    // - \($0)" })
             lines.append("")
         }
-        // A class mock inherits the class's typealiases, as its stub does, and a copy would read its names in the
+        // A class mock inherits the class's typealiases, and a copy would read its names in the
         // mock's scope instead of the class's.
         if !container.isClass {
             lines.append("    // Original typealiases")
@@ -131,8 +130,6 @@ enum MockBuilder {
         }
         lines.append("}")
         lines.append("")
-        lines.append(try NopImplStubBuilder.build(container))
-        lines.append("")
         if parentName != nil {
             lines.append("}")
         }
@@ -147,7 +144,7 @@ enum MockBuilder {
     /// mocked type and Cuckoo's mock protocols.
     private static func header(of container: any ContainerToken, isActor: Bool, hasStaticMembers: Bool) -> String {
         let isNonisolatedProtocol = container.asProtocol.map { protocolDeclaration in
-            // Its mock and stub are explicitly `nonisolated`, so they don't take on the module's default isolation
+            // Its mock is explicitly `nonisolated`, so they don't take on the module's default isolation
             // (`-default-isolation MainActor`). A subclass of a declared class takes on that class's isolation instead.
             !protocolDeclaration.isActor && (protocolDeclaration.isolation == nil || protocolDeclaration.isolation == .nonisolated)
                 && !protocolDeclaration.isSuperclassDeclared

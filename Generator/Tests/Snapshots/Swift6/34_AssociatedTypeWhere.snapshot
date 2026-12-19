@@ -95,13 +95,6 @@ nonisolated final class MockConstrainedElement<Element: Equatable>: ConstrainedE
     }
 }
 
-nonisolated final class ConstrainedElementStub<Element: Equatable>: ConstrainedElement {
-    func get() -> Element {
-        typealias __CuckooDefault = Element
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockConstrainedItems<Items: Collection>: ConstrainedItems, nonisolated Cuckoo.ProtocolMock where Items.Element == Int {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_ConstrainedItems
@@ -191,13 +184,6 @@ nonisolated final class MockConstrainedItems<Items: Collection>: ConstrainedItem
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ConstrainedItemsStub<Items: Collection>: ConstrainedItems where Items.Element == Int {
-    func items() -> Items {
-        typealias __CuckooDefault = Items
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -298,15 +284,6 @@ nonisolated final class MockSameTypeAssociatedTypes<A>: SameTypeAssociatedTypes,
     }
 }
 
-nonisolated final class SameTypeAssociatedTypesStub<A>: SameTypeAssociatedTypes {
-    typealias B = A
-
-    func convert(_ p0: A) -> B {
-        typealias __CuckooDefault = B
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockProtocolWhereOnNestedType<Items: Collection>: ProtocolWhereOnNestedType, nonisolated Cuckoo.ProtocolMock where Items.Element: Hashable {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_ProtocolWhereOnNestedType
@@ -396,13 +373,6 @@ nonisolated final class MockProtocolWhereOnNestedType<Items: Collection>: Protoc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ProtocolWhereOnNestedTypeStub<Items: Collection>: ProtocolWhereOnNestedType where Items.Element: Hashable {
-    func items() -> Items {
-        typealias __CuckooDefault = Items
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -535,17 +505,5 @@ nonisolated final class MockRefinesConstrainedItems<Items: Collection>: RefinesC
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class RefinesConstrainedItemsStub<Items: Collection>: RefinesConstrainedItems where Items.Element == Int {
-    func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func items() -> Items {
-        typealias __CuckooDefault = Items
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

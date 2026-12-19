@@ -76,13 +76,6 @@ nonisolated final class MockTracer: Tracer, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class TracerStub: Tracer {
-    func startSpan(_ p0: String) -> Span {
-        typealias __CuckooDefault = Span
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockBoxMaker: BoxMaker, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any BoxMaker
     typealias CuckooStubbing = __StubbingProxy_BoxMaker
@@ -188,18 +181,6 @@ nonisolated final class MockBoxMaker: BoxMaker, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-nonisolated final class BoxMakerStub: BoxMaker {
-    func make() -> Box<Int> {
-        typealias __CuckooDefault = Box<Int>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func take(_ p0: Box<Int>) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockTokens: Tokens, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Tokens
     typealias CuckooStubbing = __StubbingProxy_Tokens
@@ -302,17 +283,5 @@ nonisolated final class MockTokens: Tokens, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class TokensStub: Tokens {
-    func token() -> Token {
-        typealias __CuckooDefault = Token
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func use(_ p0: Token) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

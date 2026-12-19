@@ -108,22 +108,6 @@ nonisolated final class MockDelegate: Delegate, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-nonisolated final class DelegateStub: Delegate {
-    var name: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    func didFinish(result p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockWeakObserver: WeakObserver, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any WeakObserver
     typealias CuckooStubbing = __StubbingProxy_WeakObserver
@@ -193,13 +177,6 @@ nonisolated final class MockWeakObserver: WeakObserver, nonisolated Cuckoo.Proto
     }
 }
 
-nonisolated final class WeakObserverStub: WeakObserver {
-    func notify() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockBaseView: BaseView, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = BaseView
     typealias CuckooStubbing = __StubbingProxy_BaseView
@@ -264,13 +241,6 @@ final class MockBaseView: BaseView, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class BaseViewStub: BaseView {
-    override func render() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -343,13 +313,6 @@ final class MockViewModel: BaseView, ViewModel, nonisolated Cuckoo.ProtocolMock 
     }
 }
 
-final class ViewModelStub: BaseView, ViewModel {
-    func refresh() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockScreen: BaseView, Screen, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Screen
     typealias CuckooStubbing = __StubbingProxy_Screen
@@ -416,13 +379,6 @@ final class MockScreen: BaseView, Screen, nonisolated Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class ScreenStub: BaseView, Screen {
-    func title() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -527,18 +483,6 @@ final class MockDetailScreen: BaseView, DetailScreen, nonisolated Cuckoo.Protoco
     }
 }
 
-final class DetailScreenStub: BaseView, DetailScreen {
-    func detail() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func title() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockMainActorView: MainActorView, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = MainActorView
     typealias CuckooStubbing = __StubbingProxy_MainActorView
@@ -607,13 +551,6 @@ final class MockMainActorView: MainActorView, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class MainActorViewStub: MainActorView {
-    override func layout() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -689,13 +626,6 @@ final class MockMainActorViewModel: MainActorView, MainActorViewModel, nonisolat
     }
 }
 
-final class MainActorViewModelStub: MainActorView, MainActorViewModel {
-    func reload() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockObjectObserver: NSObject, ObjectObserver, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ObjectObserver
     typealias CuckooStubbing = __StubbingProxy_ObjectObserver
@@ -766,12 +696,5 @@ nonisolated final class MockObjectObserver: NSObject, ObjectObserver, nonisolate
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ObjectObserverStub: NSObject, ObjectObserver {
-    func observe(_ p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

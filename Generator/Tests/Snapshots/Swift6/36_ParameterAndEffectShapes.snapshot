@@ -336,53 +336,6 @@ nonisolated final class MockParameterShapes: ParameterShapes, nonisolated Cuckoo
     }
 }
 
-nonisolated final class ParameterShapesStub: ParameterShapes {
-    var value: Int {
-        get throws(ShapeError) {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var asyncValue: String {
-        get async throws(ShapeError) {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func run(_ p0: sending @escaping () -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
-    func spawn(_ p0: sending @escaping @isolated(any) () async -> Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func transform(_ p0: () -> Void) throws(ShapeError) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func handle(_ p0: (Int) -> Void) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func store(items p0: consuming [Int], name p1: borrowing String) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func reset(_ p0: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockTypedSequence<Element, Failure: Error>: TypedSequence, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_TypedSequence
@@ -481,12 +434,5 @@ nonisolated final class MockTypedSequence<Element, Failure: Error>: TypedSequenc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class TypedSequenceStub<Element, Failure: Error>: TypedSequence {
-    func next() async throws(Failure) -> Element? {
-        typealias __CuckooDefault = Element?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

@@ -129,25 +129,6 @@ nonisolated final class MockReviewCatalog: ReviewCatalog, nonisolated Cuckoo.Pro
     }
 }
 
-nonisolated final class ReviewCatalogStub: ReviewCatalog {
-    var tags: Set<ReviewItem> {
-        get {
-            typealias __CuckooDefault = Set<ReviewItem>
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    func all() -> Set<ReviewItem> {
-        typealias __CuckooDefault = Set<ReviewItem>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func counts(_ p0: [ReviewItem: Int]) -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockReviewStore: ReviewStore, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = ReviewStore
     typealias CuckooStubbing = __StubbingProxy_ReviewStore
@@ -212,13 +193,6 @@ final class MockReviewStore: ReviewStore, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class ReviewStoreStub: ReviewStore {
-    override func items() -> Set<ReviewItem> {
-        typealias __CuckooDefault = Set<ReviewItem>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -358,18 +332,6 @@ nonisolated final class MockReviewVisiting<Element>: ReviewVisiting, nonisolated
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ReviewVisitingStub<Element>: ReviewVisiting {
-    func each(_ p0: (Element) throws -> Void) rethrows {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func update<R> (_ p0: (inout Element) throws -> R) rethrows -> R {
-        typealias __CuckooDefault = R
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -516,23 +478,6 @@ final class MockReviewBox<T: Hashable, U>: ReviewBox<T, U>, nonisolated Cuckoo.C
     }
 }
 
-final class ReviewBoxStub<T: Hashable, U>: ReviewBox<T, U> {
-    override func merged(with p0: ReviewBox<T, U>) -> ReviewBox<T, U> {
-        typealias __CuckooDefault = ReviewBox<T, U>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func entries() -> [ReviewBox<T, U>.Entry] {
-        typealias __CuckooDefault = [ReviewBox<T, U>.Entry]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func mapped<V: Hashable> (_ p0: (T) -> V) -> ReviewBox<V, U>? {
-        typealias __CuckooDefault = ReviewBox<V, U>?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension ReviewBox {
     final class MockChild: Child, nonisolated Cuckoo.ClassMock {
         typealias CuckooMocksType = Child
@@ -600,13 +545,6 @@ extension ReviewBox {
             }
         }
     }
-
-    final class ChildStub: Child {
-        override func parent() -> ReviewBox<T, U>? {
-            typealias __CuckooDefault = ReviewBox<T, U>?
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
 }
 
 final class MockReviewGuesses: ReviewGuesses, nonisolated Cuckoo.ClassMock {
@@ -672,17 +610,6 @@ final class MockReviewGuesses: ReviewGuesses, nonisolated Cuckoo.ClassMock {
 
         var count: Cuckoo.VerifyProperty<Int> {
             return .init(manager: cuckooManager, name: "count", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
-        }
-    }
-}
-
-final class ReviewGuessesStub: ReviewGuesses {
-    override var count: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
         }
     }
 }
@@ -900,43 +827,6 @@ nonisolated final class MockReviewReading: ReviewReading, nonisolated Cuckoo.Pro
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-}
-
-nonisolated final class ReviewReadingStub: ReviewReading {
-    var value: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var status: String {
-        get async {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var cached: Int {
-        get throws {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript(_ p0: Int) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript(_ p0: String) -> Int {
-        get throws {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
@@ -1223,47 +1113,6 @@ nonisolated final class MockReviewWriting: ReviewWriting, nonisolated Cuckoo.Pro
     }
 }
 
-nonisolated final class ReviewWritingStub: ReviewWriting {
-    var value: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var status: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var cached: Int {
-        get throws(ReviewLoadError) {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript(_ p0: Int) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    subscript(_ p0: String) -> Int {
-        get throws(ReviewLoadError) {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 nonisolated final class MockReviewReadWriting: ReviewReadWriting, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ReviewReadWriting
     typealias CuckooStubbing = __StubbingProxy_ReviewReadWriting
@@ -1546,47 +1395,6 @@ nonisolated final class MockReviewReadWriting: ReviewReadWriting, nonisolated Cu
     }
 }
 
-nonisolated final class ReviewReadWritingStub: ReviewReadWriting {
-    var value: Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    var status: String {
-        get {
-            typealias __CuckooDefault = String
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    var cached: Int {
-        get throws(ReviewLoadError) {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-
-    subscript(_ p0: Int) -> Int {
-        get {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    subscript(_ p0: String) -> Int {
-        get throws(ReviewLoadError) {
-            typealias __CuckooDefault = Int
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-    }
-}
-
 final class MockReviewFailure: ReviewFailure, nonisolated Cuckoo.ClassMock, @unchecked Sendable {
     typealias CuckooMocksType = ReviewFailure
     typealias CuckooStubbing = __StubbingProxy_ReviewFailure
@@ -1654,13 +1462,6 @@ final class MockReviewFailure: ReviewFailure, nonisolated Cuckoo.ClassMock, @unc
     }
 }
 
-final class ReviewFailureStub: ReviewFailure, @unchecked Sendable {
-    override func describe() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockReviewLocalizedFailure: ReviewLocalizedFailure, nonisolated Cuckoo.ClassMock, @unchecked Sendable {
     typealias CuckooMocksType = ReviewLocalizedFailure
     typealias CuckooStubbing = __StubbingProxy_ReviewLocalizedFailure
@@ -1725,13 +1526,6 @@ final class MockReviewLocalizedFailure: ReviewLocalizedFailure, nonisolated Cuck
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class ReviewLocalizedFailureStub: ReviewLocalizedFailure, @unchecked Sendable {
-    override func describe() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1809,13 +1603,6 @@ final class MockReviewOpenBase: ReviewOpenBase, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class ReviewOpenBaseStub: ReviewOpenBase {
-    override func use(_ p0: ReviewInternalThing) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockReviewPublicSub: ReviewPublicSub, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = ReviewPublicSub
     typealias CuckooStubbing = __StubbingProxy_ReviewPublicSub
@@ -1887,13 +1674,6 @@ final class MockReviewPublicSub: ReviewPublicSub, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class ReviewPublicSubStub: ReviewPublicSub {
-    override func use(_ p0: ReviewInternalThing) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1971,13 +1751,6 @@ final class MockReviewCounter: ReviewCounter, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class ReviewCounterStub: ReviewCounter {
-    override func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockReviewPlainMaker: ReviewPlainMaker, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = ReviewPlainMaker
     typealias CuckooStubbing = __StubbingProxy_ReviewPlainMaker
@@ -2045,13 +1818,6 @@ final class MockReviewPlainMaker: ReviewPlainMaker, nonisolated Cuckoo.ClassMock
     }
 }
 
-final class ReviewPlainMakerStub: ReviewPlainMaker {
-    override func make() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockReviewBaseMaker: ReviewBaseMaker, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = ReviewBaseMaker
     typealias CuckooStubbing = __StubbingProxy_ReviewBaseMaker
@@ -2087,9 +1853,6 @@ final class MockReviewBaseMaker: ReviewBaseMaker, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class ReviewBaseMakerStub: ReviewBaseMaker {
-}
-
 final class MockReviewSubMaker: ReviewSubMaker, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = ReviewSubMaker
     typealias CuckooStubbing = __StubbingProxy_ReviewSubMaker
@@ -2123,9 +1886,6 @@ final class MockReviewSubMaker: ReviewSubMaker, nonisolated Cuckoo.ClassMock {
             self.cuckooSourceLocation = sourceLocation
         }
     }
-}
-
-final class ReviewSubMakerStub: ReviewSubMaker {
 }
 
 final class MockReviewAsyncMaker: ReviewAsyncMaker, nonisolated Cuckoo.ClassMock {
@@ -2192,13 +1952,6 @@ final class MockReviewAsyncMaker: ReviewAsyncMaker, nonisolated Cuckoo.ClassMock
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class ReviewAsyncMakerStub: ReviewAsyncMaker {
-    override func make() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -2294,13 +2047,6 @@ nonisolated final class MockReviewRepository<Item>: ReviewRepository, nonisolate
     }
 }
 
-nonisolated final class ReviewRepositoryStub<Item>: ReviewRepository {
-    func all() -> [Item] {
-        typealias __CuckooDefault = [Item]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockReviewUserRepository: ReviewUserRepository, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ReviewUserRepository
     typealias CuckooStubbing = __StubbingProxy_ReviewUserRepository
@@ -2371,15 +2117,6 @@ nonisolated final class MockReviewUserRepository: ReviewUserRepository, nonisola
     }
 }
 
-nonisolated final class ReviewUserRepositoryStub: ReviewUserRepository {
-    typealias Item = String
-
-    func all() -> [Item] {
-        typealias __CuckooDefault = [Item]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockReviewNamedUserRepository: ReviewNamedUserRepository, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ReviewNamedUserRepository
     typealias CuckooStubbing = __StubbingProxy_ReviewNamedUserRepository
@@ -2447,15 +2184,6 @@ nonisolated final class MockReviewNamedUserRepository: ReviewNamedUserRepository
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ReviewNamedUserRepositoryStub: ReviewNamedUserRepository {
-    typealias Item = String
-
-    func all() -> [String] {
-        typealias __CuckooDefault = [String]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -2530,13 +2258,6 @@ nonisolated final class MockReviewCallbacks: ReviewCallbacks, nonisolated Cuckoo
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ReviewCallbacksStub: ReviewCallbacks {
-    func register(_ p0: @escaping @convention(c) (Int32) -> Int32) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -2634,13 +2355,6 @@ nonisolated final class MockReviewChain<Next: ReviewChain>: ReviewChain, nonisol
     }
 }
 
-nonisolated final class ReviewChainStub<Next: ReviewChain>: ReviewChain {
-    func next() -> Next? {
-        typealias __CuckooDefault = Next?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockReviewLabels: ReviewLabels, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = ReviewLabels
     typealias CuckooStubbing = __StubbingProxy_ReviewLabels
@@ -2717,13 +2431,6 @@ final class MockReviewLabels: ReviewLabels, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class ReviewLabelsStub: ReviewLabels {
-    override func labelled(`inout` p0: Int, `var` p1: Int, `let` p2: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -2875,17 +2582,5 @@ nonisolated final class MockReviewLoading<Value>: ReviewLoading, nonisolated Cuc
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ReviewLoadingStub<Value>: ReviewLoading {
-    func load() async throws(ReviewLoadError) -> Value {
-        typealias __CuckooDefault = Value
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func mapped<U> (_ p0: (Value) async throws -> U) async rethrows -> [U] {
-        typealias __CuckooDefault = [U]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

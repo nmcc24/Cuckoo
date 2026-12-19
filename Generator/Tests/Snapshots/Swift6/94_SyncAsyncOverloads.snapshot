@@ -304,45 +304,6 @@ nonisolated final class MockLoading: Loading, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class LoadingStub: Loading {
-    func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func value() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load(_ p0: Int) throws -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load(_ p0: Int) async throws -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func refresh() async {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #if (DEBUG)
-    func debug() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-    #if (DEBUG)
-    func debug() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-    #endif
-}
-
 nonisolated final class MockGenericLoading<Item>: GenericLoading, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_GenericLoading
@@ -581,28 +542,6 @@ nonisolated final class MockGenericLoading<Item>: GenericLoading, nonisolated Cu
     }
 }
 
-nonisolated final class GenericLoadingStub<Item>: GenericLoading {
-    func item() -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func item() async -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func convert<T> (_ p0: T) -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func convert<T> (_ p0: T) async -> Item {
-        typealias __CuckooDefault = Item
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockResultLoading: ResultLoading, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ResultLoading
     typealias CuckooStubbing = __StubbingProxy_ResultLoading
@@ -724,18 +663,6 @@ nonisolated final class MockResultLoading: ResultLoading, nonisolated Cuckoo.Pro
     }
 }
 
-nonisolated final class ResultLoadingStub: ResultLoading {
-    func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func value() async -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockIsolationLoader: IsolationLoader, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = IsolationLoader
     typealias CuckooStubbing = __StubbingProxy_IsolationLoader
@@ -854,19 +781,6 @@ final class MockIsolationLoader: IsolationLoader, nonisolated Cuckoo.ClassMock {
                 )
             }
         }
-    }
-}
-
-final class IsolationLoaderStub: IsolationLoader {
-    override func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @MainActor
-    override func value() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1053,28 +967,6 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
     }
 }
 
-public final class AccessLoaderStub: AccessLoader {
-    public override func first() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    public override func first() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    public override func second() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    public override func second() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockAsyncNamed: AsyncNamed, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any AsyncNamed
     typealias CuckooStubbing = __StubbingProxy_AsyncNamed
@@ -1208,23 +1100,6 @@ nonisolated final class MockAsyncNamed: AsyncNamed, nonisolated Cuckoo.ProtocolM
     }
 }
 
-nonisolated final class AsyncNamedStub: AsyncNamed {
-    func `async`() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func value() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockLoader: Loader, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Loader
     typealias CuckooStubbing = __StubbingProxy_Loader
@@ -1341,18 +1216,6 @@ final class MockLoader: Loader, nonisolated Cuckoo.ClassMock {
                 )
             }
         }
-    }
-}
-
-final class LoaderStub: Loader {
-    override func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func value() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1482,18 +1345,6 @@ final class MockMainLoading: MainLoading, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-final class MainLoadingStub: MainLoading {
-    func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func value() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockSharedLoading: SharedLoading, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any SharedLoading
     typealias CuckooStubbing = __StubbingProxy_SharedLoading
@@ -1616,18 +1467,6 @@ nonisolated final class MockSharedLoading: SharedLoading, nonisolated Cuckoo.Pro
                 )
             }
         }
-    }
-}
-
-nonisolated final class SharedLoadingStub: SharedLoading {
-    func load(_ p0: Int) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load(_ p0: Int) async -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -1857,30 +1696,5 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
                 )
             }
         }
-    }
-}
-
-public nonisolated final class PublicLoadingStub: PublicLoading {
-    public nonisolated init() {
-    }
-
-    public func value() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    public func value() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    public static func shared() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    public static func shared() async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

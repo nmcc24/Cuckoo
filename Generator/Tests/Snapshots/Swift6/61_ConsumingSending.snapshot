@@ -76,13 +76,6 @@ final class MockUploader: Uploader, nonisolated Cuckoo.ClassMock {
     }
 }
 
-final class UploaderStub: Uploader {
-    override func upload(_ p0: consuming sending Payload) async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 nonisolated final class MockSink: Sink, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any Sink
     typealias CuckooStubbing = __StubbingProxy_Sink
@@ -158,13 +151,6 @@ nonisolated final class MockSink: Sink, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-nonisolated final class SinkStub: Sink {
-    func put(_ p0: consuming sending Payload) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 actor MockSinkActor: SinkActor, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any SinkActor
     typealias CuckooStubbing = __StubbingProxy_SinkActor
@@ -231,12 +217,5 @@ actor MockSinkActor: SinkActor, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor SinkActorStub: SinkActor {
-    func put(_ p0: consuming sending Payload) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

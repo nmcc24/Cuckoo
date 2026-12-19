@@ -77,10 +77,10 @@ struct UnstubbedCallTests {
         }
         #expect(log.all.count == 4)
 
-        // The generated `Stub` class defaults them the same way.
-        let stub = DefaultValueSourceStub()
-        #expect(stub.pair() == (0, ""))
-        #expect(stub.labeledPair.count == 0 && stub.labeledPair.name == nil)
+        // A mock with default values defaults them the same way.
+        let quiet = MockDefaultValueSource().withEnabledDefaultValues()
+        #expect(quiet.pair() == (0, ""))
+        #expect(quiet.labeledPair.count == 0 && quiet.labeledPair.name == nil)
     }
 
     @Test
@@ -218,7 +218,7 @@ struct CuckooTraitTests {
     @Test
     func aDefaultImplementationGetsTheDefaultsTheMockWasCreatedWith() async {
         let mock = MockTestedProtocol()
-        mock.enableDefaultImplementation(TestedProtocolStub())
+        mock.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
 
         let (count, asyncCount) = await Task.detached {
             (mock.count(characters: "a"), await mock.asyncProperty)

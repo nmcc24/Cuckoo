@@ -79,22 +79,6 @@ nonisolated final class MockConfigurable: Configurable, nonisolated Cuckoo.Proto
     }
 }
 
-nonisolated final class ConfigurableStub: Configurable {
-    required init<T> (value p0: T) {
-    }
-
-    required init<C: Collection> (items p0: C) where C.Element == Int {
-    }
-
-    required init<T: Equatable> (maybe p0: T) {
-    }
-
-    func describe() -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockBox: Box, nonisolated Cuckoo.ClassMock {
     typealias CuckooMocksType = Box
     typealias CuckooStubbing = __StubbingProxy_Box
@@ -163,12 +147,5 @@ final class MockBox: Box, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class BoxStub: Box {
-    override func label(prefix p0: String) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

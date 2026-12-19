@@ -3,8 +3,9 @@ import SwiftSyntax
 /// Builds the mock's own members: its properties, initializers, methods and subscripts, each of which records the call
 /// with the mock manager and runs the stub.
 ///
-/// Like ``NopImplStubBuilder``, each member is parsed as it's built, and `GeneratorHelper.format` lays the file out.
-/// A method's nested closures for non-escaping closure parameters open and close inside its one member, so no fragment
+/// Each member is parsed as it's built (see ``Fragment``), and the members are joined into the type's member block.
+/// The file is laid out by `GeneratorHelper.format` afterwards, so the pieces only need the right lines, not the
+/// right indentation. A method's nested closures for non-escaping closure parameters open and close inside its one member, so no fragment
 /// opens a block another closes.
 enum MockMembersBuilder {
     struct Options {

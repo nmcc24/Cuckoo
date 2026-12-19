@@ -226,7 +226,7 @@ struct NestedClassTest {
 
     @Test
     func defaultImplCall() {
-        mock.enableDefaultImplementation(Nested.NestedTestedClassStub())
+        mock.enableDefaultImplementation(Nested.MockNestedTestedClass().withEnabledDefaultValues())
 
         #expect(mock.callingCountCharactersMethodWithHello() == 0)
         verify(mock).callingCountCharactersMethodWithHello()

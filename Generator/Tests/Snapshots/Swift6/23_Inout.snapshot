@@ -280,33 +280,6 @@ nonisolated final class MockAccumulator: Accumulator, nonisolated Cuckoo.Protoco
     }
 }
 
-nonisolated final class AccumulatorStub: Accumulator {
-    func add(_ p0: inout Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func append(_ p0: inout String, _ p1: String, count p2: inout Int) -> Bool {
-        typealias __CuckooDefault = Bool
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load(_ p0: inout [UInt8]) async throws -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func parse(_ p0: inout Int) throws(ParseError) -> String {
-        typealias __CuckooDefault = String
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    static func reset(_ p0: inout Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 actor MockAccumulatorActor: AccumulatorActor, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any AccumulatorActor
     typealias CuckooStubbing = __StubbingProxy_AccumulatorActor
@@ -419,18 +392,6 @@ actor MockAccumulatorActor: AccumulatorActor, Cuckoo.ProtocolMock {
     }
 }
 
-actor AccumulatorActorStub: AccumulatorActor {
-    func add(_ p0: inout Int, step p1: Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func load(_ p0: inout [UInt8]) async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 final class MockMainActorAccumulator: MainActorAccumulator, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any MainActorAccumulator
     typealias CuckooStubbing = __StubbingProxy_MainActorAccumulator
@@ -509,13 +470,6 @@ final class MockMainActorAccumulator: MainActorAccumulator, nonisolated Cuckoo.P
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class MainActorAccumulatorStub: MainActorAccumulator {
-    func add(_ p0: inout Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -639,17 +593,5 @@ final class MockDoubler: Doubler, nonisolated Cuckoo.ClassMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-final class DoublerStub: Doubler {
-    override func double(_ p0: inout Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    override func apply(_ p0: inout Int, _ p1: (Int) -> Int) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

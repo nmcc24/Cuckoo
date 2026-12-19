@@ -457,53 +457,6 @@ nonisolated final class MockConverter<Input, Output>: Converter, nonisolated Cuc
     }
 }
 
-nonisolated final class ConverterStub<Input, Output>: Converter {
-    func convert<T> (value p0: T) -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func convert(input p0: Input) -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func wrap<T> (_ p0: T) -> [Output] {
-        typealias __CuckooDefault = [Output]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func pair<T> (_ p0: T, input p1: Input) -> (Output, T) {
-        typealias __CuckooDefault = (Output, T)
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func merge<T> (_ p0: T, into p1: Output) -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func lookup<T> (_ p0: T) -> Output? {
-        typealias __CuckooDefault = Output?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func collect<T> (_ p0: [Output], tag p1: T) -> [String: Output] {
-        typealias __CuckooDefault = [String: Output]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func result<T> (_ p0: T) -> Result<Output, any Error> {
-        typealias __CuckooDefault = Result<Output, any Error>
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func nested<T> (_ p0: T) -> Wrapper.Output {
-        typealias __CuckooDefault = Wrapper.Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self, generated: Wrapper.Output())
-    }
-}
-
 nonisolated final class MockProducer<Output>: Producer, nonisolated Cuckoo.ProtocolMock {
     typealias CuckooMocksType = __DefaultImplCaller
     typealias CuckooStubbing = __StubbingProxy_Producer
@@ -686,22 +639,5 @@ nonisolated final class MockProducer<Output>: Producer, nonisolated Cuckoo.Proto
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ProducerStub<Output>: Producer {
-    func produce<T> (from p0: T) -> Output {
-        typealias __CuckooDefault = Output
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func consume<T> (_ p0: Output, with p1: T) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func produceAll<T> (from p0: [T]) async throws -> [Output] {
-        typealias __CuckooDefault = [Output]
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

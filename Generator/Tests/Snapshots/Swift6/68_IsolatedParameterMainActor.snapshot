@@ -110,18 +110,6 @@ final class MockReporter: Reporter, nonisolated Cuckoo.ProtocolMock {
     }
 }
 
-final class ReporterStub: Reporter {
-    func make(isolation p0: isolated (any Actor)?) async -> Report {
-        typealias __CuckooDefault = Report
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func count() -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 actor MockReportingActor: ReportingActor, Cuckoo.ProtocolMock {
     typealias CuckooMocksType = any ReportingActor
     typealias CuckooStubbing = __StubbingProxy_ReportingActor
@@ -221,18 +209,6 @@ actor MockReportingActor: ReportingActor, Cuckoo.ProtocolMock {
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-actor ReportingActorStub: ReportingActor {
-    func make(isolation p0: isolated (any Actor)?) async -> Report {
-        typealias __CuckooDefault = Report
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func count(isolation p0: isolated (any Actor)?) async -> Int {
-        typealias __CuckooDefault = Int
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -343,17 +319,5 @@ nonisolated final class MockForwarding: Forwarding, nonisolated Cuckoo.ProtocolM
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-nonisolated final class ForwardingStub: Forwarding {
-    func send(_ p0: sending Report?) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    func update(_ p0: inout Int?) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }

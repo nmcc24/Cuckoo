@@ -33,7 +33,7 @@ struct NestedMockTests {
         verify(mock).count(characters: "Hello")
 
         let defaults = Nested.MockNestedExtensionTestedClass()
-        defaults.enableDefaultImplementation(Nested.NestedExtensionTestedClassStub())
+        defaults.enableDefaultImplementation(Nested.MockNestedExtensionTestedClass().withEnabledDefaultValues())
         #expect(defaults.callingCountCharactersMethodWithHello() == 0)
         verify(defaults).callingCountCharactersMethodWithHello()
     }
@@ -53,7 +53,7 @@ struct NestedMockTests {
         verify(mock).count(characters: "Hello")
 
         let defaults = NestedStruct.MockNestedExtensionTestedClass()
-        defaults.enableDefaultImplementation(NestedStruct.NestedExtensionTestedClassStub())
+        defaults.enableDefaultImplementation(NestedStruct.MockNestedExtensionTestedClass().withEnabledDefaultValues())
         #expect(defaults.callingCountCharactersMethodWithHello() == 0)
         verify(defaults).callingCountCharactersMethodWithHello()
     }
@@ -73,7 +73,7 @@ struct NestedMockTests {
         verify(mock).count(characters: "Hello")
 
         let defaults = NestedStruct.MockNestedTestedSubclass()
-        defaults.enableDefaultImplementation(NestedStruct.NestedTestedSubclassStub())
+        defaults.enableDefaultImplementation(NestedStruct.MockNestedTestedSubclass().withEnabledDefaultValues())
         #expect(defaults.callingCountCharactersMethodWithHello() == 0)
         verify(defaults).callingCountCharactersMethodWithHello()
     }
@@ -93,7 +93,7 @@ struct NestedMockTests {
         verify(mock).count(characters: "Hello")
 
         let defaults = Nested.MockNestedTestedSubclass()
-        defaults.enableDefaultImplementation(Nested.NestedTestedSubclassStub())
+        defaults.enableDefaultImplementation(Nested.MockNestedTestedSubclass().withEnabledDefaultValues())
         #expect(defaults.callingCountCharactersMethodWithHello() == 0)
         verify(defaults).callingCountCharactersMethodWithHello()
     }
@@ -113,7 +113,7 @@ struct NestedMockTests {
         verify(mock).count(characters: "Hello")
 
         let defaults = Multi.Nested.MockMultiNestedTestedSubclass()
-        defaults.enableDefaultImplementation(Multi.Nested.MultiNestedTestedSubclassStub())
+        defaults.enableDefaultImplementation(Multi.Nested.MockMultiNestedTestedSubclass().withEnabledDefaultValues())
         #expect(defaults.callingCountCharactersMethodWithHello() == 0)
         verify(defaults).callingCountCharactersMethodWithHello()
     }
@@ -133,7 +133,7 @@ struct NestedMockTests {
         verify(mock).count(characters: "Hello")
 
         let defaults = Multi.Nested.MockNestedExtensionTestedClass()
-        defaults.enableDefaultImplementation(Multi.Nested.NestedExtensionTestedClassStub())
+        defaults.enableDefaultImplementation(Multi.Nested.MockNestedExtensionTestedClass().withEnabledDefaultValues())
         #expect(defaults.callingCountCharactersMethodWithHello() == 0)
         verify(defaults).callingCountCharactersMethodWithHello()
     }
@@ -153,7 +153,7 @@ struct NestedMockTests {
         verify(mock).count(characters: "Hello")
 
         let defaults = Multi.Layered.Nested.MockMultiLayeredNestedTestedSubclass()
-        defaults.enableDefaultImplementation(Multi.Layered.Nested.MultiLayeredNestedTestedSubclassStub())
+        defaults.enableDefaultImplementation(Multi.Layered.Nested.MockMultiLayeredNestedTestedSubclass().withEnabledDefaultValues())
         #expect(defaults.callingCountCharactersMethodWithHello() == 0)
         verify(defaults).callingCountCharactersMethodWithHello()
     }

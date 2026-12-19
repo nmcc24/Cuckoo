@@ -12,7 +12,7 @@ struct GeneratorHelper {
         return min(member.accessibility, container.accessibility)
     }
 
-    /// The mocks and stubs of a file's mocked types, laid out.
+    /// The mocks of a file's mocked types, laid out.
     static func generate(
         tokens: [any Token],
         keepDocumentation: Bool = true,

@@ -3,7 +3,7 @@ import SwiftSyntax
 /// Builds `__StubbingProxy_<Type>` and `__StaticStubbingProxy_<Type>`, the types `stub(_:block:)` hands its block,
 /// whose members return the stubs of the mock's members.
 ///
-/// Like ``NopImplStubBuilder``, each member is parsed as it's built, and `GeneratorHelper.format` lays the file out.
+/// Like ``MockMembersBuilder``, each member is parsed as it's built, and `GeneratorHelper.format` lays the file out.
 enum StubbingProxyBuilder {
     /// - Parameter isStatic: whether the proxy is for the mock type's static members (`stub(MockX.self)`), or its
     ///   instance members.

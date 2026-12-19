@@ -144,32 +144,6 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
     }
 }
 
-public nonisolated final class ServiceStub: Service {
-    @_spi(Internal)
-    public var token: Token {
-        get {
-            typealias __CuckooDefault = Token
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-        }
-        set {
-        }
-    }
-
-    public nonisolated init() {
-    }
-
-    public func open() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @_spi(Internal)
-    public func secret(_ p0: Token) -> Token {
-        typealias __CuckooDefault = Token
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 @_spi(Admin)
 public nonisolated final class MockAdminService: AdminService, nonisolated Cuckoo.ProtocolMock {
     public typealias CuckooMocksType = any AdminService
@@ -243,17 +217,6 @@ public nonisolated final class MockAdminService: AdminService, nonisolated Cucko
                 sourceLocation: cuckooSourceLocation
             )
         }
-    }
-}
-
-@_spi(Admin)
-public nonisolated final class AdminServiceStub: AdminService {
-    public nonisolated init() {
-    }
-
-    public func reset(_ p0: Token) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
     }
 }
 
@@ -397,22 +360,6 @@ public nonisolated final class MockRepository<Item>: Repository, nonisolated Cuc
     }
 }
 
-public nonisolated final class RepositoryStub<Item>: Repository {
-    public nonisolated init() {
-    }
-
-    public func fetch() -> Item? {
-        typealias __CuckooDefault = Item?
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @_spi(Internal)
-    public func secret(_ p0: Token) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 public final class MockSession: Session, nonisolated Cuckoo.ClassMock {
     public typealias CuckooMocksType = Session
     public typealias CuckooStubbing = __StubbingProxy_Session
@@ -517,19 +464,6 @@ public final class MockSession: Session, nonisolated Cuckoo.ClassMock {
     }
 }
 
-public final class SessionStub: Session {
-    public override func start() {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-
-    @_spi(Internal)
-    public override func resume(with p0: Token) {
-        typealias __CuckooDefault = Void
-        return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
-    }
-}
-
 extension Admin {
     public final class MockConsole: Console, nonisolated Cuckoo.ClassMock {
         public typealias CuckooMocksType = Console
@@ -599,13 +533,6 @@ extension Admin {
                     sourceLocation: cuckooSourceLocation
                 )
             }
-        }
-    }
-
-    public final class ConsoleStub: Console {
-        public override func run(_ p0: Token) {
-            typealias __CuckooDefault = Void
-            return DefaultValueRegistry.defaultValue(for: __CuckooDefault.self)
         }
     }
 }
