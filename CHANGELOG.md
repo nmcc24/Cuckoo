@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.8
+
+Cuckoo now needs Xcode 27, or Swift 6.3 on Linux. The generated `<Type>Stub` classes are gone: a mock answers with
+default values itself once created with `withEnabledDefaultValues()`, so two modules mocking types of the same name
+can share a test target. Also fixes from a review of the whole codebase, among them `exclude` matching types by
+their qualified name, a test's default values adding to its suite's, and mocks of protocols with a non-escaping
+`@isolated(any)` closure parameter compiling.
+
+To try it:
+
+```swift
+.package(url: "https://github.com/nmcc24/Cuckoo.git", exact: "3.0.0-beta.8"),
+```
 
 ### Breaking changes
 - Cuckoo needs Xcode 27 or later, on an Apple silicon Mac, or Swift 6.3 or later on Linux. Swift 6.2 and Xcode 26 are
