@@ -59,6 +59,22 @@ public extension Mock {
         enableDefaultImplementation(stub)
         return self
     }
+
+    /// Makes every unstubbed member return a default value without recording a failure, while the mock still records
+    /// calls: a mock that does nothing, for a test that only needs one to pass along. A member that throws returns
+    /// the default too. A call whose return type has no default value still stops the test.
+    ///
+    /// Enable it before the mock's first stub or call. A mock has default values, a default implementation or a
+    /// superclass spy, one at most.
+    func enableDefaultValues() {
+        cuckooManager.enableDefaultValues()
+    }
+
+    /// Calls ``Mock/enableDefaultValues()`` and returns the mock, for use in an initializer chain.
+    func withEnabledDefaultValues() -> Self {
+        enableDefaultValues()
+        return self
+    }
 }
 
 /// A generated mock of a protocol.

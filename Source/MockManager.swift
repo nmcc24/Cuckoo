@@ -33,6 +33,8 @@ public final class MockManager: Sendable {
         case superclass
         /// `enableDefaultImplementation(_:)`: the default implementation.
         case defaultImplementation
+        /// `enableDefaultValues()`: a default value, with no failure.
+        case defaultValues
     }
 
     /// What a call resolves to once it has been recorded.
@@ -40,6 +42,9 @@ public final class MockManager: Sendable {
         case stubbed(StubAction<OUT, ERROR, IMPL>)
         case superclass
         case defaultImplementation
+        /// No stub answers the call, described as `call`, and the mock answers it with a default value without
+        /// reporting it.
+        case defaultValue(call: String)
         /// No stub answers the call, for the reason `failure` gives. It's reported once the call knows whether it
         /// returns a default value or stops the process, so a crash reports it only once.
         case unstubbed(failure: String)
@@ -119,6 +124,8 @@ public final class MockManager: Sendable {
             return .superclass
         } else if fallback == .defaultImplementation {
             return .defaultImplementation
+        } else if fallback == .defaultValues {
+            return .defaultValue(call: call.memberAndArguments)
         } else if sawUnfinishedStub {
             return .unstubbed(failure: "The stub that matches \(call.memberAndArguments) has no answer. Give it one, such as thenReturn(_:), after when(_:).")
         } else {
@@ -163,8 +170,8 @@ public final class MockManager: Sendable {
 
     /// Reports `failure` and returns the default value of an unstubbed call, or, if its type has none, reports it
     /// and crashes. `generated` is the generated mock's own default, for a type with no registered one: the lookup of a
-    /// tuple's elements, which a generic `OUT` can't name, a new `…Stub` of a mocked protocol, or a value of one of
-    /// the sources' own types.
+    /// tuple's elements, which a generic `OUT` can't name, a new mock with default values of a mocked protocol, or a
+    /// value of one of the sources' own types.
     private func unstubbedValue<OUT>(failure: String, generated: () -> Any?) -> OUT {
         let value = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
             DefaultValueRegistry.unstubbedValue(for: OUT.self) ?? generated() as? OUT
@@ -173,6 +180,18 @@ public final class MockManager: Sendable {
             failAndCrash("\(failure)\nIts return type, \(OUT.self), has no default value. Stub it, or register one with `DefaultValueRegistry` or the `.cuckoo(defaultValues:)` trait.")
         }
         fail(failure)
+        return value
+    }
+
+    /// The default value a mock with ``enableDefaultValues()`` returns for `call`, which no
+    /// stub answers, without reporting it. If its type has none, it reports that and crashes.
+    private func quietDefaultValue<OUT>(call: String, generated: () -> Any?) -> OUT {
+        let value = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
+            DefaultValueRegistry.unstubbedValue(for: OUT.self) ?? generated() as? OUT
+        }
+        guard let value else {
+            failAndCrash("No stub for \(call), and its return type, \(OUT.self), has no default value. Stub it, or register one with `DefaultValueRegistry` or the `.cuckoo(defaultValues:)` trait.")
+        }
         return value
     }
 
@@ -198,8 +217,8 @@ public final class MockManager: Sendable {
     // 6.4, as capturing any non-Sendable argument was on 6.2. Fixtures 07 (`SendingActor`), 14 (`ActorCombiner`)
     // and 61 (`SinkActor`) cover those shapes.
     // `unstubbedDefault` is the default the mock builds for a return type the registry has none for: a tuple's, from
-    // its elements' defaults, a new `…Stub` of a protocol the module mocks, or a value of one of the sources' own
-    // types. It runs in the mock's isolation too, and only for a call that nothing else answers.
+    // its elements' defaults, a new mock with default values of a protocol the module mocks, or a value of one of the
+    // sources' own types. It runs in the mock's isolation too, and only for a call that nothing else answers.
 
     private func callInternal<IN, OUT, ERROR, IMPL>(
         _ method: String,
@@ -221,8 +240,8 @@ public final class MockManager: Sendable {
         case .stubbed(.callRealImplementation), .superclass:
             return try superclassCall()
         case .defaultImplementation:
-            // The default implementation sees the mock's default values too: a generated `…Stub` returns them. With
-            // none, it runs in the current scope, so a crash inside it raises from no scope of Cuckoo's.
+            // The default implementation sees the mock's default values too: a mock with default values returns them.
+            // With none, it runs in the current scope, so a crash inside it raises from no scope of Cuckoo's.
             guard !creatingDefaultValues.isEmpty else {
                 return try defaultCall()
             }
@@ -234,6 +253,8 @@ public final class MockManager: Sendable {
                 }
             }
             return try result.get()
+        case .defaultValue(let call):
+            return quietDefaultValue(call: call, generated: unstubbedDefault)
         case .unstubbed(let failure):
             if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
                 fail(failure)
@@ -274,6 +295,8 @@ public final class MockManager: Sendable {
                 }
             }
             return try result.get()
+        case .defaultValue(let call):
+            return quietDefaultValue(call: call, generated: unstubbedDefault)
         case .unstubbed(let failure):
             if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
                 fail(failure)
@@ -416,6 +439,8 @@ public final class MockManager: Sendable {
                 return nil
             case .defaultImplementation:
                 return "Enabling superclass spy is not allowed with the default implementation enabled."
+            case .defaultValues:
+                return "Enabling superclass spy is not allowed with default values enabled."
             case .none:
                 guard !state.isInUse else {
                     return "Enabling superclass spy is not allowed after the mock's first stub or call. Enable it right after creating the mock, or first in createMock's closure."
@@ -440,6 +465,8 @@ public final class MockManager: Sendable {
             switch state.fallback {
             case .superclass:
                 return "Enabling the default implementation is not allowed with superclass spy enabled."
+            case .defaultValues:
+                return "Enabling the default implementation is not allowed with default values enabled."
             case .none, .defaultImplementation:
                 guard !state.isInUse else {
                     return "Enabling the default implementation is not allowed after the mock's first stub or call. Enable it right after creating the mock."
@@ -453,6 +480,28 @@ public final class MockManager: Sendable {
         }
     }
     
+    /// Makes unstubbed calls return a default value without reporting a failure, as a throwing member does too.
+    /// Allowed only before the mock's first stub or call.
+    public func enableDefaultValues() {
+        let error: String? = state.withLock { state in
+            switch state.fallback {
+            case .superclass:
+                return "Enabling default values is not allowed with superclass spy enabled."
+            case .defaultImplementation:
+                return "Enabling default values is not allowed with the default implementation enabled."
+            case .none, .defaultValues:
+                guard !state.isInUse else {
+                    return "Enabling default values is not allowed after the mock's first stub or call. Enable it right after creating the mock, or first in createMock's closure."
+                }
+                state.fallback = .defaultValues
+                return nil
+            }
+        }
+        if let error {
+            failAndCrash(error)
+        }
+    }
+
     /// An actor mock's `enableDefaultImplementation`. An actor mock never forwards to a default implementation:
     /// that would be another actor, and handing it a non-Sendable argument is a data race.
     public func refuseActorDefaultImplementation(fileID: String = #fileID, filePath: StaticString = #filePath, line: Int = #line, column: Int = #column) {
