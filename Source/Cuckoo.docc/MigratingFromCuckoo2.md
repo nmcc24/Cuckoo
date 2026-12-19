@@ -68,11 +68,15 @@ the mock of an `actor` protocol is an actor. Errors this brings to light are rac
 - An actor mock's `then` closures receive the mock itself, `isolated`, before the call's arguments:
   `then { mock, entry in … }`. Actor mocks have no default implementation; stub their members instead.
 
-Mocks and the `<Type>Stub` classes are `final`. Subclass the mocked class, not the mock, if a test needs its own
+Mocks are `final`. Subclass the mocked class, not the mock, if a test needs its own
 behaviour on top.
 
 ### API changes
 
+- The generated `<Type>Stub` classes are gone. Where a test passes `GreeterStub()` along, pass
+  `MockGreeter().withEnabledDefaultValues()`, whose unstubbed calls return default values without failing; where it
+  passes one to `enableDefaultImplementation(_:)`, call `enableDefaultValues()` instead. A class's stub had the
+  class's initializers, and so has its mock.
 - `MockManager.fail` is gone, with no replacement: failures go to the framework running the test, Swift Testing
   or XCTest. A test that expects Cuckoo to fail, such as one checking that a call isn't stubbed, wraps it in
   `withKnownIssue { … }` in Swift Testing or `XCTExpectFailure { … }` in XCTest, which only Apple platforms have.
@@ -146,8 +150,7 @@ behaviour on top.
   default value. Cuckoo 2 crashed the test process. A call still crashes when its return type has no default
   value: register one, as <doc:StubbingAndVerification> describes. A test that relied on a mock answering with
   defaults, without stubs, now fails: stub those calls with `any()`, or make the mock answer quietly with
-  `withEnabledDefaultImplementation(GreeterStub())`, which can't forward members with a variadic or `~Copyable`
-  parameter, or that take or return `Self`.
+  `MockGreeter().withEnabledDefaultValues()`.
 - Failures go to the framework running the test only: Swift Testing records an issue, XCTest an `XCTFail`.
   Cuckoo 2 reported each failure to both.
 - A failed `verify` leaves the calls it looked at unverified, so a later `verifyNoMoreInteractions` still reports
