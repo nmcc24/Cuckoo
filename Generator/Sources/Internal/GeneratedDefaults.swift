@@ -28,6 +28,9 @@ struct GeneratedDefaults: Sendable {
     private var values: [String: Value] = [:]
     /// Every type and typealias the sources declare, by qualified name: where a name is looked up.
     private var declaredTypes: Set<String> = []
+    /// The superclass of each mocked class, and the class each mocked protocol requires, by canonical qualified name,
+    /// where it's a mocked class: a mock subclassing it sees the types nested in it.
+    private var superclasses: [String: String] = [:]
     /// The mocked protocols and classes, by canonical qualified name: each has a mock next to it.
     private var mockedTypes: Set<String> = []
     /// The names a type of the sources may be qualified with: the Swift modules of the sources, where they're known,
@@ -59,6 +62,17 @@ struct GeneratedDefaults: Sendable {
         self.moduleNames = moduleNames
         let containers = files.flatMap(\.tokens).compactMap { $0 as? any ContainerToken }
         mockedTypes = Set(containers.map { canonical($0.fullyQualifiedName) })
+        let classes = Set(containers.filter(\.isClass).map { canonical($0.fullyQualifiedName) })
+        for container in containers {
+            let written = container.asProtocol?.superclass ?? (container as? ClassDeclaration)?.inheritedTypes.first
+            // A generic superclass's arguments don't change the types nested in it.
+            guard let base = written?.split(separator: "<").first.map({ String($0).filter { !$0.isWhitespace } }),
+                  !base.isEmpty else { continue }
+            let scope = (container.parent?.value as? any HasName)?.fullyQualifiedName ?? ""
+            if let resolved = resolve(base, from: scope), classes.contains(resolved) {
+                superclasses[canonical(container.fullyQualifiedName)] = resolved
+            }
+        }
         defaultMockedProtocols = Set(
             containers
                 .compactMap { $0 as? ProtocolDeclaration }
@@ -176,14 +190,23 @@ struct GeneratedDefaults: Sendable {
     }
 
     /// Whether `name`, a qualified name read from the top level, finds another declaration from inside `scope`: a
-    /// type of the sources, or a mocked type's mock, nested in one of the scopes and named as its first component.
+    /// type of the sources, or a mocked type's mock, nested in one of the scopes, or in a class one of them inherits
+    /// from, and named as its first component.
     private func isShadowed(_ name: String, from scope: String) -> Bool {
         guard let first = name.split(separator: ".").first.map(String.init) else { return false }
+        let declares = { (scope: String) in
+            let nested = scope + "." + first
+            return declaredTypes.contains(nested) || mockedTypes.contains(where: { Self.mockName(of: $0) == nested })
+        }
         var enclosing = canonical(scope).split(separator: ".").map(String.init)
         while !enclosing.isEmpty {
-            let nested = (enclosing + [first]).joined(separator: ".")
-            if declaredTypes.contains(nested) || mockedTypes.contains(where: { Self.mockName(of: $0) == nested }) {
-                return true
+            var current: String? = enclosing.joined(separator: ".")
+            var visited: Set<String> = []
+            while let type = current, visited.insert(type).inserted {
+                if declares(type) {
+                    return true
+                }
+                current = superclasses[type]
             }
             enclosing.removeLast()
         }

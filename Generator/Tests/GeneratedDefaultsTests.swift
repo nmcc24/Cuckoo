@@ -77,6 +77,61 @@ struct GeneratedDefaultsTests {
         #expect(try await defaults(in: source, options: "mockPrefix = \"Fake\"\nmockSuffix = \"Double\"") == [quiet("FakeEngineDouble")])
     }
 
+    /// A mock nested nearer to the calling mock under the module's naming hides the top-level one.
+    @Test
+    func aMockShadowedUnderTheModulesNamingIsLeftOut() async throws {
+        let source = """
+            protocol Engine {}
+            typealias Motor = Engine
+            enum Feature {
+                protocol Engine {}
+                protocol Car {
+                    func aliased() -> any Motor
+                }
+            }
+            """
+        #expect(try await defaults(in: source, options: "mockPrefix = \"\"\nmockSuffix = \"Fake\"").isEmpty)
+    }
+
+    /// A type nested in a superclass is found from its subclass's mock too, so it hides the top-level mock.
+    @Test
+    func aMockShadowedByASuperclassIsLeftOut() async throws {
+        let source = """
+            protocol Engine {}
+            class Base {
+                init() {}
+                struct MockEngine {}
+            }
+            class Workshop: Base {
+                func engine() -> any Engine { fatalError() }
+            }
+            protocol Garage: Base {
+                func engine() -> any Engine
+            }
+            class Shed {
+                init() {}
+                func engine() -> any Engine { fatalError() }
+            }
+            """
+        #expect(try await defaults(in: source) == [quiet("MockEngine")])
+    }
+
+    /// A backticked name loses its backticks in its mock's name, and keeps them where the result isn't an identifier.
+    @Test
+    func aBacktickedProtocolsMockIsNamedWithoutThem() async throws {
+        let source = """
+            protocol `Protocol` {}
+            protocol `my engine` {}
+            typealias Plain = `Protocol`
+            typealias Spaced = `my engine`
+            protocol Car {
+                func plain() -> any Plain
+                func spaced() -> any Spaced
+            }
+            """
+        #expect(try await defaults(in: source) == [quiet("MockProtocol"), quiet("`Mockmy engine`")])
+    }
+
     /// A protocol the module doesn't mock has no mock to return.
     @Test
     func anUnmockedProtocolGetsNone() async throws {

@@ -70,7 +70,7 @@ extension Method: Inheritable {
 }
 
 extension Method {
-    /// How the mock and the stub declare the method: `func name`, or `prefix func -` for a prefix operator.
+    /// How the mock declares the method: `func name`, or `prefix func -` for a prefix operator.
     var declaration: String {
         switch operatorFixity {
         case nil: "func \(escapeReservedKeywords(for: name))"
@@ -230,11 +230,6 @@ extension Method {
         )
     }
     
-    /// The type a stub asks `DefaultValueRegistry` for, as the stub's generic arguments name it; empty for no return type.
-    var defaultValueType: String {
-        returnType.map { $0.withoutAttributes(except: ["@MainActor", "@Sendable"]).genericArgumentSafe.description } ?? ""
-    }
-
     /// A generic method can't be stored as a closure, so the default implementation calls it on the existential, which
     /// erases the non-primary associated types. Where its parameters or its return type use one, the call goes through
     /// the opened existential instead, casting between the two types the generic initializer requires to be equal.

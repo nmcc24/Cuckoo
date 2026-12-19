@@ -25,7 +25,7 @@ struct GeneratorOptionsTests {
                 func derived()
             }
             """
-        // Each mock spells a member in its mock, stubbing proxy, verification proxy and stub: MockDerived repeats
+        // Each mock spells a member in itself, its stubbing proxy and its verification proxy: MockDerived repeats
         // Base's members, so `base()` is written twice as often as `derived()`.
         let output = try await generate(source: source)
         #expect(occurrences(of: "func base()", in: output) == 2 * occurrences(of: "func derived()", in: output))

@@ -467,7 +467,7 @@ final class Generator {
     }
 
     /// The container with a typealias for each type its parent's enclosing scopes declare, `Model = Feature.Model`
-    /// for a type nested in `Feature.Screen`: its mock and stub are declared in `extension Feature.Screen`, where
+    /// for a type nested in `Feature.Screen`: its mock is declared in `extension Feature.Screen`, where
     /// Swift finds `Screen`'s members but not `Feature`'s. A name a nearer scope or the type itself declares hides
     /// an outer one, as it does in the source; a generic scope's types can't be named without its arguments.
     /// - Parameters:
@@ -733,7 +733,7 @@ final class Generator {
 
     /// Binds every protocol that requires a superclass to it: a class declared in the sources that the protocol
     /// names, as `protocol P: Base` or `where Self: Base`, directly or through another protocol, or `NSObject` for
-    /// an `NSObjectProtocol`. The protocol's mock and stub then subclass it.
+    /// an `NSObjectProtocol`. The protocol's mock then subclasses it.
     /// A generic class's arguments are qualified from the scope of the protocol that wrote them: merging inheritance
     /// leaves each protocol's `inheritedTypes` as it declared them.
     private static func bindingSuperclasses(_ filesRepresentation: [FileRepresentation], names: TypeNames, nominalTypes: Set<String>) -> [FileRepresentation] {

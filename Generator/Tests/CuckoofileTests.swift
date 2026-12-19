@@ -107,6 +107,19 @@ struct CuckoofileTests {
         #expect(module.options.mockNaming.mockName(of: "Service") == "ServiceMock")
     }
 
+    /// No generated type is named `<Type>Stub` any more, so mocks may be.
+    @Test
+    func mockSuffixStubWithoutPrefixIsAllowed() throws {
+        let module = try #require(try parse("""
+            [modules.App]
+            output = "Mocks.swift"
+            [modules.App.options]
+            mockPrefix = ""
+            mockSuffix = "Stub"
+            """)["App"])
+        #expect(module.options.mockNaming.mockName(of: "Service") == "ServiceStub")
+    }
+
     @Test(arguments: [
         ("\"\"", "\"\"", "can't both be empty"),
         ("\"Mock-\"", "\"\"", "letters, digits and underscores"),

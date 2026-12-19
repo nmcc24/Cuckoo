@@ -2,7 +2,7 @@ protocol ContainerToken: Token, HasAttributes, HasAccessibility, HasName, HasGen
     var outerScopeTypealiases: [OuterScopeTypealias] { get }
 }
 
-/// A typealias a mock and its stub declare for a type of an outer scope, `Model = Feature.Model`, under the `#if`
+/// A typealias a mock declares for a type of an outer scope, `Model = Feature.Model`, under the `#if`
 /// conditions the type is declared in.
 struct OuterScopeTypealias: Sendable {
     let declaration: String

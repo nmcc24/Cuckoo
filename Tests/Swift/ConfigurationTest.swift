@@ -213,12 +213,15 @@ struct CuckooTraitTests {
         #expect(log.all.count == 1)
     }
 
-    /// The generated `…Stub` returns default values too, so as a default implementation it gets the mock's, sync
-    /// and async, as an unstubbed call does.
+    /// A default implementation that looks up default values gets the mock's, sync and async, as an unstubbed call
+    /// does. This one is created outside the trait's scope, so it has none of its own.
     @Test
     func aDefaultImplementationGetsTheDefaultsTheMockWasCreatedWith() async {
         let mock = MockTestedProtocol()
-        mock.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
+        let implementation = CuckooConfiguration.scoped.withValue(CuckooConfiguration()) {
+            MockTestedProtocol().withEnabledDefaultValues()
+        }
+        mock.enableDefaultImplementation(implementation)
 
         let (count, asyncCount) = await Task.detached {
             (mock.count(characters: "a"), await mock.asyncProperty)
