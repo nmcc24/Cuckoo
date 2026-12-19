@@ -80,8 +80,8 @@ struct MethodParameter: Token {
     }
 
     /// A non-escaping `@isolated(any)` closure, which `withoutActuallyEscaping` can't take (Swift 6.3 says it's
-    /// unimplemented, and Swift 6.4 crashes): the mock records a `Cuckoo.IsolatedAnyClosureArgument` placeholder,
-    /// and passes the closure itself to a `then` closure.
+    /// unimplemented, and Swift 6.4 crashes, https://github.com/swiftlang/swift/issues/95725): the mock records a
+    /// `Cuckoo.IsolatedAnyClosureArgument` placeholder, and passes the closure itself to a `then` closure.
     var isIsolatedAnyClosure: Bool {
         isNonEscapingClosure && type.containsAttribute(named: "@isolated(any)")
     }

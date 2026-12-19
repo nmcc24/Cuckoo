@@ -37,7 +37,8 @@
   mock has one of the three at most.
 - A non-escaping `@isolated(any)` closure parameter is recorded as an `IsolatedAnyClosureArgument` placeholder,
   which `any()` matches, and a `then` closure receives the closure itself. Swift can't make such a closure escaping
-  (6.3 reports it unimplemented, and 6.4 crashes), so a protocol or class with one broke the build of its mocks.
+  (6.3 reports it unimplemented, and 6.4 crashes: https://github.com/swiftlang/swift/issues/95725), so a protocol or
+  class with one broke the build of its mocks.
 
 ### Fixed
 - In an Xcode project, the build plugin no longer has code for a test target's dependencies, which Xcode never
