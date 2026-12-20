@@ -109,6 +109,7 @@ enum TypeErasureBuilder {
             execution: String? = nil,
             hasTypedThrows: Bool = false,
             isRethrowing: Bool = false,
+            isMutatingAtRunTime: Bool = false,
             hasUnadaptableClosure: Bool = false,
             crossesDefaultIsolation: Bool = false
         ) -> String? {
@@ -135,6 +136,9 @@ enum TypeErasureBuilder {
             }
             if isRethrowing {
                 return "it rethrows, which a stored closure can't"
+            }
+            if isMutatingAtRunTime {
+                return "it's mutating, and the eraser calls it on a copy of the default implementation when it runs"
             }
             if hasUnadaptableClosure {
                 return "it takes a closure over an associated type that can't be passed on"
@@ -290,21 +294,26 @@ enum TypeErasureBuilder {
             accessors.append("    get \(getterEffects){ return \(tryAwait)cuckooReference().\(property.name) }")
         }
         guard !property.isReadOnly else { return accessors }
+        let openedType = property.type.replaceTypes(named: erased, with: { ProtocolDeclaration.openedTypeName($0, in: generic) })
+        let newValue = openedType.map { "newValue as! \(castType($0))" } ?? "newValue"
         accessors.append("    set {")
-        if let openedType = property.type.replaceTypes(named: erased, with: { ProtocolDeclaration.openedTypeName($0, in: generic) }) {
-            accessors.append("        \(opened) -> any \(context.protocolName)\(context.primaryArguments) {")
-            accessors.append("            var opened = opened")
-            accessors.append("            opened.\(property.name) = newValue as! \(castType(openedType))")
-            accessors.append("            return opened")
-            accessors.append("        }")
-            accessors.append("        cuckooStore(openExistential(cuckooReference()))")
-        } else {
-            accessors.append("        var reference = cuckooReference()")
-            accessors.append("        reference.\(property.name) = newValue")
-            accessors.append("        cuckooStore(reference)")
-        }
+        accessors.append(contentsOf: storingSetter(assigning: "opened.\(property.name) = \(newValue)", context).map { "    \($0)" })
         accessors.append("    }")
         return accessors
+    }
+
+    /// A setter's body that sets a copy of the default implementation, opened as `opened`, and stores it back. The
+    /// copy is opened `inout`, so a `nonmutating` setter leaves no variable that's never mutated.
+    private static func storingSetter(assigning assignment: String, _ context: Context) -> [String] {
+        let generic = GeneratedNames.staticGenericParameter
+        return [
+            "    func openExistential<\(generic): \(context.protocolName)\(context.primaryArguments)>(_ opened: inout \(generic)) {",
+            "        \(assignment)",
+            "    }",
+            "    var reference = cuckooReference()",
+            "    openExistential(&reference)",
+            "    cuckooStore(reference)",
+        ]
     }
 
     /// The manager call that stands in for forwarding `member`: it records a failure on the mock's manager and returns
@@ -332,6 +341,7 @@ enum TypeErasureBuilder {
             // A member forwarded through the reference calls the opened default implementation directly, which can
             // rethrow.
             isRethrowing: !forwardsThroughReference(method) && method.signature.throwType?.isRethrowing == true,
+            isMutatingAtRunTime: forwardsThroughReference(method) && method.isMutating,
             hasUnadaptableClosure: method.signature.parameters.contains { $0.isUnadaptableClosure(named: method.erasedTypeNames) },
             // With a default isolation, forwarding a generic async rethrowing member, or an async member with a typed
             // throw, sends its arguments across isolations, which Swift rejects.
@@ -415,16 +425,9 @@ enum TypeErasureBuilder {
                 declaration.append("        \(unforwardable) as Void")
             } else if isGeneric && getter.usesNonPrimaryAssociatedTypes {
                 // Set on the opened value, which is stored back, as a non-generic subscript's setter sets the box's.
-                declaration.append("        func openExistential<\(generic): \(context.protocolName)\(context.primaryArguments)>(_ opened: \(generic)) -> any \(context.protocolName)\(context.primaryArguments) {")
-                declaration.append("            var opened = opened")
-                declaration.append("            opened[\(castArguments)] = \(castNewValue)")
-                declaration.append("            return opened")
-                declaration.append("        }")
-                declaration.append("        cuckooStore(openExistential(cuckooReference()))")
+                declaration.append(contentsOf: storingSetter(assigning: "opened[\(castArguments)] = \(castNewValue)", context).map { "    \($0)" })
             } else if isGeneric {
-                declaration.append("        var reference = cuckooReference()")
-                declaration.append("        reference[\(forwardingCall)] = newValue")
-                declaration.append("        cuckooStore(reference)")
+                declaration.append(contentsOf: storingSetter(assigning: "opened[\(forwardingCall)] = newValue", context).map { "    \($0)" })
             } else {
                 declaration.append("        var cuckooNewValue = newValue")
                 declaration.append("        _subscript_setter_storage$$\(number)(\(getter.parameterNames)\(newValueSeparator)&cuckooNewValue)")
@@ -543,7 +546,9 @@ enum TypeErasureBuilder {
         } else if throughReference && method.usesNonPrimaryAssociatedTypes {
             // A `sending` argument is passed in rather than captured: a captured value can't be sent on.
             let sendingDeclarations = method.sendingParameterDeclarations.map { ", \($0)" }.joined()
-            declaration.append("    func openExistential<\(generic): \(context.protocolName)\(context.primaryArguments)>(_ opened: \(generic)\(sendingDeclarations))\(effects) -> \(returnType) {")
+            // A typed throw stays typed, so the member can rethrow it as is.
+            let openedEffects = (method.isAsync ? " async" : "") + (method.signature.throwType.map { $0.isTyped ? " \($0)" : " throws" } ?? "")
+            declaration.append("    func openExistential<\(generic): \(context.protocolName)\(context.primaryArguments)>(_ opened: \(generic)\(sendingDeclarations))\(openedEffects) -> \(returnType) {")
             declaration.append("        return \(tryAwait)opened.\(method.name)\(method.staticGenericCall)")
             declaration.append("    }")
             let sendingNames = method.sendingParameterNames.map { ", \($0)" }.joined()

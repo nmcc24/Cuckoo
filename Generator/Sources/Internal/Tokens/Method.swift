@@ -19,6 +19,8 @@ struct Method: Token, HasAttributes, HasAccessibility, HasName {
     var recordedName: String?
     /// A `static` or `class` member, recorded by the mock type's static manager.
     var isStatic = false
+    /// A `mutating` requirement, which changes a value-type conformer.
+    var isMutating = false
     /// Whether a parameter or the result names `Self`; see ``Token/resolvingSelf()``.
     var mentionsSelf = false
     /// What a subscript's accessor forwards to instead of a method call: `super[...]` and the default implementation's.

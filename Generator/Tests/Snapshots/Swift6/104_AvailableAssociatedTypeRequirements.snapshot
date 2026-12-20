@@ -14,9 +14,6 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
 
     nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
 
-    #if hasAttribute(diagnose)
-    @diagnose(DeprecatedDeclaration, as: ignored)
-    #endif
     nonisolated final class __DefaultImplCaller: Converting, Sendable {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooReference: @Sendable () -> any Converting
@@ -31,12 +28,12 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
                 return openExistential(cuckooReference())
             }
             set {
-                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: _CUCKOO$$GENERIC) -> any Converting {
-                    var opened = opened
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: inout _CUCKOO$$GENERIC) {
                     opened.latest = newValue as! _CUCKOO$$GENERIC.Output
-                    return opened
                 }
-                cuckooStore(openExistential(cuckooReference()))
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 
@@ -49,8 +46,11 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
                 return cuckooReference().count
             }
             set {
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: inout _CUCKOO$$GENERIC) {
+                    opened.count = newValue
+                }
                 var reference = cuckooReference()
-                reference.count = newValue
+                openExistential(&reference)
                 cuckooStore(reference)
             }
         }
@@ -64,12 +64,12 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
                 return openExistential(cuckooReference())
             }
             set {
-                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: _CUCKOO$$GENERIC) -> any Converting {
-                    var opened = opened
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: inout _CUCKOO$$GENERIC) {
                     opened.implicitOutput = newValue as! _CUCKOO$$GENERIC.Output?
-                    return opened
                 }
-                cuckooStore(openExistential(cuckooReference()))
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 
@@ -77,6 +77,24 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
         var name: String {
             get async throws(Failure) {
                 return try await cuckooReference().name
+            }
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        var maybe: Output? {
+            get {
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: _CUCKOO$$GENERIC) -> Output? {
+                    return opened.maybe as! Output?
+                }
+                return openExistential(cuckooReference())
+            }
+            set {
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: inout _CUCKOO$$GENERIC) {
+                    opened.maybe = newValue as! _CUCKOO$$GENERIC.Output?
+                }
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 
@@ -89,12 +107,12 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
                 return openExistential(cuckooReference())
             }
             set {
-                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: _CUCKOO$$GENERIC) -> any Converting {
-                    var opened = opened
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: inout _CUCKOO$$GENERIC) {
                     opened[p0] = newValue as! _CUCKOO$$GENERIC.Output
-                    return opened
                 }
-                cuckooStore(openExistential(cuckooReference()))
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 
@@ -102,6 +120,24 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
         subscript(key p0: String) -> Int {
             get {
                 return cuckooReference() [key: p0]
+            }
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        subscript(maybe p0: Int) -> Output? {
+            get {
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: _CUCKOO$$GENERIC) -> Output? {
+                    return opened[maybe: p0] as! Output?
+                }
+                return openExistential(cuckooReference())
+            }
+            set {
+                func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: inout _CUCKOO$$GENERIC) {
+                    opened[maybe: p0] = newValue as! _CUCKOO$$GENERIC.Output?
+                }
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 
@@ -116,10 +152,7 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
                 box.value = $0 as! _CUCKOO$$GENERIC
             }
 
-            _storage$6$legacy = {
-                box.value.legacy()
-            }
-            _storage$7$plain = {
+            _storage$8$plain = {
                 box.value.plain()
             }
         }
@@ -157,15 +190,22 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
             return try cuckooReference().perform(p0)
         }
 
-        private let _storage$6$legacy: @Sendable () -> Int
-        @available(*, deprecated, message: "use convert(_:using:)")
-        func legacy() -> Int {
-            return _storage$6$legacy()
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        func load(_ p0: Input) throws(Failure) -> Output {
+            func openExistential<_CUCKOO$$GENERIC: Converting>(_ opened: _CUCKOO$$GENERIC) throws(Failure) -> Output {
+                return try opened.load(p0 as! _CUCKOO$$GENERIC.Input) as! Output
+            }
+            return try openExistential(cuckooReference())
         }
 
-        private let _storage$7$plain: @Sendable () -> Int
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        func bump() {
+            return cuckooManager.unforwardableDefaultImplementationCall("bump()", reason: "it's mutating, and the eraser calls it on a copy of the default implementation when it runs")
+        }
+
+        private let _storage$8$plain: @Sendable () -> Int
         func plain() -> Int {
-            return _storage$7$plain()
+            return _storage$8$plain()
         }
 
         @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
@@ -281,6 +321,31 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
     }
 
     @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    var maybe: Output? {
+        get {
+            return cuckooManager.getter(
+                "maybe",
+                invoke: { (implementation: (()) -> Output?) in
+                    implementation(())
+                },
+                superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+                defaultCall: cuckooDefaultImplementation.value.maybe
+            )
+        }
+        set {
+            cuckooManager.setter(
+                "maybe",
+                value: newValue,
+                invoke: { (implementation: (Output?) -> Void, value) in
+                    implementation(value)
+                },
+                superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+                defaultCall: cuckooDefaultImplementation.value.maybe = newValue
+            )
+        }
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convert(_ p0: Input, using p1: @escaping @Sendable (Input) async throws -> sending Output?) async throws -> Output {
         return try await cuckooManager.callThrows(
             "convert(_ p0: Input, using p1: @escaping @Sendable (Input) async throws -> sending Output?) async throws -> Output",
@@ -364,17 +429,36 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
         })
     }
 
-    @available(*, deprecated, message: "use convert(_:using:)")
-    func legacy() -> Int {
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    func load(_ p0: Input) throws(Failure) -> Output {
+        return try cuckooManager.callThrows(
+            "load(_ p0: Input) throws(Failure) -> Output",
+            parameters: (p0),
+            escapingParameters: (p0),
+            errorType: (Failure).self,
+            invoke: { (implementation: ((Input)) throws -> Output, arguments) throws(Failure) in
+                do {
+                    return try implementation(arguments)
+                } catch {
+                    throw Cuckoo.MockManager.typedError(error, as: (Failure).self, member: "load(_ p0: Input) throws(Failure) -> Output")
+                }
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: cuckooDefaultImplementation.value.load(p0)
+        )
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    func bump() {
         return cuckooManager.call(
-            "legacy() -> Int",
+            "bump()",
             parameters: (),
             escapingParameters: (),
-            invoke: { (implementation: (()) -> Int, arguments) in
+            invoke: { (implementation: (()) -> Void, arguments) in
                 implementation(arguments)
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
-            defaultCall: cuckooDefaultImplementation.value.legacy()
+            defaultCall: cuckooDefaultImplementation.value.bump()
         )
     }
 
@@ -449,6 +533,34 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
         }
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    subscript(maybe p0: Int) -> Output? {
+        get {
+            return cuckooManager.call(
+                "subscript(maybe p0: Int) -> Output?#get",
+                parameters: (p0),
+                escapingParameters: (p0),
+                invoke: { (implementation: ((Int)) -> Output?, arguments) in
+                    implementation(arguments)
+                },
+                superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+                defaultCall: cuckooDefaultImplementation.value[maybe: p0]
+            )
+        }
+        set(p1) {
+            return cuckooManager.call(
+                "subscript(maybe p0: Int) -> Output?#set",
+                parameters: (p0, p1),
+                escapingParameters: (p0, p1),
+                invoke: { (implementation: ((Int, Output?)) -> Void, arguments) in
+                    implementation(arguments)
+                },
+                superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+                defaultCall: cuckooDefaultImplementation.value[maybe: p0] = p1
+            )
+        }
+    }
+
     nonisolated struct __StubbingProxy_Converting: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
@@ -477,6 +589,11 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
         @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         var name: Cuckoo.ProtocolToBeStubbedThrowingProperty<MockConverting, String, Failure, nonisolated(nonsending) (()) async throws -> String, Cuckoo.StubSharing.Confined> {
             return .init(manager: cuckooManager, name: "name")
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        var maybe: Cuckoo.ProtocolToBeStubbedOptionalProperty<MockConverting, Output, (()) -> Output?, (Output?) -> Void, Cuckoo.StubSharing.Confined> {
+            return .init(manager: cuckooManager, name: "maybe")
         }
 
         @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
@@ -536,11 +653,22 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
             ))
         }
 
-        @available(*, deprecated, message: "use convert(_:using:)")
-        func legacy() -> Cuckoo.ProtocolStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        func load<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubThrowingFunction<(Input), Output, Failure, ((Input)) throws -> Output, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Input {
+            let matchers: [Cuckoo.ParameterMatcher<(Input)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockConverting.self,
+                method: "load(_ p0: Input) throws(Failure) -> Output",
+                parameterMatchers: matchers
+            ))
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        func bump() -> Cuckoo.ProtocolStubNoReturnFunction<(), (()) -> Void, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockConverting.self,
-                method: "legacy() -> Int",
+                method: "bump()",
                 parameterMatchers: matchers
             ))
         }
@@ -608,6 +736,41 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
                 ))
             }
         }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        subscript <__M1: Cuckoo._Matchable>(maybe p0: __M1) -> __Subscript3 where __M1.MatchedType == Int {
+            let matchers: [Cuckoo.ParameterMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(cuckooManager: cuckooManager, matchers: matchers)
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        nonisolated struct __Subscript3 {
+            fileprivate let cuckooManager: Cuckoo.MockManager
+            fileprivate let matchers: [Cuckoo.ParameterMatcher<(Int)>]
+
+            var get: Cuckoo.ProtocolStubFunction<(Int), Output?, ((Int)) -> Output?, Cuckoo.StubSharing.Confined> {
+                return .init(stub: cuckooManager.createStub(for: MockConverting.self,
+                    method: "subscript(maybe p0: Int) -> Output?#get",
+                    parameterMatchers: matchers
+                ))
+            }
+
+            func set<__M2: Cuckoo._OptionalMatchable>(_ p1: __M2) -> Cuckoo.ProtocolStubNoReturnFunction<(Int, Output?), ((Int, Output?)) -> Void, Cuckoo.StubSharing.Confined> where __M2.OptionalMatchedType == Output {
+                let matchers: [Cuckoo.ParameterMatcher<(Int, Output?)>] = self.matchers.map { matcher in
+                    Cuckoo.ParameterMatcher {
+                        matcher.matches($0.0)
+                    }
+                } + [Cuckoo.__cuckooWrap(matchable: p1) {
+                        $0.1
+                    }]
+                return .init(stub: cuckooManager.createStub(for: MockConverting.self,
+                    method: "subscript(maybe p0: Int) -> Output?#set",
+                    parameterMatchers: matchers
+                ))
+            }
+        }
     }
 
     nonisolated struct __VerificationProxy_Converting: Cuckoo.VerificationProxy {
@@ -642,6 +805,11 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
         @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         var name: Cuckoo.VerifyReadOnlyProperty<String> {
             return .init(manager: cuckooManager, name: "name", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        var maybe: Cuckoo.VerifyOptionalProperty<Output> {
+            return .init(manager: cuckooManager, name: "maybe", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
         }
 
         @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
@@ -716,12 +884,26 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
             )
         }
 
-        @available(*, deprecated, message: "use convert(_:using:)")
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         @discardableResult
-        func legacy() -> Cuckoo.VerifiedCall<(), Int> {
+        func load<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Input), Output> where __M1.MatchedType == Input {
+            let matchers: [Cuckoo.ParameterMatcher<(Input)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return cuckooManager.verify(
+                "load(_ p0: Input) throws(Failure) -> Output",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        @discardableResult
+        func bump() -> Cuckoo.VerifiedCall<(), Void> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
-                "legacy() -> Int",
+                "bump()",
                 callMatcher: cuckooCallMatcher,
                 parameterMatchers: matchers,
                 sourceLocation: cuckooSourceLocation
@@ -801,6 +983,49 @@ nonisolated final class MockConverting<Input, Output>: Converting, nonisolated C
             func get() -> Cuckoo.VerifiedCall<(String), Int> {
                 return cuckooManager.verify(
                     "subscript(key p0: String) -> Int#get",
+                    callMatcher: cuckooCallMatcher,
+                    parameterMatchers: matchers,
+                    sourceLocation: cuckooSourceLocation
+                )
+            }
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        subscript <__M1: Cuckoo._Matchable>(maybe p0: __M1) -> __Subscript3 where __M1.MatchedType == Int {
+            let matchers: [Cuckoo.ParameterMatcher<(Int)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0
+                }]
+            return .init(cuckooManager: cuckooManager, cuckooCallMatcher: cuckooCallMatcher, cuckooSourceLocation: cuckooSourceLocation, matchers: matchers)
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        nonisolated struct __Subscript3 {
+            fileprivate let cuckooManager: Cuckoo.MockManager
+            fileprivate let cuckooCallMatcher: Cuckoo.CallMatcher
+            fileprivate let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
+            fileprivate let matchers: [Cuckoo.ParameterMatcher<(Int)>]
+
+            @discardableResult
+            func get() -> Cuckoo.VerifiedCall<(Int), Output?> {
+                return cuckooManager.verify(
+                    "subscript(maybe p0: Int) -> Output?#get",
+                    callMatcher: cuckooCallMatcher,
+                    parameterMatchers: matchers,
+                    sourceLocation: cuckooSourceLocation
+                )
+            }
+
+            @discardableResult
+            func set<__M2: Cuckoo._OptionalMatchable>(_ p1: __M2) -> Cuckoo.VerifiedCall<(Int, Output?), Void> where __M2.OptionalMatchedType == Output {
+                let matchers: [Cuckoo.ParameterMatcher<(Int, Output?)>] = self.matchers.map { matcher in
+                    Cuckoo.ParameterMatcher {
+                        matcher.matches($0.0)
+                    }
+                } + [Cuckoo.__cuckooWrap(matchable: p1) {
+                        $0.1
+                    }]
+                return cuckooManager.verify(
+                    "subscript(maybe p0: Int) -> Output?#set",
                     callMatcher: cuckooCallMatcher,
                     parameterMatchers: matchers,
                     sourceLocation: cuckooSourceLocation
