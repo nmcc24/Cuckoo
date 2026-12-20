@@ -184,7 +184,7 @@ struct StubDefaultTest {
             #expect(MockWorkbench().withEnabledDefaultValues().part() is MockPart)
         }
         #expect(log.all.count == 4)
-        #expect(log.all.allSatisfy { $0.contains("the mock's default values have none injected for") })
+        #expect(log.all.allSatisfy { $0.contains("The mock's default values have none injected for") })
 
         var configuration = log.configuration
         configuration.defaultValues.register(for: (any Part).self) { NamedPart(name: "registered") }

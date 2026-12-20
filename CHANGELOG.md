@@ -40,10 +40,10 @@
 ### Added
 - `Mock.enableDefaultValues()` and `withEnabledDefaultValues()`, and `MockBuilder.enableDefaultValues()` for
   `createMock`: a mock whose unstubbed calls return the injected default values without a failure, a throwing
-  member's included.
-  `StaticMock.enableDefaultValues()` does the same for a mock type's static members, in the current test.
-  Like the superclass spy and the default implementation, it's enabled before the mock's first stub or call, and a
-  mock has one of the three at most.
+  member's included. Like the superclass spy and the default implementation, it's enabled before the mock's first
+  stub or call, and a mock has one of the three at most.
+- `StaticMock.enableDefaultValues()`: the same for a mock type's static members, in the current test, enabled before
+  the test's first static stub or call of the type. Neither it nor an instance's switch turns on the other.
 - A non-escaping `@isolated(any)` closure parameter is recorded as an `IsolatedAnyClosureArgument` placeholder,
   which `any()` matches, and a `then` closure receives the closure itself. Swift can't make such a closure escaping
   (6.3 reports it unimplemented, and 6.4 crashes: https://github.com/swiftlang/swift/issues/95725), so a protocol or

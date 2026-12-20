@@ -65,7 +65,8 @@ public extension Mock {
     /// one to pass along. A member that throws returns the default too. `Void` needs none. A call whose type has none
     /// injected fails as a plain mock's unstubbed call does: it's reported, then throws
     /// ``CuckooError/unstubbedCall(method:)`` where the member can, or returns the value Cuckoo guesses so the test
-    /// goes on. Static members have their own switch, ``StaticMock/enableDefaultValues()``.
+    /// goes on, and stops the test if there's no guess either. A tuple, an optional or a collection is injected as its
+    /// own type. Static members have their own switch, ``StaticMock/enableDefaultValues()``.
     ///
     /// Enable it before the mock's first stub or call. A mock has default values, a default implementation or a
     /// superclass spy, one at most.

@@ -264,7 +264,7 @@ only to pass along:
 ```swift
 @Test(.cuckoo(defaultValues: {
     var values = DefaultValues()
-    values.register(Greeting?.none)
+    values.register("Hello")
     return values
 }()))
 func showsTheWelcome() {
@@ -274,7 +274,9 @@ func showsTheWelcome() {
 ```
 
 The mock still records its calls, and its stubs still answer the calls they match. A member that throws returns its
-default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. `Void` needs no value.
+default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. `Void` needs no value. A value is found by
+the exact type the member returns, so a tuple, an optional or a collection is injected as its own type, such as
+`(Int, String).self` or `String?.self`, not through its elements.
 
 Only an injected value is returned silently, through the trait, ``CuckooConfiguration/defaultValues`` or
 ``DefaultValueRegistry``. A value Cuckoo guesses, such as `0`, `""`, `nil` or a new mock, could be what the real code

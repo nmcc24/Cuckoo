@@ -78,6 +78,34 @@ struct StaticMemberTests {
         #expect(quiet.build() == 0)
     }
 
+    /// An instance's switch doesn't quiet the type's static members either.
+    @Test
+    func anInstancesDefaultValuesLeaveStaticMembersUnquiet() {
+        let quiet = MockStaticFactory().withEnabledDefaultValues()
+        #expect(quiet.build() == 0)
+        withKnownIssue {
+            _ = MockStaticFactory.count
+        }
+    }
+
+    /// For a type nothing injected, the type's static default values fail as a plain call does, then return the
+    /// guess.
+    @Test
+    func staticDefaultValuesOfATypeNothingInjectedFail() {
+        let log = Locked<[String]>([])
+        var configuration = CuckooConfiguration(failureHandler: { failure in log.withLock { $0.append(failure.message) } })
+        configuration.defaultValues = DefaultValues()
+        let count = CuckooConfiguration.$current.withValue(configuration) {
+            withStaticStubs {
+                MockStaticFactory.enableDefaultValues()
+                return MockStaticFactory.count
+            }
+        }
+        #expect(count == 0)
+        #expect(log.withLock { $0 }.count == 1)
+        #expect(log.withLock { $0 }.first?.contains("The mock's default values have none injected for Int.") == true)
+    }
+
     /// Another test's static members fail as unstubbed: default values belong to the test that enabled them.
     @Test
     func staticDefaultValuesStayInTheirTest() {
