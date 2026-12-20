@@ -12,6 +12,9 @@ struct ModuleQualification: Sendable {
     private let namesByModule: [String: Set<String>]
     /// The modules each module's files import.
     private let importsByModule: [String: Set<String>]
+    /// The names a module reads as another module's type, each with the module meant, by the module whose text
+    /// names them and the module reading it: only for a module that sees the other through its imports.
+    private let misread: [Pair: [String: String]]
     /// The names each scope of the sources declares, by its qualified name: a scope's own names hide a module's.
     private let nestedNames: [String: Set<String>]
     /// The modules whose name isn't an identifier, which can't select a type's module: an Xcode target's name can
@@ -50,6 +53,26 @@ struct ModuleQualification: Sendable {
         let namesByModule = self.namesByModule
         let unwritable = Set(namesByModule.keys.filter { !Self.isIdentifier($0) })
         unwritableModules = unwritable
+        // The modules each module sees through its imports, theirs included.
+        let visible = imports.keys.reduce(into: [String: Set<String>]()) { visible, module in
+            var seen: Set<String> = []
+            var pending = Array(imports[module] ?? [])
+            while let next = pending.popLast() {
+                guard seen.insert(next).inserted else { continue }
+                pending += imports[next] ?? []
+            }
+            visible[module] = seen
+        }
+        var misread: [Pair: [String: String]] = [:]
+        for (child, seen) in visible {
+            for module in seen where imports[module] != nil && module != child {
+                let names = Self.misreadNames(from: module, in: child, namesByModule: namesByModule, imports: imports, visible: visible, unwritable: unwritable)
+                if !names.isEmpty {
+                    misread[Pair(module: module, child: child)] = names
+                }
+            }
+        }
+        self.misread = misread
         warnings = unwritable.sorted().compactMap { module in
             let shared = (namesByModule[module] ?? []).filter { name in
                 namesByModule.contains { $0.key != module && $0.value.contains(name) }
@@ -64,12 +87,24 @@ struct ModuleQualification: Sendable {
         moduleByDeclaration[qualifiedName]
     }
 
+    private struct Pair: Hashable, Sendable {
+        let module: String
+        let child: String
+    }
+
     /// The names that `child`'s module reads as another type than `module`'s text means, each with the module
-    /// that declares the meant type: `module` itself, or else the one module it imports that declares the name.
-    /// `child` reads it otherwise where it declares the name too, or another of its imports does.
-    private func misreadNames(from module: String, in child: String) -> [String: String] {
-        guard module != child else { return [:] }
-        let childImports = importsByModule[child] ?? []
+    /// that declares the meant type: `module` itself, or else the one module it sees through its imports that
+    /// does, as a parent protocol's in `Kit` that `module` refines. `child` reads it otherwise where it declares
+    /// the name too, or another of its imports does.
+    private static func misreadNames(
+        from module: String,
+        in child: String,
+        namesByModule: [String: Set<String>],
+        imports: [String: Set<String>],
+        visible: [String: Set<String>],
+        unwritable: Set<String>
+    ) -> [String: String] {
+        let childImports = imports[child] ?? []
         let candidates = (namesByModule[child] ?? []).union(childImports.flatMap { namesByModule[$0] ?? [] })
         var result: [String: String] = [:]
         for name in candidates {
@@ -77,11 +112,11 @@ struct ModuleQualification: Sendable {
             if namesByModule[module]?.contains(name) == true {
                 declaring = module
             } else {
-                let importing = (importsByModule[module] ?? []).filter { namesByModule[$0]?.contains(name) == true }
-                guard importing.count == 1, let only = importing.first else { continue }
+                let seen = (visible[module] ?? []).filter { namesByModule[$0]?.contains(name) == true }
+                guard seen.count == 1, let only = seen.first else { continue }
                 declaring = only
             }
-            guard declaring != child, !unwritableModules.contains(declaring) else { continue }
+            guard declaring != child, !unwritable.contains(declaring) else { continue }
             let readsOtherwise = namesByModule[child]?.contains(name) == true
                 || childImports.contains { $0 != declaring && namesByModule[$0]?.contains(name) == true }
             if readsOtherwise {
@@ -98,37 +133,43 @@ struct ModuleQualification: Sendable {
     ///   - shadowed: the names the inheriting type sees from elsewhere, as its parents' associated types.
     func qualifying(_ parent: any Token, in childModule: String, shadowing shadowed: Set<String>) -> any Token {
         guard let container = parent as? any ContainerToken else { return parent }
-        // The names a module's text would read wrongly in the child's file, by the module whose text it is.
-        var cache: [String: [String: String]] = [:]
-        func names(for scope: String?) -> [String: String] {
-            guard let scope, let module = module(of: scope) else { return [:] }
-            if let cached = cache[scope] { return cached }
-            var misread = misreadNames(from: module, in: childModule)
-            // A name the declaring scope, or one enclosing it, declares means that type.
-            var components = scope.split(separator: ".").map(String.init)
-            while !components.isEmpty {
-                for name in nestedNames[components.joined(separator: ".")] ?? [] { misread[name] = nil }
-                components.removeLast()
-            }
-            for name in shadowed { misread[name] = nil }
-            cache[scope] = misread
-            return misread
-        }
-        let ownNames = names(for: container.fullyQualifiedName)
-        let members = container.members.map { member -> any Token in
-            let scope = (member.parent?.value as? any HasName)?.fullyQualifiedName ?? container.fullyQualifiedName
-            let qualifier = Qualifier(names: names(for: scope))
-            return qualifier.isEmpty ? member : qualifier.qualifying(member)
-        }
-        let qualifier = Qualifier(names: ownNames)
-        var qualified: any ContainerToken = container.replacing(members: members)
+        let qualifier = Qualifier(names: misreadNames(in: container.fullyQualifiedName, by: childModule, shadowing: shadowed))
+        var qualified: any ContainerToken = container.replacing(
+            members: qualifying(container.members, in: childModule, shadowing: shadowed, scope: container.fullyQualifiedName)
+        )
         if !qualifier.isEmpty, var protocolDeclaration = qualified as? ProtocolDeclaration {
             protocolDeclaration.associatedTypes = protocolDeclaration.associatedTypes.map(qualifier.qualifying)
             protocolDeclaration.primaryAssociatedTypes = protocolDeclaration.primaryAssociatedTypes.map(qualifier.qualifying)
             protocolDeclaration.genericRequirements = protocolDeclaration.genericRequirements.map { qualifier.constraint($0, shadowing: []) }
+            protocolDeclaration.whereRequirements = protocolDeclaration.whereRequirements.map { qualifier.constraint($0, shadowing: []) }
             qualified = protocolDeclaration
         }
         return qualified
+    }
+
+    /// `members` as a type of `childModule` inherits them, each read from the scope that declares it, or else from
+    /// `scope`: also the members a superclass hides a requirement with, which are compared with the requirement.
+    func qualifying(_ members: [any Token], in childModule: String, shadowing shadowed: Set<String>, scope: String? = nil) -> [any Token] {
+        var cache: [String: Qualifier] = [:]
+        return members.map { member in
+            guard let declaring = (member.parent?.value as? any HasName)?.fullyQualifiedName ?? scope else { return member }
+            let qualifier = cache[declaring] ?? Qualifier(names: misreadNames(in: declaring, by: childModule, shadowing: shadowed))
+            cache[declaring] = qualifier
+            return qualifier.isEmpty ? member : qualifier.qualifying(member)
+        }
+    }
+
+    /// The names the text of the declaration `scope` uses that `childModule` reads as another type, with the
+    /// modules they're selected from. A name the scope, or one enclosing it, declares means that type.
+    private func misreadNames(in scope: String, by childModule: String, shadowing shadowed: Set<String>) -> [String: String] {
+        guard let module = module(of: scope), var names = misread[Pair(module: module, child: childModule)] else { return [:] }
+        var components = scope.split(separator: ".").map(String.init)
+        while !components.isEmpty {
+            for name in nestedNames[components.joined(separator: ".")] ?? [] { names[name] = nil }
+            components.removeLast()
+        }
+        for name in shadowed { names[name] = nil }
+        return names
     }
 
     private static func isIdentifier(_ name: String) -> Bool {
@@ -249,7 +290,10 @@ struct ModuleQualification: Sendable {
             case let alias as Typealias:
                 // A generic typealias's parameters, `Pair<T>`, shadow the names.
                 let parameters = alias.alias.drop { $0 != "<" }.dropFirst().dropLast()
-                    .split(separator: ",").map { String($0.prefix { $0 != ":" }.trimmedSpaces) }
+                    .split(separator: ",").map { parameter in
+                        // `each T` and `let N: Int` declare `T` and `N`.
+                        String(parameter.prefix { $0 != ":" }.trimmedSpaces.split(separator: " ").last ?? "")
+                    }
                 var rewritten = Typealias(parent: alias.parent, alias: alias.alias, original: type(alias.original, shadowing: Set(parameters)))
                 rewritten.isPublic = alias.isPublic
                 return rewritten

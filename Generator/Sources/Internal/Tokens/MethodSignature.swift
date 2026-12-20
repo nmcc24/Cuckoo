@@ -100,7 +100,8 @@ extension Method.Signature {
     /// as for a protocol's requirement, whose names aren't the class's.
     static func canonicalType(_ text: String, expandingClassTypealiases: Bool = true) -> String {
         let declared = declaredTypes
-        let text = text.replacing(/\bSwift\.(\w+)/.wordBoundaryKind(.simple)) { match in
+        // A module selector, `Core::Receipt`, names the type as `Core.Receipt` does.
+        let text = text.replacing("::", with: ".").replacing(/\bSwift\.(\w+)/.wordBoundaryKind(.simple)) { match in
             declared.contains(String(match.output.1)) ? String(match.output.0) : String(match.output.1)
         }
         .filter { !$0.isWhitespace }

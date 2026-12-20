@@ -155,6 +155,13 @@ struct GeneratedDefaults: Sendable {
     /// The qualified name of the type `name` refers to from inside `scope`, found as Swift finds it: in the innermost
     /// enclosing scope that declares the name, through typealiases. Nil for a name the sources don't declare.
     private func resolve(_ name: String, from scope: String) -> String? {
+        // A module selector, `Core::Receipt`, names the module's type, whatever a scope declares.
+        if let selector = name.firstRange(of: "::") {
+            let module = String(name[..<selector.lowerBound])
+            let type = String(name[selector.upperBound...])
+            guard moduleNames.contains(module), declaredTypes.contains(String(type.prefix { $0 != "." })) else { return nil }
+            return names.canonical(type)
+        }
         let components = name.split(separator: ".").map(String.init)
         var enclosing = canonical(scope).split(separator: ".").map(String.init)
         while true {
