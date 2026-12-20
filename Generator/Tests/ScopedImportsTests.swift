@@ -513,6 +513,148 @@ struct ScopedImportsTests {
         #expect(try #require(output["Shop"]).contains("@testable import Core\n"))
     }
 
+    /// A member inherited from another module's protocol names that module's type, not the own one of that name.
+    @Test
+    func anInheritedMemberNamesItsModulesType() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Printer.swift": """
+                    struct Receipt {}
+                    protocol Printer {
+                        func print(_ receipt: Receipt) -> [Receipt?]
+                        func each(_ body: @escaping (Receipt) -> Void) throws
+                        func make<Receipt>(_ value: Receipt) -> Receipt
+                        func lines<T>(_ value: T) where T: Collection, T.Element == Receipt
+                        var last: Receipt.Line? { get }
+                    }
+                    extension Receipt { struct Line {} }
+
+                    """,
+                "Shop/Register.swift": "import Core\nstruct Receipt {}\nprotocol Register: Printer {\n    func total(_ receipt: Receipt) -> Int\n}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("func print(_ p0: Core::Receipt) -> [Core::Receipt?]"))
+        #expect(shop.contains("func total(_ p0: Receipt) -> Int"))
+        #expect(shop.contains("func make<Receipt> (_ p0: Receipt) -> Receipt"))
+        #expect(shop.contains("var last: Core::Receipt.Line?"))
+    }
+
+    /// A name an enclosing scope declares means that type, so it stays as written.
+    @Test
+    func aNestedNameIsNotQualified() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Printer.swift": "struct Receipt {}\nenum Outer {\n    struct Receipt {}\n    protocol Printer {\n        func print(_ receipt: Receipt)\n    }\n}\nprotocol Scanner {\n    func scan() -> Receipt\n}\n",
+                "Shop/Register.swift": "import Core\nstruct Receipt {}\nprotocol Register: Outer.Printer, Scanner {}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("func print(_ p0: Receipt)"))
+        #expect(shop.contains("func scan() -> Core::Receipt"))
+    }
+
+    /// A module selector names a module that declares a type of its own name too.
+    @Test
+    func aModuleNamedLikeATypeIsSelected() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Printer.swift": "struct Core {}\nstruct Receipt {}\nprotocol Printer {\n    func print(_ receipt: Receipt)\n}\n",
+                "Shop/Register.swift": "import Core\nstruct Receipt {}\nprotocol Register: Printer {}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("func print(_ p0: Core::Receipt)"))
+    }
+
+    /// A module that reads the name as the parent's module does keeps it as written, so its own override matches.
+    @Test
+    func aModuleWithoutTheNameKeepsItAsWritten() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"], App = ["App/*.swift"] }
+                testableImports = ["Core", "Shop", "App"]
+                """,
+            extraFiles: [
+                "Core/Printer.swift": "struct Receipt {}\nclass BasePrinter {\n    func print(_ receipt: Receipt) {}\n}\n",
+                "Shop/Receipt.swift": "struct Receipt {}\n",
+                "App/App.swift": "import Core\nclass AppPrinter: BasePrinter {\n    override func print(_ receipt: Receipt) {}\n}\n",
+            ],
+            splitModules: ["Core", "Shop", "App"]
+        )
+        let app = try #require(output["App"])
+        #expect(app.matches(of: "override func print(_ p0: Receipt)").count == 1)
+        #expect(!app.contains("Core::"))
+    }
+
+    /// Constraints and associated types name the parent module's types, but not what a parent's associated type is.
+    @Test
+    func constraintsAndAssociatedTypesNameTheirModulesTypes() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Store.swift": """
+                    protocol Entity {}
+                    struct Item {}
+                    protocol Repository {
+                        associatedtype Model: Entity
+                        associatedtype Item
+                    }
+                    protocol Store: Repository {
+                        func add<T: Entity>(_ value: T)
+                        func item(_ item: Item) -> Model
+                    }
+
+                    """,
+                "Shop/Shop.swift": "import Core\nprotocol Entity {}\nstruct Item {}\nprotocol ShopStore: Store {}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("func add<T: Core::Entity>"))
+        #expect(shop.contains("Model: Core::Entity"))
+        #expect(shop.contains("func item(_ p0: Item) -> Model"))
+        #expect(!shop.contains("Core::Item"))
+    }
+
+    /// One output file imports every module: an inherited member names its module's type where the inheriting
+    /// module declares the name too, which would otherwise be ambiguous.
+    @Test
+    func aJoinedFileSelectsAnInheritedMembersModule() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { A = ["A/*.swift"], B = ["B/*.swift"] }
+                testableImports = ["A", "B"]
+                """,
+            extraFiles: [
+                "A/Base.swift": "public struct Item {}\npublic protocol Base {\n    func handle(_ item: Item) -> Int\n}\n",
+                "B/Child.swift": "import A\npublic struct Item {}\npublic protocol Child: Base {\n    func keep(_ item: Item)\n}\n",
+            ],
+            splitModules: []
+        )
+        let joined = try #require(output[""])
+        #expect(joined.contains("func handle(_ p0: A::Item) -> Int"))
+        #expect(joined.contains("func keep(_ p0: Item)"))
+    }
+
     private func scopedImports(in output: String) -> [String] {
         output.lines.filter { line in
             line.hasPrefix("#if") || ["struct", "class", "enum", "protocol", "typealias"].contains { line.contains("import \($0) ") }
