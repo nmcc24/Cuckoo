@@ -77,10 +77,13 @@ struct UnstubbedCallTests {
         }
         #expect(log.all.count == 4)
 
-        // A mock with default values defaults them the same way.
+        // A mock with default values guesses them the same way, after failing: nothing injected them.
         let quiet = MockDefaultValueSource().withEnabledDefaultValues()
-        #expect(quiet.pair() == (0, ""))
-        #expect(quiet.labeledPair.count == 0 && quiet.labeledPair.name == nil)
+        CuckooConfiguration.$current.withValue(CuckooConfiguration(failureHandler: log.handler)) {
+            #expect(quiet.pair() == (0, ""))
+            #expect(quiet.labeledPair.count == 0 && quiet.labeledPair.name == nil)
+        }
+        #expect(log.all.count == 7)
     }
 
     @Test

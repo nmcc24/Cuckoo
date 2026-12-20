@@ -5,6 +5,7 @@ import CuckooTestSources
 
 /// A `package` type's mock is `package` too, so another module of the package can use it: this file imports the
 /// mocks without `@testable`.
+@Suite(.cuckoo(defaultValues: .zeros))
 struct PackageAccessTest {
     @Test
     func packageProtocolIsMocked() {

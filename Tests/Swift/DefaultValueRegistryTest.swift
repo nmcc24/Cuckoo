@@ -88,6 +88,19 @@ struct DefaultValueRegistryTest {
         #expect(defaultValue(of: [Marker].self) == [])
     }
 
+    /// A mock with default values answers silently only with a value a test registered, or `Void`'s: the registry's
+    /// guesses don't count.
+    @Test
+    func onlyRegisteredValuesAreInjected() {
+        #expect(DefaultValueRegistry.injectedValue(for: Void.self) != nil)
+        #expect(DefaultValueRegistry.injectedValue(for: Int.self) == nil)
+        #expect(DefaultValueRegistry.injectedValue(for: Marker?.self) == nil)
+        #expect(DefaultValueRegistry.unstubbedValue(for: Int.self) == 0)
+        DefaultValueRegistry.register(Marker(value: 3))
+        #expect(DefaultValueRegistry.injectedValue(for: Marker.self) == Marker(value: 3))
+        DefaultValueRegistry.reset()
+    }
+
     @Test
     func registerValue() {
         let value = Marker(value: 10)

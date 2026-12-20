@@ -1,9 +1,14 @@
 /// Default values for unstubbed calls, shared by every test. Prefer `CuckooConfiguration.defaultValues` (or the
 /// `.cuckoo(defaultValues:)` trait) for values that only some tests need: those don't leak into tests running in
 /// parallel.
+///
+/// Besides the values a test registers, an unstubbed call of a plain mock falls back on values Cuckoo guesses, such
+/// as `0`, `""` or `nil`, only to let the test go on after recording its failure. A mock with default values answers
+/// without a failure only with a registered value (or `Void`'s), since a guessed one could be what the real code
+/// returns and let a test pass by accident.
 public enum DefaultValueRegistry {
-    private static let defaultRegisteredTypes: [ObjectIdentifier: DefaultValueFactory] = [
-        ObjectIdentifier(Void.self): DefaultValueFactory(Void()),
+    /// The values Cuckoo guesses for the standard library's types.
+    private static let builtInTypes: [ObjectIdentifier: DefaultValueFactory] = [
         ObjectIdentifier(Int.self): DefaultValueFactory(Int()),
         ObjectIdentifier(Int8.self): DefaultValueFactory(Int8()),
         ObjectIdentifier(Int16.self): DefaultValueFactory(Int16()),
@@ -20,7 +25,7 @@ public enum DefaultValueRegistry {
         ObjectIdentifier(Float.self): DefaultValueFactory(Float())
     ]
     
-    private static let registeredTypes = Locked(defaultRegisteredTypes)
+    private static let registeredTypes = Locked<[ObjectIdentifier: DefaultValueFactory]>([:])
     
     /// Registers `value` as the default for `type`, replacing any earlier one, for every test.
     public static func register<T: Sendable>(_ value: T, for type: T.Type = T.self) {
@@ -50,23 +55,33 @@ public enum DefaultValueRegistry {
         withExtendedLifetime(replaced) {}
     }
 
-    /// Removes every registered default except the built-in ones (numbers, `String`, `Bool`, `Void`).
+    /// Removes every registered default. The values Cuckoo guesses stay.
     public static func reset() {
         // The removed values are released after the lock is, since a value's `deinit` may query the registry.
         // `withExtendedLifetime` keeps them alive that long; a discarded result could be released inside the lock.
         let removed = registeredTypes.withLock { types in
-            defer { types = defaultRegisteredTypes }
+            defer { types = [:] }
             return types
         }
         withExtendedLifetime(removed) {}
     }
     
-    /// The value the current configuration or the registry holds for exactly `type`.
-    private static func defaultValueOrNil<T>(for type: T.Type) -> T? {
+    /// The value a test registered for exactly `type`, in the current configuration or the registry, or `Void`'s,
+    /// the only value of its type: what a mock with default values answers without a failure.
+    static func injectedValue<T>(for type: T.Type) -> T? {
         if let value = CuckooConfiguration.scoped.value.defaultValues.value(for: type) {
             return value
         }
-        return registeredTypes.withLock({ $0[ObjectIdentifier(type)] })?.make(type)
+        if let value = registeredTypes.withLock({ $0[ObjectIdentifier(type)] })?.make(type) {
+            return value
+        }
+        return type == Void.self ? () as? T : nil
+    }
+
+    /// The value the current configuration or the registry holds for exactly `type`, else the one Cuckoo guesses for
+    /// it.
+    private static func defaultValueOrNil<T>(for type: T.Type) -> T? {
+        injectedValue(for: type) ?? builtInTypes[ObjectIdentifier(type)]?.make(type)
     }
 
     /// The default value for an unstubbed call returning `T`: a registered value, else an empty value for

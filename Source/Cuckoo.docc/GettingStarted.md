@@ -127,7 +127,8 @@ func welcomesTheUser() {
 ```
 
 A test that only needs a mock to pass along, with no stubs, creates it with
-`MockGreeter().withEnabledDefaultValues()`: its unstubbed calls return default values instead of failing.
+`MockGreeter().withEnabledDefaultValues()`: its unstubbed calls return the default values the test injects with the
+`.cuckoo(defaultValues:)` trait instead of failing.
 
 A mock declares names of its own for Cuckoo, which all start with `Cuckoo`, `cuckoo` or `__`, such as
 `CuckooStubbing` and `cuckooManager`. Don't give your own declarations such names: they would clash in the mock.

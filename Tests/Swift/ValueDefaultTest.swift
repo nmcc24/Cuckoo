@@ -126,19 +126,26 @@ struct ValueDefaultTest {
         #expect(log.all.first?.contains("can't forward") == true)
     }
 
-    /// A mock with default values answers the same way.
+    /// A mock with default values answers silently only with an injected value. For a type nothing injected, it
+    /// fails as a plain mock does, then returns the value the mock builds, so the test goes on.
     @Test
-    func aMockWithDefaultValuesReturnsTheValuesToo() async {
+    func aMockWithDefaultValuesFailsThenReturnsTheValuesToo() async {
+        let log = FailureLog()
         let console = MockConsole().withEnabledDefaultValues()
-        #expect(console.preferences == Preferences())
-        #expect(console.heading() == .north)
-        #expect(await console.progress() == .idle)
-        #expect(MockCabinet().withEnabledDefaultValues().heading() == .north)
 
-        var configuration = CuckooConfiguration.current
+        await CuckooConfiguration.$current.withValue(log.configuration) {
+            #expect(console.preferences == Preferences())
+            #expect(console.heading() == .north)
+            #expect(await console.progress() == .idle)
+            #expect(MockCabinet().withEnabledDefaultValues().heading() == .north)
+        }
+        #expect(log.all.count == 4)
+
+        var configuration = log.configuration
         configuration.defaultValues.register(Heading.south)
         CuckooConfiguration.$current.withValue(configuration) {
             #expect(console.heading() == .south)
         }
+        #expect(log.all.count == 4)
     }
 }

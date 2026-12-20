@@ -11,7 +11,8 @@ public final class MockBuilder {
         manager.enableSuperclassSpy()
     }
 
-    /// Makes the new mock return a default value for every unstubbed member, without recording a failure.
+    /// Makes the new mock return the default value the test injected for every unstubbed member's type, without
+    /// recording a failure, as ``Mock/enableDefaultValues()`` does.
     public func enableDefaultValues() {
         manager.enableDefaultValues()
     }

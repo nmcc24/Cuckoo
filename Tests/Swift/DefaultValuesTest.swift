@@ -3,7 +3,9 @@ import Testing
 @testable import CuckooMocks
 @testable import CuckooTestSources
 
-/// A mock with default values answers every unstubbed call with a default value, without a failure.
+/// A mock with default values answers every unstubbed call with the default value the test injected, without a
+/// failure. The suite injects them.
+@Suite(.cuckoo(defaultValues: .injected))
 struct DefaultValuesTest {
     let quiet = MockClassForStubTesting().withEnabledDefaultValues()
 
@@ -28,7 +30,7 @@ struct DefaultValuesTest {
         let mock = MockTestedProtocol().withEnabledDefaultValues()
 
         CuckooConfiguration.$current.withValue(log.configuration) {
-            #expect(mock.count(characters: "abc") == 0)
+            #expect(mock.count(characters: "abc") == 7)
             mock.noReturn()
         }
         #expect(log.all.isEmpty)
@@ -45,11 +47,11 @@ struct DefaultValuesTest {
         let value = try CuckooConfiguration.$current.withValue(log.configuration) {
             try mock.withThrows()
         }
-        #expect(value == 0)
+        #expect(value == 7)
         #expect(log.all.isEmpty)
     }
 
-    /// A throwing member whose return type has no default value throws, as a plain mock's unstubbed call does,
+    /// A throwing member whose return type has no injected default throws, as a plain mock's unstubbed call does,
     /// and records why.
     @Test
     func aThrowingMemberWithoutADefaultThrows() {
@@ -62,7 +64,7 @@ struct DefaultValuesTest {
             }
         }
         #expect(log.all.count == 1)
-        #expect(log.all.first?.hasPrefix("No stub for resized(to:) with (2), and its return type") == true)
+        #expect(log.all.first?.hasPrefix("No stub for resized(to:) with (2), and the mock's default values have none injected for") == true)
     }
 
     /// A call from a task outside the scope the mock was created in gets that scope's default values.
@@ -89,7 +91,7 @@ struct DefaultValuesTest {
         reset(mock)
 
         CuckooConfiguration.$current.withValue(log.configuration) {
-            #expect(mock.count(characters: "a") == 0)
+            #expect(mock.count(characters: "a") == 7)
         }
         #expect(log.all.isEmpty)
     }
@@ -102,7 +104,7 @@ struct DefaultValuesTest {
         }
 
         #expect(mock.count(characters: "a") == 1)
-        #expect(mock.count(characters: "b") == 0)
+        #expect(mock.count(characters: "b") == 7)
     }
 
     /// `createMock` can enable them before the class's initializer runs.
@@ -117,7 +119,7 @@ struct DefaultValuesTest {
         }
 
         CuckooConfiguration.$current.withValue(log.configuration) {
-            #expect(mock.count(characters: "a") == 0)
+            #expect(mock.count(characters: "a") == 7)
         }
         #expect(log.all.isEmpty)
     }
@@ -125,76 +127,83 @@ struct DefaultValuesTest {
     @Test
     func intProperty() {
         quiet.intProperty = 1
-        #expect(quiet.intProperty == 0)
+        #expect(quiet.intProperty == 7)
     }
 
     @Test
-    func arrayProperty() {
+    func collectionProperties() {
         quiet.arrayProperty = [1]
-        #expect(quiet.arrayProperty == [])
-    }
-
-    @Test
-    func setProperty() {
         quiet.setProperty = Set([1])
-        #expect(quiet.setProperty == Set())
-    }
-
-    @Test
-    func dictionaryProperty() {
         quiet.dictionaryProperty = ["a": 1]
-        #expect(quiet.dictionaryProperty == [:])
+        #expect(quiet.arrayProperty == [7])
+        #expect(quiet.setProperty == Set([7]))
+        #expect(quiet.dictionaryProperty == ["k": 7])
     }
 
+    /// A tuple is injected as a whole, as any other type.
     @Test
-    func tuple2() {
+    func tupleProperty() {
         quiet.tuple2 = (2, 1)
-        #expect(quiet.tuple2 == (0, 0))
+        #expect(quiet.tuple2 == (3, 4))
     }
 
     @Test
-    func tuple7() {
-        quiet.tuple7 = (2, 2, 2, 2, 2, 2, 2)
-        let value = quiet.tuple7
-        #expect([value.0, value.1, value.2, value.3, value.4, value.5, value.6] == [0, 0, 0, 0, 0, 0, 0])
+    func functions() {
+        #expect(quiet.intFunction() == 7)
+        #expect(quiet.arrayFunction() == [7])
+        #expect(quiet.setFunction() == Set([7]))
+        #expect(quiet.dictionaryFunction() == ["k": 7])
     }
 
-    @Test
-    func tupleWithOptionalAndArray() {
-        quiet.tupleWithOptionalAndArray = (2, "B", [2])
-        let value = quiet.tupleWithOptionalAndArray
-        #expect(value.0 == 0)
-        #expect(value.1 == nil)
-        #expect(value.2 == [])
-    }
-
-    @Test
-    func intFunction() {
-        quiet.intProperty = 1
-        #expect(quiet.intFunction() == 0)
-    }
-
-    @Test
-    func arrayFunction() {
-        quiet.arrayProperty = [1]
-        #expect(quiet.arrayFunction() == [])
-    }
-
-    @Test
-    func setFunction() {
-        quiet.setProperty = Set([1])
-        #expect(quiet.setFunction() == Set())
-    }
-
-    @Test
-    func dictionaryFunction() {
-        quiet.dictionaryProperty = ["a": 1]
-        #expect(quiet.dictionaryFunction() == [:])
-    }
-
+    /// `Void` needs no injected value.
     @Test
     func voidFunction() {
-        // Test for crash
         quiet.voidFunction()
     }
+
+    /// A value Cuckoo guesses could be what the real code returns, so a type nothing injected fails the test as a
+    /// plain mock's unstubbed call does, then gets the guessed value so the test goes on.
+    @Test
+    func aTypeNothingInjectedFailsAndGetsTheGuessedValue() {
+        let log = FailureLog()
+
+        let value = CuckooConfiguration.$current.withValue(log.configuration) {
+            quiet.tupleWithOptionalAndArray
+        }
+        // The tuple's elements are each looked up as an unstubbed call's are: the injected `Int` and `[Int]`, and a
+        // guess for the `String?`.
+        #expect(value.0 == 7 && value.1 == nil && value.2 == [7])
+        #expect(log.all.count == 1)
+        #expect(log.all.first?.hasPrefix("No stub for the getter of tupleWithOptionalAndArray, and the mock's default values have none injected for") == true)
+    }
+
+    /// A throwing member of a type nothing injected throws, as a plain mock's does.
+    @Test
+    func aThrowingMemberOfATypeNothingInjectedThrows() {
+        let log = FailureLog()
+        // Created and called outside the suite's injected values.
+        var configuration = log.configuration
+        configuration.defaultValues = DefaultValues()
+
+        CuckooConfiguration.$current.withValue(configuration) {
+            let mock = MockTestedProtocol().withEnabledDefaultValues()
+            #expect(throws: CuckooError.unstubbedCall(method: "withThrows() throws -> Int")) {
+                try mock.withThrows()
+            }
+        }
+        #expect(log.all.count == 1)
+    }
+}
+
+private extension DefaultValues {
+    /// The values these tests inject.
+    static let injected: DefaultValues = {
+        var values = DefaultValues()
+        values.register(7)
+        values.register([7])
+        values.register(Set([7]))
+        values.register(["k": 7])
+        values.register((Int8(3), UInt8(4)))
+        return values
+    }()
 }

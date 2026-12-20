@@ -184,8 +184,10 @@ public final class MockManager: Sendable {
     }
 
     /// The default value a mock with ``enableDefaultValues()`` returns for `call`, which no stub answers, without
-    /// reporting it. If its type has none, a member that can throw ``CuckooError/unstubbedCall(method:)`` reports
-    /// that and throws it, as an unstubbed call of a plain mock does; any other reports it and crashes.
+    /// reporting it: one the test injected, through ``CuckooConfiguration/defaultValues`` or ``DefaultValueRegistry``,
+    /// or `Void`'s. A value Cuckoo would guess could be what the real code returns, so for a type nothing injected
+    /// the call fails as a plain mock's unstubbed call does: it reports the failure, then throws
+    /// ``CuckooError/unstubbedCall(method:)`` where the member can, or returns the guessed value so the test goes on.
     private func quietDefaultValue<OUT, ERROR: Error>(
         _ method: String,
         call: any StubCall,
@@ -193,18 +195,18 @@ public final class MockManager: Sendable {
         unstubbedThrows: Bool,
         generated: () -> Any?
     ) throws(ERROR) -> OUT {
-        let value = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
-            DefaultValueRegistry.unstubbedValue(for: OUT.self) ?? generated() as? OUT
+        let injected = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
+            DefaultValueRegistry.injectedValue(for: OUT.self)
         }
-        if let value {
-            return value
+        if let injected {
+            return injected
         }
-        let failure = "No stub for \(call.memberAndArguments), and its return type, \(OUT.self), has no default value. Stub it, or register one with `DefaultValueRegistry` or the `.cuckoo(defaultValues:)` trait."
+        let failure = "No stub for \(call.memberAndArguments), and the mock's default values have none injected for \(OUT.self). Stub it, or inject one with the `.cuckoo(defaultValues:)` trait or `DefaultValueRegistry`."
         if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
             fail(failure)
             throw error
         }
-        failAndCrash(failure)
+        return unstubbedValue(failure: failure, generated: generated)
     }
 
     /// Stands in for forwarding `member` to a default implementation that a protocol mock's type eraser can't
@@ -493,8 +495,8 @@ public final class MockManager: Sendable {
         }
     }
     
-    /// Makes unstubbed calls return a default value without reporting a failure, as a throwing member does too.
-    /// Allowed only before the mock's first stub or call.
+    /// Makes unstubbed calls return the default value the test injected for their type without reporting a failure,
+    /// as a throwing member does too. Allowed only before the mock's first stub or call.
     public func enableDefaultValues() {
         let error: String? = state.withLock { state in
             switch state.fallback {
@@ -504,7 +506,9 @@ public final class MockManager: Sendable {
                 return "Enabling default values is not allowed with the default implementation enabled."
             case .none, .defaultValues:
                 guard !state.isInUse else {
-                    return "Enabling default values is not allowed after the mock's first stub or call. Enable it right after creating the mock, or first in createMock's closure."
+                    return isStatic
+                        ? "Enabling default values is not allowed after the test's first static stub or call of the type. Enable it first in the test."
+                        : "Enabling default values is not allowed after the mock's first stub or call. Enable it right after creating the mock, or first in createMock's closure."
                 }
                 state.fallback = .defaultValues
                 return nil

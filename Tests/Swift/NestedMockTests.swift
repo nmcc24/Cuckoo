@@ -6,6 +6,7 @@ import Cuckoo
 /// Mocks of classes nested in other types and extensions. `NestedClassTest` runs the whole `TestedClass` suite on
 /// one of them; the generated code of the others differs only in the names, which the runtime snapshot covers, so
 /// each gets one test of stubbing, a property, a call to the real implementation and a default implementation.
+@Suite(.cuckoo(defaultValues: .zeros))
 struct NestedMockTests {
     @Test
     func createMockOfANestedClass() {
