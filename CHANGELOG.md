@@ -14,7 +14,9 @@
   version, such as `@available(iOS 18, *)`, which Matching asks for where a closure parameter has typed throws. The
   mock's default implementation caller dropped the attribute, and its initializer named every requirement that isn't
   generic. Its members now keep their `@available` attributes, and it calls such a requirement on the default
-  implementation when it runs, as it does a generic one.
+  implementation when it runs, as it does a generic one. A `mutating` requirement called that way, generic ones
+  included, which didn't compile, records a failure that says to stub it, as other members the caller can't forward
+  do. A generic member with typed throws that names a non-primary associated type compiles too.
 - Matching says that a closure parameter with a `sending` result, `() async -> sending Report`, can only be mocked
   from macOS 15, iOS 18, tvOS 18 or watchOS 11, like one with typed throws: on older systems, code needing such a
   closure's type crashes, a Swift bug that Swift doesn't flag.

@@ -165,12 +165,12 @@ nonisolated final class MockPairListing<Item>: PairListing, nonisolated Cuckoo.P
                 return openExistential(cuckooReference())
             }
             set {
-                func openExistential<_CUCKOO$$GENERIC: PairListing>(_ opened: _CUCKOO$$GENERIC) -> any PairListing {
-                    var opened = opened
+                func openExistential<_CUCKOO$$GENERIC: PairListing>(_ opened: inout _CUCKOO$$GENERIC) {
                     opened[p0] = newValue as! _CUCKOO$$GENERIC.Items
-                    return opened
                 }
-                cuckooStore(openExistential(cuckooReference()))
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 

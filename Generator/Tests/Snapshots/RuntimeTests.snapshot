@@ -44089,12 +44089,12 @@ nonisolated final class MockMutableKeyedStore<Item>: MutableKeyedStore, nonisola
                 return openExistential(cuckooReference())
             }
             set {
-                func openExistential<_CUCKOO$$GENERIC: MutableKeyedStore>(_ opened: _CUCKOO$$GENERIC) -> any MutableKeyedStore {
-                    var opened = opened
+                func openExistential<_CUCKOO$$GENERIC: MutableKeyedStore>(_ opened: inout _CUCKOO$$GENERIC) {
                     opened[p0] = newValue as! _CUCKOO$$GENERIC.Item?
-                    return opened
                 }
-                cuckooStore(openExistential(cuckooReference()))
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 

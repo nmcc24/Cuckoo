@@ -1316,6 +1316,7 @@ extension Crawler {
             isolation: isolation(attributes: method.attributes, modifiers: method.modifiers),
             executionAttribute: executionAttribute(attributes: method.attributes, modifiers: method.modifiers),
             isStatic: isStatic,
+            isMutating: method.modifiers.contains { $0.name.tokenKind == .keyword(.mutating) },
             operatorFixity: operatorFixity
         )
     }

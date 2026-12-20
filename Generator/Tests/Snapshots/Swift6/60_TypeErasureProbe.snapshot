@@ -62,12 +62,12 @@ nonisolated final class MockProbeStore<Item>: ProbeStore, nonisolated Cuckoo.Pro
                 return openExistential(cuckooReference())
             }
             set {
-                func openExistential<_CUCKOO$$GENERIC: ProbeStore>(_ opened: _CUCKOO$$GENERIC) -> any ProbeStore {
-                    var opened = opened
+                func openExistential<_CUCKOO$$GENERIC: ProbeStore>(_ opened: inout _CUCKOO$$GENERIC) {
                     opened[key: p0] = newValue as! _CUCKOO$$GENERIC.Item?
-                    return opened
                 }
-                cuckooStore(openExistential(cuckooReference()))
+                var reference = cuckooReference()
+                openExistential(&reference)
+                cuckooStore(reference)
             }
         }
 
