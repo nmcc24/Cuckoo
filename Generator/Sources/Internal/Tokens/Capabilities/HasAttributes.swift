@@ -42,6 +42,11 @@ extension HasAttributes {
         hasCompilationCondition ? "#if \(allCompilationConditions.joined(separator: " && "))" : ""
     }
 
+    /// Whether the declaration is available only from some platform version, which a caller that isn't must check.
+    var isIntroducedInPlatformVersion: Bool {
+        attributes.contains(where: \.introducesInPlatformVersion)
+    }
+
     /// The attributes every generated copy of the declaration repeats. `@_spi` isn't one of them: see ``spiAttributes(at:)``.
     var repeatedAttributes: [Attribute] {
         attributes.filter { $0.spiGroup == nil }
