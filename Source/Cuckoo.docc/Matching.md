@@ -39,9 +39,11 @@ own. Cuckoo 2 had you conform your own types to `Matchable` instead, which Cucko
 - `equal(to:)` matches an equal value. `sameInstance(as:)` matches the same class instance.
 - `isNil()` and `notNil()` match optionals.
 - A closure argument can't be compared, so match it with `any()`, or `notNil()` for an optional one.
-  On Apple platforms, a closure parameter with typed throws, `(Int) throws(LoadError) -> Void`, can only be mocked
-  from macOS 15, iOS 18, tvOS 18 or watchOS 11, since the mock keeps the closure's type at run time. Mark the
-  requirement `@available` accordingly.
+  On Apple platforms, a closure parameter with typed throws, `(Int) throws(LoadError) -> Void`, or with a `sending`
+  result, `() async -> sending Report`, can only be mocked from macOS 15, iOS 18, tvOS 18 or watchOS 11, since the
+  mock keeps the closure's type at run time. Mark the requirement `@available` accordingly. Swift asks for it with
+  typed throws only: with a `sending` result, code built for older systems crashes there when it needs the type, a
+  Swift bug. Your own code can convert such a closure to the same type without `sending` first.
 - `not(_:)` inverts a matcher, and `or(_:)` and `and(_:)` combine a matcher or value with another.
 
 ### Custom matchers

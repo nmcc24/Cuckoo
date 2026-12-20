@@ -47,9 +47,16 @@ protocol MixedPrimaryAssociatedTypeProtocol<Input> {
     
     var defaultOutput: Output { get }
     
+    // A closure with a `sending` result crashes on macOS 14 and iOS 17 once code needs its type, which a mock does: a
+    // Swift bug that Swift doesn't flag, so the requirements say which systems they need, as Matching advises.
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutput<T>(
         value: sending T,
         input: sending Input,
         convert: @escaping @MainActor @Sendable (T, Input) async throws -> sending Output?
     ) async rethrows -> Output
+
+    // Not generic, so the mock's default implementation caller forwards it without a stored closure.
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    func complete(_ input: Input, with convert: @escaping @Sendable (Input) async -> sending Output?) async -> Output
 }

@@ -117,6 +117,7 @@ private final class MixedPrimaryAssociatedTypeProtocolConformerClass<Input: Equa
         self.defaultOutput = defaultOutput
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutput<T>(
         value: sending T,
         input: sending Input,
@@ -127,11 +128,17 @@ private final class MixedPrimaryAssociatedTypeProtocolConformerClass<Input: Equa
         }
         return defaultOutput
     }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    func complete(_ input: Input, with convert: @escaping @Sendable (Input) async -> sending Output?) async -> Output {
+        await convert(input) ?? defaultOutput
+    }
 }
 
 private struct MixedPrimaryAssociatedTypeProtocolConformerStruct<Input: Equatable, Output: Equatable>: MixedPrimaryAssociatedTypeProtocol {
     var defaultOutput: Output
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutput<T>(
         value: sending T,
         input: sending Input,
@@ -141,6 +148,11 @@ private struct MixedPrimaryAssociatedTypeProtocolConformerStruct<Input: Equatabl
             return result
         }
         return defaultOutput
+    }
+
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    func complete(_ input: Input, with convert: @escaping @Sendable (Input) async -> sending Output?) async -> Output {
+        await convert(input) ?? defaultOutput
     }
 }
 
@@ -404,13 +416,6 @@ struct GenericProtocolTest {
     // MARK: - MockMixedPrimaryAssociatedTypeProtocol
     
     private typealias ConvertClosure = @MainActor @Sendable (Int, String) async throws -> sending Int?
-
-    /// The iOS 17 / macOS 14 runtime (Swift 5.10) crashes in the metadata accessor of a function type with a
-    /// `sending` result, a known compiler bug. Each crash takes down the tests running beside it, so the three tests
-    /// that build `ConvertClosure` run only on iOS 18 / macOS 15 and later.
-    private static var sendingResultClosuresWork: Bool {
-        if #available(macOS 15, iOS 18, tvOS 18, watchOS 11, *) { true } else { false }
-    }
     
     private func createMock() -> MockMixedPrimaryAssociatedTypeProtocol<String, Int> {
         MockMixedPrimaryAssociatedTypeProtocol()
@@ -428,7 +433,8 @@ struct GenericProtocolTest {
         verify(mock).defaultOutput.get()
     }
 
-    @Test(.enabled(if: sendingResultClosuresWork))
+    @Test
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutputStubbing() async throws {
         let mock = createMock()
         let value = 5
@@ -447,7 +453,8 @@ struct GenericProtocolTest {
         verify(mock).convertToOutput(value: equal(to: value), input: equal(to: input), convert: any(ConvertClosure.self))
     }
 
-    @Test(.enabled(if: sendingResultClosuresWork))
+    @Test
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutputDefaultImplementation() async throws {
         let defaultImpl = MixedPrimaryAssociatedTypeProtocolConformerClass<String, Int>(defaultOutput: 7)
         let mock = createMock()
@@ -468,7 +475,8 @@ struct GenericProtocolTest {
         verify(mock).convertToOutput(value: equal(to: value), input: equal(to: input), convert: any(ConvertClosure.self))
     }
 
-    @Test(.enabled(if: sendingResultClosuresWork))
+    @Test
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func structDefaultImplementation() async throws {
         let defaultImpl = MixedPrimaryAssociatedTypeProtocolConformerStruct<String, Int>(defaultOutput: 5)
         let mock = createMock()
@@ -486,5 +494,19 @@ struct GenericProtocolTest {
         verify(mock).defaultOutput.get()
         verify(mock).convertToOutput(value: equal(to: value), input: equal(to: input), convert: any(ConvertClosure.self))
     }
-}
 
+    @Test
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    func completeDefaultImplementation() async {
+        let defaultImpl = MixedPrimaryAssociatedTypeProtocolConformerStruct<String, Int>(defaultOutput: 5)
+        let mock = createMock()
+        mock.enableDefaultImplementation(defaultImpl)
+
+        let counted = await mock.complete("abc") { input in input.count }
+        let fallback = await mock.complete("abc") { _ in nil }
+
+        #expect(counted == 3)
+        #expect(fallback == 5)
+        verify(mock, times(2)).complete(equal(to: "abc"), with: any())
+    }
+}

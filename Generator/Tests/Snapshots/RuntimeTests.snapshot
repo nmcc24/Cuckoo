@@ -5957,11 +5957,20 @@ nonisolated final class MockMixedPrimaryAssociatedTypeProtocol<Input: Equatable,
             }
         }
 
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         func convertToOutput<T> (value p0: sending T, input p1: sending Input, convert p2: @escaping @MainActor @Sendable (T, Input) async throws -> sending Output?) async rethrows -> Output {
             func openExistential<_CUCKOO$$GENERIC: MixedPrimaryAssociatedTypeProtocol<Input>>(_ opened: _CUCKOO$$GENERIC, _ p0: sending T, _ p1: sending Input) async throws -> Output {
                 return try await opened.convertToOutput(value: p0, input: p1, convert: p2 as! @MainActor @Sendable (T, Input) async throws -> sending _CUCKOO$$GENERIC.Output?) as! Output
             }
             return try await openExistential(cuckooReference(), p0, p1)
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        func complete(_ p0: Input, with p1: @escaping @Sendable (Input) async -> sending Output?) async -> Output {
+            func openExistential<_CUCKOO$$GENERIC: MixedPrimaryAssociatedTypeProtocol<Input>>(_ opened: _CUCKOO$$GENERIC) async -> Output {
+                return await opened.complete(p0, with: p1 as! @Sendable (Input) async -> sending _CUCKOO$$GENERIC.Output?) as! Output
+            }
+            return await openExistential(cuckooReference())
         }
     }
 
@@ -5985,6 +5994,7 @@ nonisolated final class MockMixedPrimaryAssociatedTypeProtocol<Input: Equatable,
         }
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
     func convertToOutput<T> (value p0: sending T, input p1: sending Input, convert p2: @escaping @MainActor @Sendable (T, Input) async throws -> sending Output?) async rethrows -> Output {
         let __p0 = Cuckoo.__SendingArgument(p0)
         let __p1 = Cuckoo.__SendingArgument(p1)
@@ -6000,6 +6010,20 @@ nonisolated final class MockMixedPrimaryAssociatedTypeProtocol<Input: Equatable,
         )
     }
 
+    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+    func complete(_ p0: Input, with p1: @escaping @Sendable (Input) async -> sending Output?) async -> Output {
+        return await cuckooManager.call(
+            "complete(_ p0: Input, with p1: @escaping @Sendable (Input) async -> sending Output?) async -> Output",
+            parameters: (p0, p1),
+            escapingParameters: (p0, p1),
+            invoke: { (implementation: nonisolated(nonsending) ((Input, @Sendable (Input) async -> sending Output?)) async -> Output, arguments) in
+                await implementation(arguments)
+            },
+            superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
+            defaultCall: await cuckooDefaultImplementation.value.complete(p0, with: p1)
+        )
+    }
+
     nonisolated struct __StubbingProxy_MixedPrimaryAssociatedTypeProtocol: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
@@ -6011,6 +6035,7 @@ nonisolated final class MockMixedPrimaryAssociatedTypeProtocol<Input: Equatable,
             return .init(manager: cuckooManager, name: "defaultOutput")
         }
 
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         func convertToOutput<__M1: Cuckoo._Matchable, __M2: Cuckoo._Matchable, __M3: Cuckoo._Matchable, T>(value p0: __M1, input p1: __M2, convert p2: __M3) -> Cuckoo.ProtocolStubThrowingFunction<(T, Input, @MainActor @Sendable (T, Input) async throws -> sending Output?), Output, any Swift.Error, nonisolated(nonsending) ((T, Input, @MainActor @Sendable (T, Input) async throws -> sending Output?)) async throws -> Output, Cuckoo.StubSharing.Confined> where __M1.MatchedType == T, __M2.MatchedType == Input, __M3.MatchedType == @MainActor @Sendable (T, Input) async throws -> sending Output? {
             let matchers: [Cuckoo.ParameterMatcher<(T, Input, @MainActor @Sendable (T, Input) async throws -> sending Output?)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
                     $0.0
@@ -6021,6 +6046,19 @@ nonisolated final class MockMixedPrimaryAssociatedTypeProtocol<Input: Equatable,
                 }]
             return .init(stub: cuckooManager.createStub(for: MockMixedPrimaryAssociatedTypeProtocol.self,
                 method: "convertToOutput<T> (value p0: sending T, input p1: sending Input, convert p2: @escaping @MainActor @Sendable (T, Input) async throws -> sending Output?) async rethrows -> Output",
+                parameterMatchers: matchers
+            ))
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        func complete<__M1: Cuckoo._Matchable, __M2: Cuckoo._Matchable>(_ p0: __M1, with p1: __M2) -> Cuckoo.ProtocolStubFunction<(Input, @Sendable (Input) async -> sending Output?), Output, nonisolated(nonsending) ((Input, @Sendable (Input) async -> sending Output?)) async -> Output, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Input, __M2.MatchedType == @Sendable (Input) async -> sending Output? {
+            let matchers: [Cuckoo.ParameterMatcher<(Input, @Sendable (Input) async -> sending Output?)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0.0
+                }, Cuckoo.__cuckooWrap(matchable: p1) {
+                    $0.1
+                }]
+            return .init(stub: cuckooManager.createStub(for: MockMixedPrimaryAssociatedTypeProtocol.self,
+                method: "complete(_ p0: Input, with p1: @escaping @Sendable (Input) async -> sending Output?) async -> Output",
                 parameterMatchers: matchers
             ))
         }
@@ -6041,6 +6079,7 @@ nonisolated final class MockMixedPrimaryAssociatedTypeProtocol<Input: Equatable,
             return .init(manager: cuckooManager, name: "defaultOutput", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
         }
 
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         @discardableResult
         func convertToOutput<__M1: Cuckoo._Matchable, __M2: Cuckoo._Matchable, __M3: Cuckoo._Matchable, T>(value p0: __M1, input p1: __M2, convert p2: __M3) -> Cuckoo.VerifiedCall<(T, Input, @MainActor @Sendable (T, Input) async throws -> sending Output?), Output> where __M1.MatchedType == T, __M2.MatchedType == Input, __M3.MatchedType == @MainActor @Sendable (T, Input) async throws -> sending Output? {
             let matchers: [Cuckoo.ParameterMatcher<(T, Input, @MainActor @Sendable (T, Input) async throws -> sending Output?)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
@@ -6052,6 +6091,22 @@ nonisolated final class MockMixedPrimaryAssociatedTypeProtocol<Input: Equatable,
                 }]
             return cuckooManager.verify(
                 "convertToOutput<T> (value p0: sending T, input p1: sending Input, convert p2: @escaping @MainActor @Sendable (T, Input) async throws -> sending Output?) async rethrows -> Output",
+                callMatcher: cuckooCallMatcher,
+                parameterMatchers: matchers,
+                sourceLocation: cuckooSourceLocation
+            )
+        }
+
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        @discardableResult
+        func complete<__M1: Cuckoo._Matchable, __M2: Cuckoo._Matchable>(_ p0: __M1, with p1: __M2) -> Cuckoo.VerifiedCall<(Input, @Sendable (Input) async -> sending Output?), Output> where __M1.MatchedType == Input, __M2.MatchedType == @Sendable (Input) async -> sending Output? {
+            let matchers: [Cuckoo.ParameterMatcher<(Input, @Sendable (Input) async -> sending Output?)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
+                    $0.0
+                }, Cuckoo.__cuckooWrap(matchable: p1) {
+                    $0.1
+                }]
+            return cuckooManager.verify(
+                "complete(_ p0: Input, with p1: @escaping @Sendable (Input) async -> sending Output?) async -> Output",
                 callMatcher: cuckooCallMatcher,
                 parameterMatchers: matchers,
                 sourceLocation: cuckooSourceLocation
