@@ -203,6 +203,20 @@ struct CrashTest {
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("No stub for scaled(by:) with (2), and its return type, MockShape, has no default value"))
     }
 
+    /// A type's static default values come before the test's first static stub or call of it too.
+    @Test
+    func staticDefaultValuesAfterTheFirstStaticStubStopsTheProcess() async throws {
+        let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+            withStaticStubs {
+                stub(MockStaticFactory.self) { stub in
+                    when(stub.count.get).thenReturn(1)
+                }
+                MockStaticFactory.enableDefaultValues()
+            }
+        })
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Enabling default values is not allowed after the test's first static stub or call of the type"))
+    }
+
     @Test
     func defaultValuesAfterTheFirstCallStopsTheProcess() async throws {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {

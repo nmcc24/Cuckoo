@@ -37,8 +37,14 @@ struct StaticMemberTests {
         verify(MockStaticFactory.self, times(2)).load(id: any())
     }
 
-    /// The type's static members answer unstubbed calls with default values, without a failure, in this test only.
-    @Test
+    /// The type's static members answer unstubbed calls with the injected default values, without a failure, in this
+    /// test only.
+    @Test(.cuckoo(defaultValues: {
+        var values = DefaultValues()
+        values.register(11)
+        values.register("eleven")
+        return values
+    }()))
     func staticDefaultValues() async throws {
         let log = Locked<[String]>([])
         var configuration = CuckooConfiguration.current
@@ -52,12 +58,24 @@ struct StaticMemberTests {
             let loaded = try await MockStaticFactory.load(id: 1)
             return (MockStaticFactory.count, MockStaticFactory.name, MockStaticFactory["a"], loaded)
         }
-        #expect(count == 0)
+        #expect(count == 11)
         #expect(name == "stubbed")
-        #expect(subscripted == 0)
-        #expect(loaded == "")
+        #expect(subscripted == 11)
+        #expect(loaded == "eleven")
         #expect(log.withLock { $0 }.isEmpty)
         verify(MockStaticFactory.self).count.get()
+    }
+
+    /// The static switch doesn't quiet the type's instances, nor an instance's switch the static members.
+    @Test
+    func staticAndInstanceDefaultValuesAreSeparate() {
+        MockStaticFactory.enableDefaultValues()
+        let quiet = MockStaticFactory().withEnabledDefaultValues()
+        withKnownIssue {
+            _ = MockStaticFactory().build()
+        }
+        #expect(MockStaticFactory.count == 0)
+        #expect(quiet.build() == 0)
     }
 
     /// Another test's static members fail as unstubbed: default values belong to the test that enabled them.

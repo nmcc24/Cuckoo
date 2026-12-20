@@ -135,9 +135,9 @@ struct DefaultValuesTest {
         quiet.arrayProperty = [1]
         quiet.setProperty = Set([1])
         quiet.dictionaryProperty = ["a": 1]
-        #expect(quiet.arrayProperty == [])
-        #expect(quiet.setProperty == Set())
-        #expect(quiet.dictionaryProperty == [:])
+        #expect(quiet.arrayProperty == [7])
+        #expect(quiet.setProperty == Set([7]))
+        #expect(quiet.dictionaryProperty == ["k": 7])
     }
 
     /// A tuple is injected as a whole, as any other type.
@@ -150,9 +150,9 @@ struct DefaultValuesTest {
     @Test
     func functions() {
         #expect(quiet.intFunction() == 7)
-        #expect(quiet.arrayFunction() == [])
-        #expect(quiet.setFunction() == Set())
-        #expect(quiet.dictionaryFunction() == [:])
+        #expect(quiet.arrayFunction() == [7])
+        #expect(quiet.setFunction() == Set([7]))
+        #expect(quiet.dictionaryFunction() == ["k": 7])
     }
 
     /// `Void` is the one default Cuckoo has of its own.
@@ -167,9 +167,9 @@ private extension DefaultValues {
     static let injected: DefaultValues = {
         var values = DefaultValues()
         values.register(7)
-        values.register([Int]())
-        values.register(Set<Int>())
-        values.register([String: Int]())
+        values.register([7])
+        values.register(Set([7]))
+        values.register(["k": 7])
         values.register((Int8(3), UInt8(4)))
         return values
     }()

@@ -60,11 +60,11 @@ public extension Mock {
         return self
     }
 
-    /// Makes every unstubbed instance member return a default value without recording a failure, while the mock
-    /// still records calls: a mock that does nothing, for a test that only needs one to pass along. A member that
-    /// throws returns the default too. A call whose return type has no default value is reported, then throws
-    /// ``CuckooError/unstubbedCall(method:)`` where the member can, and otherwise stops the test. Static members
-    /// have their own switch, ``StaticMock/enableDefaultValues()``.
+    /// Makes every unstubbed instance member return the default value the test injected for its type (`Void`'s is built
+    /// in) without recording a failure, while the mock still records calls: a mock that does nothing, for a test that
+    /// only needs one to pass along. A member that throws returns the default too. A call whose return type has no
+    /// default value is reported, then throws ``CuckooError/unstubbedCall(method:)`` where the member can, and
+    /// otherwise stops the test. Static members have their own switch, ``StaticMock/enableDefaultValues()``.
     ///
     /// Enable it before the mock's first stub or call. A mock has default values, a default implementation or a
     /// superclass spy, one at most.

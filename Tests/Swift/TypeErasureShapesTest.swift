@@ -51,7 +51,7 @@ struct TypeErasureShapesTest {
     /// A member the eraser can't forward that returns a value records the failure and gets the injected default.
     @Test(.cuckoo(defaultValues: {
         var values = DefaultValues()
-        values.register((0, ""))
+        values.register((5, "five"))
         return values
     }()))
     func unforwardableMemberReturningATupleGetsItsDefault() {
@@ -60,7 +60,7 @@ struct TypeErasureShapesTest {
         var value = 1
 
         withKnownIssue {
-            #expect(mock.split(&value) == (0, ""))
+            #expect(mock.split(&value) == (5, "five"))
         } matching: { issue in
             issue.description.contains("can't forward") && issue.description.contains("split")
         }

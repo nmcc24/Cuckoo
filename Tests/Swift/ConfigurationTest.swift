@@ -50,6 +50,32 @@ struct UnstubbedCallTests {
         #expect(log.all.count == 3)
     }
 
+    /// A tuple is found by the exact type the member returns, labels included, as a generic one is by its
+    /// specialization: an unlabeled `(Int, String?)` doesn't answer `(count: Int, name: String?)`.
+    @Test(.cuckoo(defaultValues: {
+        var values = DefaultValues()
+        values.register((count: 3, name: "three") as (count: Int, name: String?))
+        values.register((5, ["five"], true))
+        values.register(for: (Canvas?, Int).self) { (Canvas(), 6) }
+        values.register((Int(9), String?.none))
+        return values
+    }()))
+    func aTupleIsInjectedAsAWhole() async {
+        let log = FailureLog()
+        let mock = MockDefaultValueSource()
+
+        await CuckooConfiguration.$current.withValue(CuckooConfiguration(failureHandler: log.handler)) {
+            #expect(mock.labeledPair == (count: 3, name: "three"))
+            let triple = await mock.triple()
+            #expect(triple.0 == 5 && triple.1 == ["five"] && triple.2)
+            let generic = mock.generic(Canvas.self)
+            #expect(generic.0 != nil && generic.1 == 6)
+        }
+        #expect(log.all.count == 3)
+        // The unlabeled tuple has its own value.
+        #expect(DefaultValueRegistry.unstubbedValue(for: (Int, String?).self)?.0 == 9)
+    }
+
     @Test
     func asyncThrowingMembersThrowUnstubbedCall() async {
         let log = FailureLog()

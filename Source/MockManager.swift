@@ -483,8 +483,8 @@ public final class MockManager: Sendable {
         }
     }
     
-    /// Makes unstubbed calls return a default value without reporting a failure, as a throwing member does too.
-    /// Allowed only before the mock's first stub or call.
+    /// Makes unstubbed calls return the default value the test injected for their type without reporting a failure,
+    /// as a throwing member does too. Allowed only before the mock's first stub or call.
     public func enableDefaultValues() {
         let error: String? = state.withLock { state in
             switch state.fallback {
@@ -494,7 +494,9 @@ public final class MockManager: Sendable {
                 return "Enabling default values is not allowed with the default implementation enabled."
             case .none, .defaultValues:
                 guard !state.isInUse else {
-                    return "Enabling default values is not allowed after the mock's first stub or call. Enable it right after creating the mock, or first in createMock's closure."
+                    return isStatic
+                        ? "Enabling default values is not allowed after the test's first static stub or call of the type. Enable it first in the test."
+                        : "Enabling default values is not allowed after the mock's first stub or call. Enable it right after creating the mock, or first in createMock's closure."
                 }
                 state.fallback = .defaultValues
                 return nil

@@ -16,10 +16,10 @@ public extension StaticMock {
         StaticStubs.manager(for: Self.self, hasParent: cuckooHasSuperclass)
     }
 
-    /// Makes every unstubbed static member of this mock type return a default value without recording a failure,
-    /// as ``Mock/enableDefaultValues()`` does for a mock's instance members. It applies to the current
-    /// ``StaticStubs`` scope, the test's, so tests running in parallel don't share it. Enable it before the type's
-    /// first static stub or call in that scope. It doesn't change the type's instances, nor does an instance's
+    /// Makes every unstubbed static member of this mock type return the default value the test injected for its type
+    /// without recording a failure, as ``Mock/enableDefaultValues()`` does for a mock's instance members. It applies to
+    /// the current ``StaticStubs`` scope, the test's, so tests running in parallel don't share it. Enable it before the
+    /// type's first static stub or call in that scope. It doesn't change the type's instances, nor does an instance's
     /// ``Mock/enableDefaultValues()`` change the type's static members.
     static func enableDefaultValues() {
         cuckooStaticManager.enableDefaultValues()

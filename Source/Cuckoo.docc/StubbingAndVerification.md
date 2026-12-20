@@ -218,6 +218,11 @@ first stub or call, as the spy below; calling it again before then replaces the 
 default implementation, a superclass spy or default values, one at most. Actor mocks have no default implementation: forwarding a call's
 arguments to another actor would race. Stub their members instead.
 
+Some members can't be forwarded to the default implementation: one taking an `inout` argument through a protocol's
+type eraser, or one naming `Self`, which is another type there. Such a call records a failure saying to stub the
+member, then returns the default value the test injected for its type, or stops the test if there's none, even when
+the member throws.
+
 The mock of a class can call the class itself. ``ClassMock/enableSuperclassSpy()``, or `withEnabledSuperclassSpy()`
 when creating it, makes every unstubbed member call the superclass, so the mock acts as a spy. Enable it before the
 mock's first stub or call, or the test stops: a mock is set up when it's created, and `reset` or
@@ -251,15 +256,15 @@ func showsTheWelcome() {
 ```
 
 A call whose return type has none records a failure, then throws ``CuckooError/unstubbedCall(method:)`` if the
-member throws `any Error`, and otherwise stops the test: stub it or inject a value.
+member throws `any Error`, and otherwise stops the test: stub it or inject a value. Enable default values before the
+mock's first stub or call, as the spy above, or with ``createMock(_:configuration:)``'s
+``MockBuilder/enableDefaultValues()`` for a class whose initializer calls its own members.
 
 Static members have their own switch, since their stubs belong to the test rather than to a mock:
 `MockClock.enableDefaultValues()` makes the type's unstubbed static members return default values for the rest of
 the test, which tests running in parallel don't share. Enable it before the test's first static stub or call of
-the type. Neither switch turns on the other: a test that calls both a mock's instance members and its type's
-static members, and stubs neither, makes both calls. Enable default values before the mock's first stub or call, as the spy above,
-or with ``createMock(_:configuration:)``'s ``MockBuilder/enableDefaultValues()`` for a class whose initializer calls
-its own members.
+the type. Neither switch turns on the other: a test that leaves both a mock's instance members and its type's
+static members unstubbed enables both.
 
 ### Static members
 
