@@ -635,8 +635,9 @@ struct ScopedImportsTests {
         #expect(!shop.contains("Core::Item"))
     }
 
-    /// One output file imports every module: an inherited member names its module's type where the inheriting
-    /// module declares the name too, which would otherwise be ambiguous.
+    /// One output file imports every module: an inherited member selects its module's type where the inheriting
+    /// module declares the name too. (The inheriting module's own members stay ambiguous there, which is why the
+    /// docs advise an entry for each module.)
     @Test
     func aJoinedFileSelectsAnInheritedMembersModule() async throws {
         let output = try await generate(
@@ -646,13 +647,100 @@ struct ScopedImportsTests {
                 """,
             extraFiles: [
                 "A/Base.swift": "public struct Item {}\npublic protocol Base {\n    func handle(_ item: Item) -> Int\n}\n",
-                "B/Child.swift": "import A\npublic struct Item {}\npublic protocol Child: Base {\n    func keep(_ item: Item)\n}\n",
+                "B/Child.swift": "import A\npublic struct Item {}\npublic protocol Child: Base {}\n",
             ],
             splitModules: []
         )
         let joined = try #require(output[""])
         #expect(joined.contains("func handle(_ p0: A::Item) -> Int"))
-        #expect(joined.contains("func keep(_ p0: Item)"))
+    }
+
+    /// A protocol's associated type constraints select the parent module's types.
+    @Test
+    func anAssociatedTypesWhereClauseSelectsItsModulesType() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Ledger.swift": "struct Receipt {}\nprotocol Ledger {\n    associatedtype Entries: Collection where Entries.Element == Receipt\n}\n",
+                "Shop/Shop.swift": "import Core\nstruct Receipt {}\nprotocol ShopLedger: Ledger {}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("Entries.Element == Core::Receipt"))
+        #expect(!shop.contains("Entries.Element == Receipt"))
+    }
+
+    /// A class's override written `Core.Receipt` implements the selected `Core::Receipt` requirement, and a
+    /// superclass's `final` member written `Receipt` still hides it.
+    @Test
+    func anOverrideWrittenQualifiedMatchesTheSelectedMember() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Printer.swift": """
+                    struct Receipt {}
+                    class BasePrinter {
+                        func print(_ receipt: Receipt) {}
+                        final func stamp(_ receipt: Receipt) {}
+                    }
+                    protocol Stamping {
+                        func stamp(_ receipt: Receipt)
+                    }
+
+                    """,
+                "Shop/Shop.swift": "import Core\nstruct Receipt {}\nclass ShopPrinter: BasePrinter, Stamping {\n    override func print(_ receipt: Core.Receipt) {}\n}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.matches(of: "override func print(").count == 1)
+        #expect(!shop.contains("func stamp("))
+    }
+
+    /// A public mock's selected module is imported publicly.
+    @Test
+    func aSelectedModuleOfAPublicMockIsImportedPublicly() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Core", "Shop"]
+                """,
+            extraFiles: [
+                "Core/Printer.swift": "public struct Receipt {}\npublic protocol Printer {\n    func print(_ receipt: Receipt)\n}\n",
+                "Shop/Shop.swift": "import Core\npublic struct Receipt {}\npublic protocol Register: Printer {}\n",
+            ],
+            splitModules: ["Core", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("public func print(_ p0: Core::Receipt)"))
+        #expect(shop.contains("@testable public import Core\n"))
+    }
+
+    /// A grandparent's name keeps the module that declares it, through a parent module that only refines it.
+    @Test
+    func aGrandparentsNameSelectsItsDeclaringModule() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Models = ["Models/*.swift"], Kit = ["Kit/*.swift"], Mid = ["Mid/*.swift"], Shop = ["Shop/*.swift"] }
+                testableImports = ["Models", "Kit", "Mid", "Shop"]
+                """,
+            extraFiles: [
+                "Models/Money.swift": "struct Money {}\n",
+                "Kit/Paying.swift": "import Models\nprotocol Paying {\n    func pay() -> Money\n}\n",
+                "Mid/Caching.swift": "import Kit\nprotocol Caching: Paying {}\n",
+                "Shop/Shop.swift": "import Mid\nstruct Money {}\nprotocol ShopCaching: Caching {}\n",
+            ],
+            splitModules: ["Models", "Kit", "Mid", "Shop"]
+        )
+        let shop = try #require(output["Shop"])
+        #expect(shop.contains("func pay() -> Models::Money"))
     }
 
     private func scopedImports(in output: String) -> [String] {

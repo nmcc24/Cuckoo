@@ -12,7 +12,7 @@ struct PublicNames: Equatable {
     /// Whether the code has a public declaration at all.
     var hasPublicDeclarations = false
     /// The names written as types or custom attributes, and the first component of a qualified type, such as
-    /// `Cuckoo` in `Cuckoo.ProtocolMock`.
+    /// `Cuckoo` in `Cuckoo.ProtocolMock` or `Cuckoo::ProtocolMock`.
     var types: Set<String> = []
     /// The names that expressions refer to, without the members they access: `Cuckoo` in
     /// `Cuckoo.MockManager.preconfiguredManager`.
@@ -66,11 +66,12 @@ struct PublicNames: Equatable {
                 }
                 return .skipChildren
             }
+            // A module selector, `Core::Receipt`, names its module first, as `Core.Receipt` does.
             if let type = node.as(IdentifierTypeSyntax.self) {
-                insert(type.name.text, into: \.types)
+                insert(type.moduleSelector?.moduleName.text ?? type.name.text, into: \.types)
             } else if let reference = node.as(DeclReferenceExprSyntax.self),
                       node.parent?.as(MemberAccessExprSyntax.self)?.declName.id != reference.id {
-                insert(reference.baseName.text, into: \.values)
+                insert(reference.moduleSelector?.moduleName.text ?? reference.baseName.text, into: \.values)
             }
             return .visitChildren
         }

@@ -232,7 +232,12 @@ extension Token {
         let statedRepresentations = qualified(mergedRepresentations)
         let inheritedRepresentations = statedRepresentations + qualified(conformanceRepresentations)
 
-        let hidingMembers = (token as? ClassDeclaration).map { names.hidingMembers(of: $0) } ?? []
+        // Written as the class's module reads them, as what they hide is.
+        let hidingMembers = (token as? ClassDeclaration).map { classDeclaration in
+            let members = names.hidingMembers(of: classDeclaration)
+            guard let module = names.qualification.module(of: classDeclaration.fullyQualifiedName) else { return members }
+            return names.qualification.qualifying(members, in: module, shadowing: [])
+        } ?? []
         // A requirement an `@objc` extension member implements is that member, which the class's mock overrides.
         let classReference = (token as? ClassDeclaration).map { Reference<any Token>($0.replacing(members: [])) }
         let overridableMembers = (token as? ClassDeclaration).map { names.overridableExtensionMembers(of: $0) } ?? []
