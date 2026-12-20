@@ -127,7 +127,8 @@ func welcomesTheUser() {
 ```
 
 A test that only needs a mock to pass along, with no stubs, creates it with
-`MockGreeter().withEnabledDefaultValues()`: its unstubbed calls return default values instead of failing.
+`MockGreeter().withEnabledDefaultValues()`: its unstubbed calls return the default values the test injects with
+the `.cuckoo(defaultValues:)` trait instead of failing.
 
 A mock declares names of its own for Cuckoo, which all start with `Cuckoo`, `cuckoo` or `__`, such as
 `CuckooStubbing` and `cuckooManager`. Don't give your own declarations such names: they would clash in the mock.
@@ -135,6 +136,7 @@ A mock declares names of its own for Cuckoo, which all start with `Cuckoo`, `cuc
 The `.cuckoo()` trait is optional for instance members: it gives the test its own configuration and its own
 registry for static members' stubs. In XCTest, wrap code that uses static members in `withStaticStubs { }`.
 
-A call that no stub matches fails the test, then returns a default value so the test can go on. See
+A call that no stub matches fails the test, then returns the default value the test injected for its type, if any,
+so the test can go on; Cuckoo picks no values of its own besides `Void`'s. See
 <doc:StubbingAndVerification> for stubbing, spies, default implementations and verification, and <doc:Matching>
 for matching arguments.

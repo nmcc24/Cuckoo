@@ -4,6 +4,7 @@ import Testing
 @testable import CuckooTestSources
 
 /// Enabling the superclass spy or a default implementation, and how a failed `verify` leaves its calls.
+@Suite(.cuckoo(defaultValues: .zeros))
 struct MockSetupTest {
     /// Before its first stub or call, a mock's default implementation can be replaced.
     @Test

@@ -170,44 +170,13 @@ for a value that isn't, return a new one from `then { Token() }`.
 
 A call that no stub matches records a failure that lists the member's stubs and the argument each one rejected.
 Then it answers, so the test can go on: a member that throws `any Error` throws ``CuckooError/unstubbedCall(method:)``,
-and any other member, a `rethrows` one included, returns a default value from ``CuckooConfiguration/defaultValues`` or
-``DefaultValueRegistry``. Optionals and the standard collections default to empty, the integer types, `Float`,
-`Double`, `String` and `Bool` to zero, `""` and `false`, and a flat tuple the member spells out to its elements'
-defaults.
+a member returning `Void` returns, and any other member, a `rethrows` one included, returns the default value the
+test injected for its return type, through ``CuckooConfiguration/defaultValues`` or ``DefaultValueRegistry``.
 
-A mock also builds a default itself for some types that the same Cuckoofile module's sources declare:
-
-- A protocol the module mocks: `any Engine` answers with a new `MockEngine().withEnabledDefaultValues()`, a mock
-  whose members do nothing and return default values.
-- A struct with an initializer that takes no arguments: `Settings()`. That's an `init()` it declares, its only
-  initializer whose parameters all have default values, or the implicit one when every stored property has a
-  default value. The call runs that initializer, and the default expressions of the stored properties with it.
-- An enum: its first case without associated values.
-
-A class or an actor has no such default, since creating one can do anything: stub the member, or register a
-factory for the type.
-
-A mock with default values, described below, returns the same defaults, so a mock that an unstubbed call returned
-can be used further. An optional of such a type stays `nil` and a collection empty. Only a type the generator can be sure of gets such
-a default, so these have none:
-
-- a generic type, a protocol with associated types, and a composition such as `any Engine & Sendable`;
-- a type declared under `#if` or `@available`, and a type of another module, such as `Foundation.Locale`;
-- a protocol with an initializer requirement or a required superclass, and one whose mock the calling mock can't
-  name, because a type nested nearer to it has that mock's name;
-- a struct or an enum with an attribute that may isolate it, such as `@MainActor`, or nested in such a type (a
-  `@MainActor` protocol does get its mock);
-- a struct with a conformance other than the standard library's common ones (`Sendable`, `Equatable`, `Hashable`,
-  `Codable` and the like), which may isolate it;
-- a struct whose initializer is failable, throwing, `async`, `private` or carries an attribute, and one with an
-  initializer declared in an extension, which can make `Settings()` ambiguous;
-- a struct whose initializer is internal, an implicit one included, in the mock of a `public` type, unless the
-  Cuckoofile's `sources` name the struct's module and `testableImports` lists it;
-- every struct of a module with `defaultIsolation = "MainActor"`, whose initializers run on the main actor.
-
-Register a value for any other type, a tuple behind a `typealias` or nested in another tuple included, or a call
-returning it crashes with a message naming it. A registered value also replaces a default the mock builds, under
-the type the member returns: `(any Engine).self` for a protocol.
+Cuckoo has no default values of its own besides `Void`'s: any value it picked, such as `0`, `""`, `nil` or an empty
+array, could be one the real code returns, and a test could pass on it by accident. A call whose return type has no
+injected value records its failure and stops the test process, with a message naming the call and the type. Stub
+the call, or inject a value for the type:
 
 ```swift
 @Test(.cuckoo(defaultValues: {
@@ -219,7 +188,9 @@ func showsTheGuest() { … }
 ```
 
 A type that isn't `Sendable`, such as a class, registers a factory instead, which makes a new value for each
-call: `values.register(for: Canvas.self) { Canvas() }`.
+call: `values.register(for: Canvas.self) { Canvas() }`. A value is found by the exact type the member returns:
+register `Int?` for an optional, `(any Engine).self` for a protocol, and a tuple as a whole, with its labels, such as
+`(count: Int, name: String).self`. A suite's trait gives every test in it the same values.
 
 A mock keeps the default values of the scope it was created in, so an unstubbed call from a `Task.detached` or a
 dispatch queue, which don't see the trait, still gets them. They also fill in for the types an inner scope doesn't
@@ -264,10 +235,23 @@ let screen = WelcomeScreen(greeter: MockGreeter().withEnabledDefaultValues())
 ```
 
 The mock still records its calls, and its stubs still answer the calls they match. A member that throws returns its
-default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. The defaults are the ones an unstubbed call
-returns, described above. A call whose return type has none, such as a member returning `Self`, records a failure,
-then throws ``CuckooError/unstubbedCall(method:)`` if the member throws `any Error`, and otherwise stops the test:
-stub it or register a value.
+default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. The defaults are the ones the test injects,
+described above, so inject one for each type the mock's unstubbed calls return besides `Void`:
+
+```swift
+@Test(.cuckoo(defaultValues: {
+    var values = DefaultValues()
+    values.register(Greeting?.none)
+    return values
+}()))
+func showsTheWelcome() {
+    let screen = WelcomeScreen(greeter: MockGreeter().withEnabledDefaultValues())
+    …
+}
+```
+
+A call whose return type has none records a failure, then throws ``CuckooError/unstubbedCall(method:)`` if the
+member throws `any Error`, and otherwise stops the test: stub it or inject a value.
 
 Static members have their own switch, since their stubs belong to the test rather than to a mock:
 `MockClock.enableDefaultValues()` makes the type's unstubbed static members return default values for the rest of
@@ -419,9 +403,9 @@ an unstubbed call, at the test that created the mock. The issue is tied to no te
 itself passes. A mock created in that task belongs to no test, so its failures go to XCTest, and Swift Testing
 doesn't see them: create mocks in the test.
 
-A failure the mock can't go on from, such as an unstubbed call whose return type has no default value, is reported
+A failure the mock can't go on from, such as an unstubbed call whose return type has no injected default, is reported
 to the test's framework and then stops the process, in XCTest and Swift Testing alike: the call has to return a value
 it doesn't have. Xcode relaunches the test runner and runs the remaining tests; `swift test` ends the run, unless
-it runs with `--parallel`. Register a default value for such a type, or stub the call, and the test fails without
+it runs with `--parallel`. Inject a default value for such a type, or stub the call, and the test fails without
 stopping. In an `async` XCTest test, the process may stop before XCTest prints the failure: the crash's message is the
 same.

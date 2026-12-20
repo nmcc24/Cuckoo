@@ -23,8 +23,6 @@ final class Generator {
         /// Every type the entry's modules declare, and the types of their imports named like one, as far as the build
         /// plugin passes their files.
         let moduleTypes: [String: [TopLevelType]]
-        /// The default values the module's mocks build themselves.
-        let defaults: GeneratedDefaults
         /// The files that declare a public top-level typealias, which a public mock may name or expand.
         let publicTypealiasFiles: Set<String>
         /// The Swift module of each file, by its path, where it's known.
@@ -320,9 +318,9 @@ final class Generator {
 
         // An attribute isolates a declaration only if it names a global actor, and an argument is recorded as a
         // placeholder if its type is `~Copyable`. Either may be declared in another file.
-        let scannedFiles = await inputFiles.concurrentMap { file, source -> (names: Crawler.DeclaredNames, swiftModule: String?, types: [TopLevelType], values: Crawler.ValueDefaults) in
+        let scannedFiles = await inputFiles.concurrentMap { file, source -> (names: Crawler.DeclaredNames, swiftModule: String?, types: [TopLevelType]) in
             let swiftModule = swiftModules[file.path.standardRawValue]
-            return (Crawler.declaredNames(in: source), swiftModule, swiftModule.map { _ in Crawler.topLevelTypes(in: source) } ?? [], Crawler.valueDefaults(in: source))
+            return (Crawler.declaredNames(in: source), swiftModule, swiftModule.map { _ in Crawler.topLevelTypes(in: source) } ?? [])
         }
         let declaredNames = scannedFiles.reduce(into: Crawler.DeclaredNames()) { $0.formUnion($1.names) }
         // Every type the sources of a known module declare, which the generated files import by name.
@@ -421,15 +419,6 @@ final class Generator {
             guard let superclass = classToken.unmockedGenericSuperclass else { continue }
             printToStandardError("warning: cuckoo: '\(classToken.fullyQualifiedName)' inherits from the generic class '\(superclass.name)', so its mock doesn't override what it inherits, which runs the real implementation: \(superclass.members.map { "'\($0)'" }.joined(separator: ", ")).\n")
         }
-        let defaults = GeneratedDefaults(
-            files: mockableFiles,
-            names: TypeNames(typealiases: declaredNames.typealiases, types: declaredNames.publicTypes.union(declaredNames.nonPublicTypes), files: mockableFiles),
-            declaredTypes: declaredNames.nominalTypes.union(declaredNames.typealiases.keys),
-            moduleNames: Set(swiftModules.values).union([module.name]),
-            genericTypes: declaredNames.qualifiedGenericTypes,
-            fileValues: scannedFiles.map { file in (file.values, file.swiftModule.map(module.testableImports.contains)) },
-            defaultIsolation: module.options.defaultIsolation
-        )
         let declaringPaths = flatMappedFiles.reduce(into: [String: [String]]()) { paths, file in
             for token in file.tokens where token.asProtocol != nil || token is ClassDeclaration {
                 guard let named = token as? any HasName else { continue }
@@ -442,7 +431,6 @@ final class Generator {
             files: mockableFiles,
             typesByModule: typesByModule,
             moduleTypes: moduleTypes,
-            defaults: defaults,
             publicTypealiasFiles: publicTypealiasFiles,
             swiftModules: swiftModules,
             sourceFiles: Dictionary(flatMappedFiles.map { ($0.file.path.standardRawValue, $0) }) { first, _ in first },
@@ -552,7 +540,7 @@ final class Generator {
         let files = files ?? prepared.files
         let firstPath = files.first?.file.path
         return try await files.concurrentMap { file in
-            let mocks = try mocks(of: file, module: module, defaults: prepared.defaults)
+            let mocks = try mocks(of: file, module: module)
             return GeneratedFile(
                 path: file.file.path,
                 contents: [
@@ -569,9 +557,9 @@ final class Generator {
 
     /// The mocks of `file`'s types. A source file that isn't valid Swift, as one in the middle of an edit, can give
     /// mocks that don't parse either: then it's left out with a warning, and the module's other files are mocked.
-    private static func mocks(of file: FileRepresentation, module: Module, defaults: GeneratedDefaults) throws -> String? {
+    private static func mocks(of file: FileRepresentation, module: Module) throws -> String? {
         do {
-            return try GeneratorHelper.generate(tokens: file.tokens, keepDocumentation: module.options.keepDocumentation, mockNaming: module.options.mockNaming, defaults: defaults, defaultIsolation: module.options.defaultIsolation)
+            return try GeneratorHelper.generate(tokens: file.tokens, keepDocumentation: module.options.keepDocumentation, mockNaming: module.options.mockNaming, defaultIsolation: module.options.defaultIsolation)
         } catch {
             guard let source = try? file.file.read(), Parser.parse(source: source).hasError else { throw error }
             printToStandardError("\(file.file.path): warning: cuckoo: This file isn't valid Swift, so its types aren't mocked. The compiler reports what to fix.\n")

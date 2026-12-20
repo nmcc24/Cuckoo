@@ -6,8 +6,9 @@ Move a test suite from Cuckoo 2 to Cuckoo 3, which is built for Swift 6's data-r
 
 Cuckoo 3 keeps the generator, the Cuckoofile and the Mockito-style API, so most tests compile unchanged. What
 changes comes from Swift 6: mocks now keep the isolation and `Sendable`-ness of the types they mock, per-test
-settings replace global ones, and a call with no stub fails the test and, when its type has a default value, answers
-with it, where Cuckoo 2 crashed the test process. A few options that only CocoaPods or Xcode projects used are gone.
+settings replace global ones, and a call with no stub fails the test and, when the test injected a default value
+for its type, answers with it, where Cuckoo 2 crashed the test process. Cuckoo 3 has no built-in default values
+besides `Void`'s. A few options that only CocoaPods or Xcode projects used are gone.
 
 Work through the sections in order: first the setup, so the mocks generate, then the compiler errors in the
 tests, then the behaviour changes, which show up as test failures.
@@ -74,15 +75,20 @@ behaviour on top.
 ### API changes
 
 - The generated `<Type>Stub` classes are gone. Where a test passes `GreeterStub()` along, pass
-  `MockGreeter().withEnabledDefaultValues()`, whose unstubbed calls return default values without failing; where it
-  passes one to `enableDefaultImplementation(_:)`, call `enableDefaultValues()` instead. A class's stub had the
-  class's initializers, and so has its mock. For a class whose initializer calls its own members, enable them before
+  `MockGreeter().withEnabledDefaultValues()`, whose unstubbed calls return the default values the test injects
+  without failing; where it passes one to `enableDefaultImplementation(_:)`, call `enableDefaultValues()` instead.
+  A class's stub had the class's initializers, and so has its mock. For a class whose initializer calls its own members, enable them before
   it runs: `createMock(MockGreeter.self) { builder, _ in builder.enableDefaultValues(); return MockGreeter() }`.
   The stubs' static members returned default values too; for a mock's, call `MockGreeter.enableDefaultValues()` in
   the test.
 - `MockManager.fail` is gone, with no replacement: failures go to the framework running the test, Swift Testing
   or XCTest. A test that expects Cuckoo to fail, such as one checking that a call isn't stubbed, wraps it in
   `withKnownIssue { … }` in Swift Testing or `XCTExpectFailure { … }` in XCTest, which only Apple platforms have.
+- ``DefaultValueRegistry`` starts empty but for `Void`: the defaults Cuckoo 2 registered, zero for the number types,
+  `""`, `false`, and `nil` or empty for optionals, collections and tuples, are gone, since a test could pass on one
+  of them by accident. A stub of Cuckoo 2 answered with them; inject the values a test relies on with
+  `.cuckoo(defaultValues:)`, or stub the calls. `DefaultValueRegistry.defaultValue(for:)`'s tuple overload is
+  gone: the generic one finds a tuple registered as a whole.
 - ``DefaultValueRegistry/register(_:for:)`` takes `Sendable` values; register a non-`Sendable` type's default with
   ``DefaultValueRegistry/register(for:factory:)``, which makes a new value for each call. The registry still
   applies to every test; for values only some tests need, register them in `DefaultValues` through
@@ -150,9 +156,9 @@ behaviour on top.
 
 - A call with no matching stub records a failure, then answers so the test can go on: a member that throws
   `any Error` throws ``CuckooError/unstubbedCall(method:)``, and any other, a `rethrows` one included, returns a
-  default value. Cuckoo 2 crashed the test process. A call still crashes when its return type has no default
-  value: register one, as <doc:StubbingAndVerification> describes. A test that relied on a mock answering with
-  defaults, without stubs, now fails: stub those calls with `any()`, or make the mock answer quietly with
+  default value the test injected. Cuckoo 2 crashed the test process. A call still crashes when nothing injected a
+  default for its return type: inject one, as <doc:StubbingAndVerification> describes. A test that relied on a
+  mock answering with defaults, without stubs, now fails: stub those calls with `any()`, or make the mock answer quietly with
   `MockGreeter().withEnabledDefaultValues()`.
 - Failures go to the framework running the test only: Swift Testing records an issue, XCTest an `XCTFail`.
   Cuckoo 2 reported each failure to both.

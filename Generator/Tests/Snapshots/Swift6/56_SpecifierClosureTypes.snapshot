@@ -93,11 +93,7 @@ nonisolated final class MockSpecifierClosures: SpecifierClosures, nonisolated Cu
                 implementation(arguments)
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
-            defaultCall: cuckooDefaultImplementation.value.pair(),
-            unstubbedDefault: {
-                typealias __CuckooDefault = (Int, (borrowing Token) -> Void);
-                return Cuckoo.MockManager.unstubbedTupleValue(for: __CuckooDefault.self)
-            }()
+            defaultCall: cuckooDefaultImplementation.value.pair()
         )
     }
 
@@ -337,11 +333,7 @@ final class MockSpecifierClosureService: SpecifierClosureService, nonisolated Cu
                     implementation(())
                 },
                 superclassCall: super.pair,
-                defaultCall: cuckooDefaultImplementation.value.pair,
-                unstubbedDefault: {
-                    typealias __CuckooDefault = (Int, (consuming Token) -> Void);
-                    return Cuckoo.MockManager.unstubbedTupleValue(for: __CuckooDefault.self)
-                }()
+                defaultCall: cuckooDefaultImplementation.value.pair
             )
         }
     }

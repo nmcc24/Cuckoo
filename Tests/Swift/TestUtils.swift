@@ -23,3 +23,15 @@ struct TestUtils {
         return caught.first
     }
 }
+
+extension DefaultValues {
+    /// The defaults the tests that make unstubbed calls inject: Cuckoo has none of its own besides `Void`'s.
+    static let zeros: DefaultValues = {
+        var values = DefaultValues()
+        values.register(0)
+        values.register("")
+        values.register(false)
+        values.register(Int?.none)
+        return values
+    }()
+}

@@ -5,6 +5,7 @@ import Testing
 
 /// Hammers one mock from many tasks at once. Run under the Thread Sanitizer (`swift test --sanitize=thread`)
 /// to check that stubbing, calling, verifying and clearing don't race.
+@Suite(.cuckoo(defaultValues: .zeros))
 struct ConcurrencyStressTests {
     static let iterations = 1_000
 

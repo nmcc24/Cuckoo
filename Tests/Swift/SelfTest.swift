@@ -5,6 +5,7 @@ import Cuckoo
 
 /// A protocol mock stands for `Self` wherever the protocol names it: as a parameter, inside an array or an
 /// optional, and as the result.
+@Suite(.cuckoo(defaultValues: .zeros))
 struct SelfTests {
     @Test
     func selfParametersAndResultsAreTheMock() {

@@ -48,8 +48,12 @@ struct TypeErasureShapesTest {
         #expect(value == 1)
     }
 
-    /// A member the eraser can't forward that returns a tuple records the failure and gets its elements' defaults.
-    @Test
+    /// A member the eraser can't forward that returns a value records the failure and gets the injected default.
+    @Test(.cuckoo(defaultValues: {
+        var values = DefaultValues()
+        values.register((0, ""))
+        return values
+    }()))
     func unforwardableMemberReturningATupleGetsItsDefault() {
         let mock = MockEffectfulStore<Int>()
         mock.enableDefaultImplementation(IntEffectfulStore())

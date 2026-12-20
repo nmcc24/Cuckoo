@@ -17,15 +17,20 @@ struct DefaultValueRegistryTest {
     func reset() {
         DefaultValueRegistry.register([Marker(value: 1)], for: [Marker].self)
         DefaultValueRegistry.reset()
-        #expect(DefaultValueRegistry.defaultValue(for: [Marker].self) == [])
+        #expect(DefaultValueRegistry.unstubbedValue(for: [Marker].self) == nil)
     }
 
+    /// Cuckoo picks no values a real implementation could return: only `Void`, which has one, has a default.
     @Test
-    func resetKeepsBuiltInDefaults() {
+    func onlyVoidHasABuiltInDefault() {
         DefaultValueRegistry.reset()
-        #expect(DefaultValueRegistry.defaultValue(for: Int.self) == 0)
-        #expect(DefaultValueRegistry.defaultValue(for: String.self) == "")
-        #expect(DefaultValueRegistry.defaultValue(for: Bool.self) == false)
+        #expect(DefaultValueRegistry.unstubbedValue(for: Void.self) != nil)
+        #expect(DefaultValueRegistry.unstubbedValue(for: Int.self) == nil)
+        #expect(DefaultValueRegistry.unstubbedValue(for: String.self) == nil)
+        #expect(DefaultValueRegistry.unstubbedValue(for: Bool.self) == nil)
+        #expect(DefaultValueRegistry.unstubbedValue(for: Marker?.self) == nil)
+        #expect(DefaultValueRegistry.unstubbedValue(for: [Marker].self) == nil)
+        #expect(DefaultValueRegistry.unstubbedValue(for: (Marker, Marker).self) == nil)
     }
 
     /// A replaced or reset value is released outside the registry's lock, so a `deinit` that queries the registry
@@ -38,7 +43,7 @@ struct DefaultValueRegistryTest {
                 self.released = released
             }
             deinit {
-                _ = DefaultValueRegistry.defaultValue(for: Int.self)
+                _ = DefaultValueRegistry.unstubbedValue(for: Int.self)
                 released.withLock { $0 = true }
             }
         }
@@ -61,31 +66,6 @@ struct DefaultValueRegistryTest {
         let second = DefaultValueRegistry.defaultValue(for: Box.self)
         #expect(first !== second)
         DefaultValueRegistry.reset()
-    }
-
-    @Test
-    func tupleElementsUseTheirDefaults() {
-        let value = DefaultValueRegistry.defaultValue(for: (Int, String?, [Marker], Bool, Int, Int, Int).self)
-        #expect(value.0 == 0)
-        #expect(value.1 == nil)
-        #expect(value.2 == [])
-        #expect(value.3 == false)
-    }
-
-    /// A tuple's elements get their defaults as any generic type does, which can't name a nested tuple's elements.
-    @Test
-    func aNestedTupleHasNoDefault() {
-        #expect(DefaultValueRegistry.unstubbedValue(for: ((Int, Int), String).self) == nil)
-        #expect(MockManager.unstubbedTupleValue(for: ((Int, Int), String).self) == nil)
-    }
-
-    @Test
-    func genericTypesGetEmptyValues() {
-        func defaultValue<T>(of _: T.Type) -> T {
-            DefaultValueRegistry.defaultValue(for: T.self)
-        }
-        #expect(defaultValue(of: Marker?.self) == nil)
-        #expect(defaultValue(of: [Marker].self) == [])
     }
 
     @Test
@@ -123,7 +103,7 @@ struct DefaultValueRegistryTest {
         #expect(DefaultValueRegistry.defaultValue(for: Optional<Marker>.self) == value)
     }
 
-    /// One parameter-pack overload serves every tuple, so the shortest and longest `Equatable` ones cover it.
+    /// A tuple is registered as a whole, as any other type.
     @Test
     func registerTuples() {
         let pair = (Marker(value: 1), Marker(value: 2))

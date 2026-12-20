@@ -5,6 +5,7 @@ import Testing
 
 /// A rethrowing member answers an unstubbed call with a default value, never by throwing: a caller that passes a
 /// closure that doesn't throw has no `try`, so an error escaping the call would crash the test process.
+@Suite(.cuckoo(defaultValues: .zeros))
 struct RethrowsTest {
     private struct Failure: Error, Equatable {}
 

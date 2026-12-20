@@ -17,18 +17,15 @@ struct GeneratorHelper {
         tokens: [any Token],
         keepDocumentation: Bool = true,
         mockNaming: MockNaming = .default,
-        defaults: GeneratedDefaults = GeneratedDefaults(),
         defaultIsolation: Isolation? = nil
     ) throws -> String {
-        // The builders name mocks through the tokens, and find the defaults the mocks build as they go.
+        // The builders name mocks through the tokens.
         try MockNaming.$current.withValue(mockNaming) {
-            try GeneratedDefaults.$current.withValue(defaults) {
-                try $defaultIsolation.withValue(defaultIsolation) {
-                    let mocks = try tokens.compactMap { $0 as? any ContainerToken }.map {
-                        try MockBuilder.build($0, keepDocumentation: keepDocumentation)
-                    }
-                    return try format(mocks.joined())
+            try $defaultIsolation.withValue(defaultIsolation) {
+                let mocks = try tokens.compactMap { $0 as? any ContainerToken }.map {
+                    try MockBuilder.build($0, keepDocumentation: keepDocumentation)
                 }
+                return try format(mocks.joined())
             }
         }
     }
@@ -196,47 +193,6 @@ struct GeneratorHelper {
             }
             .joined(separator: ", ")
         return "let matchers: [\(type)<(\(genericSafeType(from: tupleType)))>] = [\(matchers)]"
-    }
-
-    /// The argument that gives an unstubbed call of `member` a default value the manager's generic return type can't
-    /// find by itself, or `nil` when `type`, which it returns, has none. For a tuple, whose elements the manager
-    /// can't name, it's each element's default. The tuple is named by a local `typealias`, as `(...).self` can't
-    /// spell every type: a closure element with a `borrowing` parameter, say. For a type the mocks can build
-    /// themselves, it's that value; see ``GeneratedDefaults``.
-    static func unstubbedDefaultArgument(for type: ComplexType?, of member: any Token) -> String? {
-        if case .type(let description) = type, let tuple = unlabeledTupleType(description) {
-            return "unstubbedDefault: { \(defaultTypealias(tuple)); return Cuckoo.MockManager.unstubbedTupleValue(for: \(defaultTypealiasName).self) }()"
-        }
-        return GeneratedDefaults.current.expression(for: type, of: member).map { "unstubbedDefault: \($0)" }
-    }
-
-    /// The name `defaultTypealias(_:)` declares.
-    static let defaultTypealiasName = "__CuckooDefault"
-
-    /// A local `typealias` naming `type`, whose metatype an expression then takes: `(type).self` doesn't parse when
-    /// the type has a closure with a `borrowing`, `consuming`, `isolated`, `sending`, `__owned` or `__shared`
-    /// parameter. A tuple goes without its labels, which the runtime's tuple defaults take.
-    static func defaultTypealias(_ type: String) -> String {
-        "typealias \(defaultTypealiasName) = \(type.isEmpty ? "Void" : unlabeledTupleType(type) ?? type)"
-    }
-
-    /// A tuple type of two or more elements without its labels: a labeled tuple's metatype doesn't match the runtime's
-    /// parameter pack, and the unlabeled value converts back to the labeled type. `nil` for any other type, and for a
-    /// tuple with a pack expansion.
-    static func unlabeledTupleType(_ description: String) -> String? {
-        guard let tuple = typeSyntax(description)?.as(TupleTypeSyntax.self),
-              tuple.elements.count >= 2,
-              tuple.elements.allSatisfy({ $0.ellipsis == nil && $0.type.as(PackExpansionTypeSyntax.self) == nil })
-        else {
-            return nil
-        }
-        return "(" + tuple.elements.map { $0.type.trimmedDescription }.joined(separator: ", ") + ")"
-    }
-
-    /// `description` parsed as a type, from a `typealias` that names it.
-    private static func typeSyntax(_ description: String) -> TypeSyntax? {
-        Parser.parse(source: "typealias __CuckooType = \(description)").statements.first?.item
-            .as(TypeAliasDeclSyntax.self)?.initializer.value
     }
 
     static func genericSafeType(from type: String) -> String {

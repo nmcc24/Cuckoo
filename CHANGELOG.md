@@ -28,9 +28,18 @@
   value without recording a failure, while still recording calls. Replace `GreeterStub()` with it, and
   `enableDefaultImplementation(GreeterStub())` with `enableDefaultValues()`; for a class whose initializer calls its
   own members, enable them in `createMock` with `MockBuilder.enableDefaultValues()`, and for static members, which
-  the stubs answered with default values too, call `MockGreeter.enableDefaultValues()` in the test. An unstubbed call returning a protocol the module mocks returns a new mock of it with
-  default values, where it returned the protocol's stub. `DefaultValueRegistry.defaultValue(for:generated:)`, which
-  only the stubs called, is removed, and `mockSuffix = "Stub"` without a prefix is allowed.
+  the stubs answered with default values too, call `MockGreeter.enableDefaultValues()` in the test.
+  `DefaultValueRegistry.defaultValue(for:generated:)`, which only the stubs called, is removed, and
+  `mockSuffix = "Stub"` without a prefix is allowed.
+- Cuckoo has no default values of its own besides `Void`'s, since a test could pass on a value Cuckoo picked, such as
+  `0`, `""`, `false`, `nil` or an empty collection, that the real code also returns. An unstubbed call answers with
+  the default the test injects for its return type, with `.cuckoo(defaultValues:)` or `DefaultValueRegistry`, and
+  stops the test process if there's none, after recording its failure; a member that throws `any Error` still
+  throws `CuckooError.unstubbedCall`. Gone with them: the zero, `""` and `false` defaults of the number types,
+  `String` and `Bool`, `nil` for optionals, empty collections, a tuple's defaults built from its elements', and the
+  defaults the generator built (a new mock with default values for a protocol the module mocks, `Type()` for a
+  struct, an enum's first case). A tuple is registered as a whole, with its labels, and
+  `DefaultValueRegistry.defaultValue(for:)`'s tuple overload is removed: the generic one finds it.
 
 ### Added
 - `Mock.enableDefaultValues()` and `withEnabledDefaultValues()`, and `MockBuilder.enableDefaultValues()` for

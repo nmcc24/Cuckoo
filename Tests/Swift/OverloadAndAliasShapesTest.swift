@@ -3,6 +3,7 @@ import Cuckoo
 @testable import CuckooMocks
 @testable import CuckooTestSources
 
+@Suite(.cuckoo(defaultValues: .zeros))
 struct OverloadAndAliasShapesTests {
     /// `Self.ID` is the mock's copy of the typealias, and `Self.Callback` a closure the mock records.
     @Test

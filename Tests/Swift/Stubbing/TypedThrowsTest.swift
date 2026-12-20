@@ -5,6 +5,7 @@ import Testing
 
 /// Members declared `throws(E)`: the mock throws only `E`, from `thenThrow` or a `then` closure, and an unstubbed
 /// call, which can't throw `CuckooError` as an `E`, returns the default value after recording the failure.
+@Suite(.cuckoo(defaultValues: .zeros))
 struct TypedThrowsTest {
     private let mock = MockClassWithTypedThrows()
 

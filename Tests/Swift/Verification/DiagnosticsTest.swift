@@ -3,6 +3,7 @@ import Testing
 @testable import CuckooMocks
 @testable import CuckooTestSources
 
+@Suite(.cuckoo(defaultValues: .zeros))
 struct DiagnosticsTests {
     @Test
     func aFailedVerifyNamesTheArgumentThatDiffers() {

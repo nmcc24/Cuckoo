@@ -16,6 +16,8 @@ private final class FailureLog: Sendable {
     }
 }
 
+/// The suite injects a default for `Int`: Cuckoo has none of its own besides `Void`'s.
+@Suite(.cuckoo(defaultValues: zero))
 struct UnstubbedCallTests {
     @Test
     func recordsAnIssueAndReturnsTheDefaultValue() {
@@ -28,19 +30,6 @@ struct UnstubbedCallTests {
             issue.comments.map(\.rawValue).first?.hasPrefix("No stub for count(characters:) with (\"a\")") == true
                 && issue.sourceLocation?.fileName == "ConfigurationTest.swift"
         }
-    }
-
-    @Test
-    func returnsEmptyValuesForOptionalsAndCollections() {
-        let log = FailureLog()
-        let mock = MockTestedProtocol()
-
-        CuckooConfiguration.$current.withValue(CuckooConfiguration(failureHandler: log.handler)) {
-            #expect(mock.optionalProperty == nil)
-            #expect(mock.genericReturn().isEmpty)
-            #expect(mock.readOnlyProperty == "")
-        }
-        #expect(log.all.count == 3)
     }
 
     @Test
@@ -59,28 +48,6 @@ struct UnstubbedCallTests {
             #expect(mock.canvas().strokes.isEmpty)
         }
         #expect(log.all.count == 3)
-    }
-
-    @Test
-    func unstubbedTuplesGetEachElementsDefault() async {
-        let log = FailureLog()
-        let mock = MockDefaultValueSource()
-
-        await CuckooConfiguration.$current.withValue(CuckooConfiguration(failureHandler: log.handler)) {
-            #expect(mock.pair() == (0, ""))
-            let labeled = mock.labeledPair
-            #expect(labeled.count == 0 && labeled.name == nil)
-            let triple = await mock.triple()
-            #expect(triple.0 == 0 && triple.1.isEmpty && !triple.2)
-            let generic = mock.generic(Canvas.self)
-            #expect(generic.0 == nil && generic.1 == 0)
-        }
-        #expect(log.all.count == 4)
-
-        // A mock with default values defaults them the same way.
-        let quiet = MockDefaultValueSource().withEnabledDefaultValues()
-        #expect(quiet.pair() == (0, ""))
-        #expect(quiet.labeledPair.count == 0 && quiet.labeledPair.name == nil)
     }
 
     @Test
@@ -155,6 +122,12 @@ struct UnstubbedCallTests {
     }
 }
 
+private let zero: DefaultValues = {
+    var values = DefaultValues()
+    values.register(0)
+    return values
+}()
+
 private let fortyTwo: DefaultValues = {
     var values = DefaultValues()
     values.register(42)
@@ -178,8 +151,8 @@ struct CuckooTraitTests {
         withTraitConfiguration(failureHandler: log.handler) {
             #expect(mock.count(characters: "a") == 42)
             #expect(mock.readOnlyProperty == "forty-two")
-            // The registry still answers types the trait doesn't cover.
-            #expect(mock.optionalProperty == nil)
+            // `Void` needs no value from the trait.
+            mock.noReturn()
         }
         #expect(log.all.count == 3)
         #expect(log.all.allSatisfy { $0.hasPrefix("No stub for ") })
@@ -252,6 +225,7 @@ struct CuckooTraitTests {
     }
 }
 
+@Suite(.cuckoo(defaultValues: zero))
 struct FailuresOutsideTheTestTaskTests {
     /// A detached task has no current test, so a failure there would go to XCTest, which ignores it under Swift
     /// Testing. The mock remembers the Swift Testing test it was created in, and the failure goes to Swift Testing

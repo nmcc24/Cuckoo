@@ -10,13 +10,22 @@ import Testing
 /// The calls that can't be answered, and the misuses that would leave a mock in a state no test means, record a
 /// failure and then stop the process.
 struct CrashTest {
+    /// Cuckoo has no default of its own for `Int`, or any type but `Void`: the call has nothing to return.
     @Test
     func unstubbedCallWithNoDefaultValueStopsTheProcess() async throws {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
-            // `Data` has no registered default, so the call has nothing to return.
-            _ = MockGenericClass<Int, String, Bool>(theT: 0, theU: "", theV: false).encode(theU: "")
+            _ = MockTestedProtocol().count(characters: "a")
         })
-        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("has no default value. Stub it"))
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Its return type, Int, has no default value. Stub it"))
+    }
+
+    /// A mock with default values has nothing to return either, for a type nothing injects.
+    @Test
+    func defaultValuesWithNoInjectedValueStopsTheProcess() async throws {
+        let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
+            _ = MockTestedProtocol().withEnabledDefaultValues().count(characters: "a")
+        })
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("its return type, Int, has no default value. Stub it"))
     }
 
     @Test
@@ -65,7 +74,7 @@ struct CrashTest {
     func defaultImplementationAfterClearInvocationsStopsTheProcess() async throws {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             let late = MockTestedProtocol()
-            _ = late.count(characters: "a")
+            late.noReturn()
             clearInvocations(late)
             late.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
         })
@@ -78,7 +87,7 @@ struct CrashTest {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             let late = MockTestedProtocol()
             late.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
-            _ = late.count(characters: "a")
+            late.noReturn()
             late.enableDefaultImplementation(MockTestedProtocol().withEnabledDefaultValues())
         })
         #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Enabling the default implementation is not allowed after the mock's first stub or call"))

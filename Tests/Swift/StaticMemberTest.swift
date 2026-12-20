@@ -4,7 +4,7 @@ import Testing
 @testable import CuckooTestSources
 
 /// Stubbing and verifying static and class members. Each test gets its own registry from the `.cuckoo()` trait.
-@Suite(.cuckoo())
+@Suite(.cuckoo(defaultValues: .zeros))
 struct StaticMemberTests {
     private enum TestError: Error {
         case failed
@@ -204,7 +204,7 @@ struct StaticMemberTests {
     @Test
     func usingStaticMembersOutsideAScopeFails() {
         let failures = Locked<[String]>([])
-        CuckooConfiguration.$current.withValue(CuckooConfiguration(failureHandler: { failure in failures.withLock { $0.append(failure.message) } })) {
+        CuckooConfiguration.$current.withValue(CuckooConfiguration(defaultValues: .zeros, failureHandler: { failure in failures.withLock { $0.append(failure.message) } })) {
             StaticStubs.$current.withValue(nil) {
                 _ = MockStaticFactory.count
             }
@@ -216,7 +216,7 @@ struct StaticMemberTests {
     @Test
     func staticMembersRefuseADefaultImplementation() {
         let failures = Locked<[String]>([])
-        CuckooConfiguration.$current.withValue(CuckooConfiguration(failureHandler: { failure in failures.withLock { $0.append(failure.message) } })) {
+        CuckooConfiguration.$current.withValue(CuckooConfiguration(defaultValues: .zeros, failureHandler: { failure in failures.withLock { $0.append(failure.message) } })) {
             MockStaticFactory.cuckooStaticManager.enableDefaultImplementation()
         }
         stub(MockStaticFactory.self) { stub in
@@ -225,7 +225,7 @@ struct StaticMemberTests {
 
         #expect(MockStaticFactory.count == 3)
         // Still unstubbed, rather than forwarded to a default implementation that doesn't exist.
-        CuckooConfiguration.$current.withValue(CuckooConfiguration(failureHandler: { failure in failures.withLock { $0.append(failure.message) } })) {
+        CuckooConfiguration.$current.withValue(CuckooConfiguration(defaultValues: .zeros, failureHandler: { failure in failures.withLock { $0.append(failure.message) } })) {
             #expect(MockStaticFactory.name == "")
         }
         let reported = failures.withLock { $0 }

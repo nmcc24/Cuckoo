@@ -1035,11 +1035,7 @@ nonisolated final class MockAuditedRepository<Item, ID: Hashable, Element>: Audi
                 implementation(arguments)
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
-            defaultCall: cuckooDefaultImplementation.value.audit(),
-            unstubbedDefault: {
-                typealias __CuckooDefault = (Item?, [Element]);
-                return Cuckoo.MockManager.unstubbedTupleValue(for: __CuckooDefault.self)
-            }()
+            defaultCall: cuckooDefaultImplementation.value.audit()
         )
     }
 

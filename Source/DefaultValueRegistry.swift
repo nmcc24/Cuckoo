@@ -1,23 +1,12 @@
 /// Default values for unstubbed calls, shared by every test. Prefer `CuckooConfiguration.defaultValues` (or the
 /// `.cuckoo(defaultValues:)` trait) for values that only some tests need: those don't leak into tests running in
 /// parallel.
+///
+/// Cuckoo has no default values of its own besides `Void`'s: any value it picked, such as `0` or `nil`, could be one
+/// the real code returns, and a test could pass on it by accident. Register the values a test may rely on.
 public enum DefaultValueRegistry {
     private static let defaultRegisteredTypes: [ObjectIdentifier: DefaultValueFactory] = [
-        ObjectIdentifier(Void.self): DefaultValueFactory(Void()),
-        ObjectIdentifier(Int.self): DefaultValueFactory(Int()),
-        ObjectIdentifier(Int8.self): DefaultValueFactory(Int8()),
-        ObjectIdentifier(Int16.self): DefaultValueFactory(Int16()),
-        ObjectIdentifier(Int32.self): DefaultValueFactory(Int32()),
-        ObjectIdentifier(Int64.self): DefaultValueFactory(Int64()),
-        ObjectIdentifier(UInt.self): DefaultValueFactory(UInt()),
-        ObjectIdentifier(UInt8.self): DefaultValueFactory(UInt8()),
-        ObjectIdentifier(UInt16.self): DefaultValueFactory(UInt16()),
-        ObjectIdentifier(UInt32.self): DefaultValueFactory(UInt32()),
-        ObjectIdentifier(UInt64.self): DefaultValueFactory(UInt64()),
-        ObjectIdentifier(String.self): DefaultValueFactory(String()),
-        ObjectIdentifier(Bool.self): DefaultValueFactory(Bool()),
-        ObjectIdentifier(Double.self): DefaultValueFactory(Double()),
-        ObjectIdentifier(Float.self): DefaultValueFactory(Float())
+        ObjectIdentifier(Void.self): DefaultValueFactory(Void())
     ]
     
     private static let registeredTypes = Locked(defaultRegisteredTypes)
@@ -34,8 +23,8 @@ public enum DefaultValueRegistry {
     }
 
     
-    /// The registered default for `type`, else an empty value for optionals and the standard collections, even when
-    /// `T` is a generic parameter. Crashes when there is none, with a message naming the type.
+    /// The default the current configuration or the registry holds for `type`. Crashes when there is none, with a
+    /// message naming the type.
     public static func defaultValue<T>(for type: T.Type) -> T {
         if let value = unstubbedValue(for: type) {
             return value
@@ -50,7 +39,7 @@ public enum DefaultValueRegistry {
         withExtendedLifetime(replaced) {}
     }
 
-    /// Removes every registered default except the built-in ones (numbers, `String`, `Bool`, `Void`).
+    /// Removes every registered default except `Void`'s.
     public static func reset() {
         // The removed values are released after the lock is, since a value's `deinit` may query the registry.
         // `withExtendedLifetime` keeps them alive that long; a discarded result could be released inside the lock.
@@ -61,54 +50,13 @@ public enum DefaultValueRegistry {
         withExtendedLifetime(removed) {}
     }
     
-    /// The value the current configuration or the registry holds for exactly `type`.
-    private static func defaultValueOrNil<T>(for type: T.Type) -> T? {
+    /// The default value for an unstubbed call returning `T`: the one the current configuration or the registry
+    /// holds, or `nil` if there is none.
+    static func unstubbedValue<T>(for type: T.Type) -> T? {
         if let value = CuckooConfiguration.scoped.value.defaultValues.value(for: type) {
             return value
         }
         return registeredTypes.withLock({ $0[ObjectIdentifier(type)] })?.make(type)
-    }
-
-    /// The default value for an unstubbed call returning `T`: a registered value, else an empty value for
-    /// optionals and the standard collections. `nil` if there is none.
-    static func unstubbedValue<T>(for type: T.Type) -> T? {
-        if let value = defaultValueOrNil(for: type) {
-            return value
-        }
-        if let nilLiteral = type as? any ExpressibleByNilLiteral.Type {
-            return nilLiteral.init(nilLiteral: ()) as? T
-        }
-        if let empty = type as? any EmptyInitializable.Type {
-            return empty.init() as? T
-        }
-        return nil
-    }
-    
-    /// The registered default for a tuple type, else each element's default. Crashes when an element has none, with
-    /// a message naming the tuple type.
-    public static func defaultValue<P1, P2, each P>(for type: (P1, P2, repeat each P).Type) -> (P1, P2, repeat each P) {
-        if let value = unstubbedValue(for: type) {
-            return value
-        }
-        fatalError("Type \(type) does not have default return value registered.")
-    }
-
-    /// The default value for an unstubbed call returning a tuple: a registered value for the tuple type, else each
-    /// element's default. `nil` if an element has none.
-    static func unstubbedValue<P1, P2, each P>(for type: (P1, P2, repeat each P).Type) -> (P1, P2, repeat each P)? {
-        if let registeredDefault = defaultValueOrNil(for: type) {
-            return registeredDefault
-        }
-        guard let first = unstubbedValue(for: P1.self), let second = unstubbedValue(for: P2.self) else {
-            return nil
-        }
-        let rest = (repeat unstubbedValue(for: (each P).self))
-        for element in repeat each rest {
-            guard element != nil else {
-                return nil
-            }
-        }
-        return (first, second, repeat (each rest)!)
     }
 }
 
@@ -131,13 +79,3 @@ struct DefaultValueFactory: Sendable {
         make() as? T
     }
 }
-
-/// Types whose empty value is a sensible answer to an unstubbed call.
-protocol EmptyInitializable {
-    init()
-}
-
-extension Array: EmptyInitializable {}
-extension Set: EmptyInitializable {}
-extension Dictionary: EmptyInitializable {}
-extension ContiguousArray: EmptyInitializable {}

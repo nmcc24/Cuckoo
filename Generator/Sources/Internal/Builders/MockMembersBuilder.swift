@@ -88,7 +88,7 @@ enum MockMembersBuilder {
             } else if context.isActor {
                 "Cuckoo.MockManager.crashOnActorDefaultImplementationCall(\(literal))"
             } else if property.mentionsSelf {
-                selfUnforwardableCall(literal, returning: type, of: property)
+                selfUnforwardableCall(literal)
             } else {
                 forwarding
             }
@@ -116,12 +116,7 @@ enum MockMembersBuilder {
             source.append("            invoke: { (implementation: \(GeneratorHelper.genericSafeType(from: types.getter))) in \(tryAwait)implementation(\(isolated ? "self" : "()")) },")
         }
         source.append("            superclassCall: \(context.isClass ? "\(tryAwait)super.\(name)" : crashOnSuperclass),")
-        if let unstubbedDefault = GeneratorHelper.unstubbedDefaultArgument(for: property.type, of: property) {
-            source.append("            defaultCall: \(defaultCall("\(tryAwait)cuckooDefaultImplementation.value.\(name)\(property.isOptional ? "!" : "")", returning: property.type)),")
-            source.append("            \(unstubbedDefault)")
-        } else {
-            source.append("            defaultCall: \(defaultCall("\(tryAwait)cuckooDefaultImplementation.value.\(name)\(property.isOptional ? "!" : "")", returning: property.type))")
-        }
+        source.append("            defaultCall: \(defaultCall("\(tryAwait)cuckooDefaultImplementation.value.\(name)\(property.isOptional ? "!" : "")", returning: property.type))")
         source.append("        )")
         source.append("    }")
         if !property.isReadOnly {
@@ -132,7 +127,7 @@ enum MockMembersBuilder {
             source.append("            invoke: { (implementation: \(GeneratorHelper.genericSafeType(from: types.setter)), value) in implementation(\(isolated ? "self, value" : "value")) },")
             source.append("            superclassCall: \(context.isClass ? "super.\(name) = newValue" : crashOnSuperclass),")
             let forwarding = property.isOptional
-                ? unforwardableCall(literal, reason: Variable.optionalSetterReason, returning: nil, of: property)
+                ? unforwardableCall(literal, reason: Variable.optionalSetterReason)
                 : "cuckooDefaultImplementation.value.\(name) = newValue"
             source.append("            defaultCall: \(defaultCall(forwarding))")
             source.append("        )")
@@ -180,15 +175,14 @@ enum MockMembersBuilder {
 
     /// The default call of a member that takes or returns `Self`, which is another type in the default implementation:
     /// it records a failure saying to stub the member and returns a default value, as the type eraser does.
-    private static func selfUnforwardableCall(_ literal: String, returning type: ComplexType?, of member: any Token) -> String {
-        unforwardableCall(literal, reason: "it names Self, which is another type in the default implementation", returning: type, of: member)
+    private static func selfUnforwardableCall(_ literal: String) -> String {
+        unforwardableCall(literal, reason: "it names Self, which is another type in the default implementation")
     }
 
     /// The default call of a member the mock can't forward to a default implementation, for `reason`: it records a
     /// failure saying to stub the member and returns a default value, as the type eraser does.
-    private static func unforwardableCall(_ literal: String, reason: String, returning type: ComplexType?, of member: any Token) -> String {
-        let unstubbedDefault = GeneratorHelper.unstubbedDefaultArgument(for: type, of: member).map { ", \($0)" } ?? ""
-        return "cuckooManager.unforwardableDefaultImplementationCall(\(literal), reason: \(Fragment.literal(reason))\(unstubbedDefault))"
+    private static func unforwardableCall(_ literal: String, reason: String) -> String {
+        "cuckooManager.unforwardableDefaultImplementationCall(\(literal), reason: \(Fragment.literal(reason)))"
     }
 
     /// The body of a mocked method or subscript accessor: it records the call and runs the stub.
@@ -222,11 +216,11 @@ enum MockMembersBuilder {
         let defaultCall = if context.isActor && !method.isStatic {
             "Cuckoo.MockManager.crashOnActorDefaultImplementationCall(\(literal))"
         } else if method.mentionsSelf && !method.isStatic {
-            selfUnforwardableCall(literal, returning: method.returnType, of: method)
+            selfUnforwardableCall(literal)
         } else if GeneratorHelper.forwardsAcrossIsolation(method) && !method.isStatic {
-            unforwardableCall(literal, reason: "it takes an isolated parameter and a non-escaping closure, which the mock can't forward to the parameter's actor", returning: method.returnType, of: method)
+            unforwardableCall(literal, reason: "it takes an isolated parameter and a non-escaping closure, which the mock can't forward to the parameter's actor")
         } else if let reason = method.unforwardableDefaultCallReason, !method.isStatic {
-            unforwardableCall(literal, reason: reason, returning: method.returnType, of: method)
+            unforwardableCall(literal, reason: reason)
         } else if method.hasNoncopyableParams && !method.isStatic {
             "Cuckoo.MockManager.crashOnNoncopyableArgumentForward(\(literal))"
         } else if method.hasIsolatedAnyClosureParams && !method.isStatic {
@@ -272,12 +266,7 @@ enum MockMembersBuilder {
         }
         recording.append("    invoke: { (implementation: \(implementationType), arguments) \(implementationEffects)in \(prologue)\(call) },")
         recording.append("    superclassCall: \(superclassCall),")
-        if let unstubbedDefault = method.returnsSending ? nil : GeneratorHelper.unstubbedDefaultArgument(for: method.returnType, of: method) {
-            recording.append("    defaultCall: \(defaultCall),")
-            recording.append("    \(unstubbedDefault)")
-        } else {
-            recording.append("    defaultCall: \(defaultCall)")
-        }
+        recording.append("    defaultCall: \(defaultCall)")
         recording.append(")\(method.returnsSending ? ").value" : "")")
         body.append(contentsOf: recording.map { callIndentation + $0 })
         body.append(contentsOf: GeneratorHelper.closeNestedClosure(for: method))
