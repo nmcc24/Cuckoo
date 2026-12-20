@@ -15,6 +15,9 @@
   mock's default implementation caller dropped the attribute, and its initializer named every requirement that isn't
   generic. Its members now keep their `@available` attributes, and it calls such a requirement on the default
   implementation when it runs, as it does a generic one.
+- Matching says that a closure parameter with a `sending` result, `() async -> sending Report`, can only be mocked
+  from macOS 15, iOS 18, tvOS 18 or watchOS 11, like one with typed throws: on older systems, code needing such a
+  closure's type crashes, a Swift bug that Swift doesn't flag.
 
 ## 3.0.0-beta.8
 
