@@ -390,7 +390,12 @@ final class Generator {
         for warning in duplicateDeclarationWarnings(flatMappedFiles) {
             printToStandardError("warning: cuckoo: \(warning)\n")
         }
-        let inheritedFiles = mergingAndBinding(flatMappedFiles, defaultIsolation: module.options.defaultIsolation, typealiases: declaredNames.typealiases, types: declaredNames.publicTypes.union(declaredNames.nonPublicTypes), nominalTypes: declaredNames.nominalTypes, sourceModules: Set(swiftModules.values))
+        // What a type inherits from another module names that module's types as the type's module reads them.
+        let qualification = ModuleQualification(files: flatMappedFiles, swiftModules: swiftModules, moduleTypes: moduleTypes, nominalTypes: declaredNames.nominalTypes)
+        for warning in qualification.warnings {
+            printToStandardError("warning: cuckoo: \(warning)\n")
+        }
+        let inheritedFiles = mergingAndBinding(flatMappedFiles, defaultIsolation: module.options.defaultIsolation, typealiases: declaredNames.typealiases, types: declaredNames.publicTypes.union(declaredNames.nonPublicTypes), nominalTypes: declaredNames.nominalTypes, sourceModules: Set(swiftModules.values), qualification: qualification)
         let finalFiles = inheritedFiles.map { file in file.replacing(tokens: file.tokens.map { $0.resolvingSelf() }) }
 
         let selection = try TypeSelection(
@@ -723,8 +728,9 @@ final class Generator {
 
     /// The files with each protocol and class merged with what it inherits, then each protocol bound to the class
     /// it requires, both resolved by scope as Swift does.
-    private static func mergingAndBinding(_ files: [FileRepresentation], defaultIsolation: Isolation?, typealiases: [String: String], types: Set<String>, nominalTypes: Set<String>, sourceModules: Set<String>) -> [FileRepresentation] {
-        let names = TypeNames(typealiases: typealiases, types: types, files: files, sourceModules: sourceModules)
+    private static func mergingAndBinding(_ files: [FileRepresentation], defaultIsolation: Isolation?, typealiases: [String: String], types: Set<String>, nominalTypes: Set<String>, sourceModules: Set<String>, qualification: ModuleQualification) -> [FileRepresentation] {
+        var names = TypeNames(typealiases: typealiases, types: types, files: files, sourceModules: sourceModules)
+        names.qualification = qualification
         let merged = Method.Signature.$declaredTypes.withValue(nominalTypes) {
             files.map { $0.mergingInheritance(with: files, names: names, defaultIsolation: defaultIsolation) }
         }

@@ -31,6 +31,8 @@ extension FileRepresentation {
 struct TypeNames: Sendable {
     var typealiases: [String: String] = [:]
     var types: Set<String> = []
+    /// How what a type inherits from another Swift module names that module's types.
+    var qualification = ModuleQualification()
     /// The sources' classes and protocols by canonical qualified name, the first of a name.
     private var declarations: [String: any Token & HasName] = [:]
     /// The sources' classes and protocols by the qualified name they're declared with.
@@ -211,9 +213,24 @@ extension Token {
                 .filter { !(token.isProtocol && $0.isClass) }
                 .map { $0.mergingInheritance(with: files, names: names, defaultIsolation: defaultIsolation, merging: merging) }
         }
-        let statedRepresentations = representations(token.inheritedTypes)
-        let inheritedRepresentations = statedRepresentations
-            + representations(token.isClass ? names.extensionConformances(of: token.fullyQualifiedName) : [])
+        let mergedRepresentations = representations(token.inheritedTypes)
+        let conformanceRepresentations = representations(token.isClass ? names.extensionConformances(of: token.fullyQualifiedName) : [])
+        // What another module's parent names, as the type's module reads it. The names the type sees through its
+        // parents, their associated types and typealiases, mean those.
+        let qualified = { (parents: [any Token]) -> [any Token] in
+            guard let module = names.qualification.module(of: token.fullyQualifiedName),
+                  parents.contains(where: { parent in
+                      (parent as? any HasName).flatMap { names.qualification.module(of: $0.fullyQualifiedName) }.map { $0 != module } ?? false
+                  }) else { return parents }
+            let seen = Set((parents + [token]).flatMap { parent -> [String] in
+                guard let container = parent as? any ContainerToken else { return [] }
+                return container.genericParameters.map(\.name)
+                    + container.members.compactMap { ($0 as? Typealias).map { String($0.alias.prefix { $0 != "<" }) } }
+            })
+            return parents.map { names.qualification.qualifying($0, in: module, shadowing: seen) }
+        }
+        let statedRepresentations = qualified(mergedRepresentations)
+        let inheritedRepresentations = statedRepresentations + qualified(conformanceRepresentations)
 
         let hidingMembers = (token as? ClassDeclaration).map { names.hidingMembers(of: $0) } ?? []
         // A requirement an `@objc` extension member implements is that member, which the class's mock overrides.
