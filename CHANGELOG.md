@@ -10,6 +10,11 @@
   constraints, associated types and their constraints, typealiases, typed throws and an override's default values,
   also for a name the parent module takes from a module it imports, as a grandparent's. A module whose files read
   the name as the parent's module does keeps it as written, and an override written `Core.Receipt` matches.
+- A mock of a protocol with associated types compiles when a requirement is available only from some platform
+  version, such as `@available(iOS 18, *)`, which Matching asks for where a closure parameter has typed throws. The
+  mock's default implementation caller dropped the attribute, and its initializer named every requirement that isn't
+  generic. Its members now keep their `@available` attributes, and it calls such a requirement on the default
+  implementation when it runs, as it does a generic one.
 
 ## 3.0.0-beta.8
 

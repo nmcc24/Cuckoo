@@ -29,6 +29,17 @@ enum Attribute: Hashable, CustomStringConvertible {
         return arguments.contains { $0 == "deprecated" || $0.hasPrefix("deprecated:") }
     }
 
+    /// `@available(iOS 18, *)` or `@available(iOS, introduced: 18)`: code naming the declaration needs that version
+    /// of a platform, or checks for it with `#available`.
+    var introducesInPlatformVersion: Bool {
+        guard case .available(let arguments) = self, let first = arguments.first, first != "*" else { return false }
+        if let space = first.firstIndex(of: " ") {
+            // A version for a language rather than a platform, as in `@available(swift 6)`, needs no check.
+            return !["swift", "_PackageDescription"].contains(first[..<space])
+        }
+        return arguments.contains { $0.hasPrefix("introduced:") }
+    }
+
     /// The platform of `@available(<platform>, unavailable[, message: ...])`.
     var unavailablePlatform: String? {
         guard case .available(let arguments) = self,

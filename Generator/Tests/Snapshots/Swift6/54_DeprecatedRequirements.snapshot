@@ -20,6 +20,7 @@ nonisolated final class MockLegacyFeed<Item>: LegacyFeed, nonisolated Cuckoo.Pro
         private let cuckooReference: @Sendable () -> any LegacyFeed
 
         private let _getter_storage$$legacyCount: @Sendable () -> Int
+        @available(*, deprecated)
         var legacyCount: Int {
             get {
                 return _getter_storage$$legacyCount()
@@ -46,6 +47,7 @@ nonisolated final class MockLegacyFeed<Item>: LegacyFeed, nonisolated Cuckoo.Pro
         }
 
         private let _storage$1$old: @Sendable () -> Item
+        @available(*, deprecated, message: "use next()")
         func old() -> Item {
             return _storage$1$old()
         }

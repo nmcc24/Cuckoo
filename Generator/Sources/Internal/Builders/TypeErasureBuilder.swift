@@ -30,7 +30,7 @@ enum TypeErasureBuilder {
         }
         try members.append("private let cuckooManager: Cuckoo.MockManager", of: name)
         try members.append("private let cuckooReference: \(context.sendable)() -> any \(container.name)\(context.primaryArguments)", of: name)
-        if Self.storesThroughReference(subscripts, context) {
+        if Self.storesThroughReference(subscripts, properties, context) {
             // A generic setter changes the opened default implementation and stores it back, so a value type keeps it.
             try members.append("private let cuckooStore: \(context.sendable)(any \(container.name)\(context.primaryArguments)) -> Void", of: name)
         }
@@ -47,7 +47,7 @@ enum TypeErasureBuilder {
         for (index, initializer) in container.mockedInitializers.enumerated() {
             let access = initializer.parent?.asProtocol?.accessibility ?? initializer.accessibility
             var source = index == 0 ? ["/// MARK:- ignored required initializers"] : []
-            var declaration = initializer.spiAttributes(at: access).map(\.description)
+            var declaration = (initializer.repeatedAttributes + initializer.spiAttributes(at: access)).map(\.description)
             declaration.append("\(context.access)required init\(initializer.signature.description) {")
             declaration.append("    fatalError(\"`\(name)` class is only used for calling default implementation and can't be initialized on its own.\")")
             declaration.append("}")
@@ -164,6 +164,25 @@ enum TypeErasureBuilder {
         }
     }
 
+    /// Whether a member is forwarded by calling the opened default implementation, `cuckooReference()`, when it runs,
+    /// rather than through a closure the initializer stores. A generic member is, as a closure can't be generic. So is
+    /// one available only from some platform version: the initializer could name it only behind an `#available`
+    /// check, which warns where the deployment target already ensures it, and a stored closure's type, such as one
+    /// with a typed-throws or `sending`-result closure parameter, can need runtime support older systems lack.
+    private static func forwardsThroughReference(_ method: Method) -> Bool {
+        method.hasGenericParams || method.isIntroducedInPlatformVersion
+    }
+
+    private static func forwardsThroughReference(_ subscriptDeclaration: Subscript) -> Bool {
+        !subscriptDeclaration.genericParameters.isEmpty || subscriptDeclaration.isIntroducedInPlatformVersion
+    }
+
+    /// A member's attributes: its `@available` ones, which let it name a requirement available only from some
+    /// platform version, and its `@_spi` ones.
+    private static func attributes(of member: any HasAttributes & HasAccessibility) -> [String] {
+        (member.repeatedAttributes + member.spiAttributes(at: member.accessibility)).map(\.description)
+    }
+
     /// The name of a member's stored closure, without the backticks a keyword-named member is written with. A raw
     /// identifier's characters that a plain identifier can't hold, such as a space, become `$` and their code point.
     static func storageName(_ name: String) -> String {
@@ -201,13 +220,18 @@ enum TypeErasureBuilder {
         let type = property.type.description
         let storage = storageName(property.name)
         let getterEffects = property.effects.getterDeclaration
-        var declaration = property.spiAttributes(at: property.accessibility).map(\.description)
+        var declaration = attributes(of: property)
         declaration.append("\(context.access)\(context.modifier(for: property.isolation))var \(property.name): \(type) {")
         if let reason = unforwardableReason(of: property, context) {
             declaration.append("    get \(getterEffects){ return \(unforwardableCall("\(context.protocolName).\(property.name)", reason: reason, returning: property.type, of: property)) }")
             if !property.isReadOnly {
                 declaration.append("    set { \(unforwardableCall("\(context.protocolName).\(property.name)", reason: reason, returning: nil, of: property)) as Void }")
             }
+            declaration.append("}")
+            return [lines(declaration)]
+        }
+        if property.isIntroducedInPlatformVersion {
+            declaration.append(contentsOf: referenceAccessors(of: property, context))
             declaration.append("}")
             return [lines(declaration)]
         }
@@ -240,6 +264,49 @@ enum TypeErasureBuilder {
         return sources
     }
 
+    /// The accessors of a property forwarded through the reference, as a generic subscript's are: the getter reads the
+    /// opened default implementation, and the setter sets it and stores it back.
+    private static func referenceAccessors(of property: Variable, _ context: Context) -> [String] {
+        let getterEffects = property.effects.getterDeclaration
+        let tryAwait = (property.effects.isThrowing ? "try " : "") + (property.effects.isAsync ? "await " : "")
+        let generic = GeneratedNames.staticGenericParameter
+        let erased = property.parent?.asProtocol?.erasedTypeNames ?? []
+        let opened = "func openExistential<\(generic): \(context.protocolName)\(context.primaryArguments)>(_ opened: \(generic))"
+        // A cast's type, where an implicitly unwrapped optional is the optional it is.
+        func castType(_ type: ComplexType) -> String {
+            storedType(type.withoutAttributes(except: ["@MainActor", "@Sendable"]).description)
+        }
+        var accessors: [String] = []
+        if property.type.containsTypes(named: erased) {
+            // Through `any P` an associated type reads as `Any`: the opened type gives it back, as for methods.
+            let effects = getterEffects.trimmedSpaces
+            accessors.append("    get \(getterEffects){")
+            accessors.append("        \(opened)\(effects.isEmpty ? "" : " \(effects)") -> \(storedType(property.type.description)) {")
+            accessors.append("            return \(tryAwait)opened.\(property.name) as! \(castType(property.type))")
+            accessors.append("        }")
+            accessors.append("        return \(tryAwait)openExistential(cuckooReference())")
+            accessors.append("    }")
+        } else {
+            accessors.append("    get \(getterEffects){ return \(tryAwait)cuckooReference().\(property.name) }")
+        }
+        guard !property.isReadOnly else { return accessors }
+        accessors.append("    set {")
+        if let openedType = property.type.replaceTypes(named: erased, with: { ProtocolDeclaration.openedTypeName($0, in: generic) }) {
+            accessors.append("        \(opened) -> any \(context.protocolName)\(context.primaryArguments) {")
+            accessors.append("            var opened = opened")
+            accessors.append("            opened.\(property.name) = newValue as! \(castType(openedType))")
+            accessors.append("            return opened")
+            accessors.append("        }")
+            accessors.append("        cuckooStore(openExistential(cuckooReference()))")
+        } else {
+            accessors.append("        var reference = cuckooReference()")
+            accessors.append("        reference.\(property.name) = newValue")
+            accessors.append("        cuckooStore(reference)")
+        }
+        accessors.append("    }")
+        return accessors
+    }
+
     /// The manager call that stands in for forwarding `member`: it records a failure on the mock's manager and returns
     /// the default an unstubbed call would.
     private static func unforwardableCall(_ member: String, reason: String, returning type: ComplexType?, of token: any Token) -> String {
@@ -256,19 +323,20 @@ enum TypeErasureBuilder {
             isolation: method.isolation,
             mentionsSelf: method.mentionsSelf,
             hasInout: method.signature.parameters.contains(where: \.isInout),
-            // A generic member calls the opened default implementation directly and passes a `sending` argument on;
-            // only a stored closure can't.
-            hasSending: !method.hasGenericParams && method.signature.parameters.contains(where: \.isSending),
+            // A member forwarded through the reference calls the opened default implementation directly and passes a
+            // `sending` argument on; only a stored closure can't.
+            hasSending: !forwardsThroughReference(method) && method.signature.parameters.contains(where: \.isSending),
             hasNoncopyable: method.hasNoncopyableParams,
             hasIsolatedParameter: method.signature.parameters.contains { $0.type.containsAttribute(named: "isolated") },
             execution: method.executionAttribute,
-            // A generic member calls the opened default implementation directly, which can rethrow.
-            isRethrowing: !method.hasGenericParams && method.signature.throwType?.isRethrowing == true,
+            // A member forwarded through the reference calls the opened default implementation directly, which can
+            // rethrow.
+            isRethrowing: !forwardsThroughReference(method) && method.signature.throwType?.isRethrowing == true,
             hasUnadaptableClosure: method.signature.parameters.contains { $0.isUnadaptableClosure(named: method.erasedTypeNames) },
             // With a default isolation, forwarding a generic async rethrowing member, or an async member with a typed
             // throw, sends its arguments across isolations, which Swift rejects.
             crossesDefaultIsolation: GeneratorHelper.defaultIsolation != nil && method.isAsync
-                && (method.hasGenericParams && method.signature.throwType?.isRethrowing == true || method.signature.throwType?.isTyped == true)
+                && (forwardsThroughReference(method) && method.signature.throwType?.isRethrowing == true || method.signature.throwType?.isTyped == true)
         )
     }
 
@@ -284,7 +352,7 @@ enum TypeErasureBuilder {
     private static func sources(of subscriptDeclaration: Subscript, number: Int, _ context: Context) -> [String] {
         if let reason = unforwardableReason(of: subscriptDeclaration, context) {
             let call = unforwardableCall(subscriptDeclaration.getter.fullyQualifiedName, reason: reason, returning: subscriptDeclaration.returnType, of: subscriptDeclaration)
-            var declaration = subscriptDeclaration.spiAttributes(at: subscriptDeclaration.accessibility).map(\.description)
+            var declaration = attributes(of: subscriptDeclaration)
             declaration.append("\(context.access)\(context.modifier(for: subscriptDeclaration.isolation))subscript\(subscriptDeclaration.signature) {")
             declaration.append("    get \(subscriptDeclaration.getterEffects){ return \(call) }")
             if !subscriptDeclaration.isReadOnly {
@@ -294,7 +362,7 @@ enum TypeErasureBuilder {
             declaration.append("}")
             return [lines(declaration)]
         }
-        let isGeneric = !subscriptDeclaration.genericParameters.isEmpty
+        let isGeneric = forwardsThroughReference(subscriptDeclaration)
         let keyTypes = subscriptDeclaration.keyTypes
         let returnType = subscriptDeclaration.returnType.description
         let getter = subscriptDeclaration.getter
@@ -318,7 +386,7 @@ enum TypeErasureBuilder {
             subscriptDeclaration.returnType.containsTypes(named: nonPrimary) ? expression.forceCast(as: subscriptDeclaration.returnType) : expression
         }
         let castNewValue = subscriptDeclaration.returnType.replaceTypes(named: nonPrimary, with: opened).map { "newValue".forceCast(as: $0) } ?? "newValue"
-        var declaration = subscriptDeclaration.spiAttributes(at: subscriptDeclaration.accessibility).map(\.description)
+        var declaration = attributes(of: subscriptDeclaration)
         declaration.append("\(context.access)\(context.modifier(for: subscriptDeclaration.isolation))subscript\(subscriptDeclaration.signature) {")
         declaration.append("    get \(effects){")
         let variadicCrash = "Cuckoo.MockManager.crashOnVariadicArgumentForward(\(Fragment.literal(getter.fullyQualifiedName)))"
@@ -368,11 +436,13 @@ enum TypeErasureBuilder {
         return sources
     }
 
-    /// Whether a generic subscript has a setter, which can't be stored as a closure and stores the changed default
-    /// implementation back instead.
-    private static func storesThroughReference(_ subscripts: [Subscript], _ context: Context) -> Bool {
+    /// Whether a subscript or property forwarded through the reference has a setter, which stores the changed default
+    /// implementation back.
+    private static func storesThroughReference(_ subscripts: [Subscript], _ properties: [Variable], _ context: Context) -> Bool {
         subscripts.contains {
-            !$0.genericParameters.isEmpty && !$0.isReadOnly && !$0.getter.hasVariadicParams && unforwardableReason(of: $0, context) == nil
+            forwardsThroughReference($0) && !$0.isReadOnly && !$0.getter.hasVariadicParams && unforwardableReason(of: $0, context) == nil
+        } || properties.contains {
+            $0.isIntroducedInPlatformVersion && !$0.isReadOnly && unforwardableReason(of: $0, context) == nil
         }
     }
 
@@ -394,14 +464,14 @@ enum TypeErasureBuilder {
             "cuckooReference = { box.value }",
             "cuckooManager = manager",
         ]
-        if storesThroughReference(subscripts, context) {
+        if storesThroughReference(subscripts, properties, context) {
             body.append("cuckooStore = { box.value = $0 as! \(generic) }")
         }
         body.append("")
         func conditional(_ token: any HasAttributes, _ statements: [String]) -> [String] {
             token.hasCompilationCondition ? [token.compilationConditionCheck] + statements + ["#endif"] : statements
         }
-        for property in properties where unforwardableReason(of: property, context) == nil {
+        for property in properties where !property.isIntroducedInPlatformVersion && unforwardableReason(of: property, context) == nil {
             let tryAwait = (property.effects.isThrowing ? "try " : "") + (property.effects.isAsync ? "await " : "")
             var statements = ["_getter_storage$$\(storageName(property.name)) = { \(tryAwait)box.value.\(property.name) }"]
             if !property.isReadOnly {
@@ -410,7 +480,7 @@ enum TypeErasureBuilder {
             body.append(contentsOf: conditional(property, statements))
         }
         for (index, subscriptDeclaration) in subscripts.enumerated()
-            where subscriptDeclaration.genericParameters.isEmpty && unforwardableReason(of: subscriptDeclaration, context) == nil {
+            where !forwardsThroughReference(subscriptDeclaration) && unforwardableReason(of: subscriptDeclaration, context) == nil {
             let number = index + 1
             let tryAwait = (subscriptDeclaration.throwType != nil ? "try " : "") + (subscriptDeclaration.isAsync ? "await " : "")
             let keys = subscriptDeclaration.keyClosureParameters
@@ -431,7 +501,7 @@ enum TypeErasureBuilder {
             }
             body.append(contentsOf: conditional(subscriptDeclaration, statements))
         }
-        for (index, method) in methods.enumerated() where !method.hasGenericParams && unforwardableReason(of: method, context) == nil {
+        for (index, method) in methods.enumerated() where !forwardsThroughReference(method) && unforwardableReason(of: method, context) == nil {
             let parameters = method.parameterNames.isEmpty ? "" : "\(method.parameterNames) in "
             let tryAwait = (method.isThrowing ? "try " : "") + (method.isAsync ? "await " : "")
             // Swift can't pass a variadic parameter's recorded array on as separate arguments.
@@ -457,19 +527,20 @@ enum TypeErasureBuilder {
         let tryAwait = (method.isThrowing ? "try " : "") + (method.isAsync ? "await " : "")
         let storage = "_storage$\(number)$\(storageName(method.name))"
         let unforwardable = unforwardableReason(of: method, context)
+        let throughReference = forwardsThroughReference(method)
         var sources: [String] = []
-        if !method.hasGenericParams && unforwardable == nil {
+        if !throughReference && unforwardable == nil {
             sources.append("private let \(storage): \(context.sendable)(\(method.inputTypes))\(effects) -> \(returnType)")
         }
-        var declaration = method.spiAttributes(at: method.accessibility).map(\.description)
+        var declaration = attributes(of: method)
         declaration.append("\(context.access)\(context.modifier(for: method.isolation, execution: method.executionAttribute))func \(escapeReservedKeywords(for: method.name))\(method.signature.description) {")
         if let unforwardable {
             declaration.append("    return \(unforwardableCall(method.fullyQualifiedName, reason: unforwardable, returning: method.returnType, of: method))")
-        } else if method.hasVariadicParams && method.hasGenericParams {
+        } else if method.hasVariadicParams && throughReference {
             declaration.append("    Cuckoo.MockManager.crashOnVariadicArgumentForward(\(Fragment.literal(method.fullyQualifiedName)))")
-        } else if method.hasGenericParams && !method.associatedTypesInWhereClause.isEmpty {
+        } else if throughReference && !method.associatedTypesInWhereClause.isEmpty {
             declaration.append("    return \(unforwardableCall(method.fullyQualifiedName, reason: method.unforwardableWhereClauseReason, returning: method.returnType, of: method))")
-        } else if method.hasGenericParams && method.usesNonPrimaryAssociatedTypes {
+        } else if throughReference && method.usesNonPrimaryAssociatedTypes {
             // A `sending` argument is passed in rather than captured: a captured value can't be sent on.
             let sendingDeclarations = method.sendingParameterDeclarations.map { ", \($0)" }.joined()
             declaration.append("    func openExistential<\(generic): \(context.protocolName)\(context.primaryArguments)>(_ opened: \(generic)\(sendingDeclarations))\(effects) -> \(returnType) {")
@@ -477,7 +548,7 @@ enum TypeErasureBuilder {
             declaration.append("    }")
             let sendingNames = method.sendingParameterNames.map { ", \($0)" }.joined()
             declaration.append("    return \(tryAwait)openExistential(cuckooReference()\(sendingNames))")
-        } else if method.hasGenericParams {
+        } else if throughReference {
             declaration.append("    return \(tryAwait)cuckooReference().\(method.name)(\(method.call))")
         } else if let throwType = method.signature.throwType, throwType.isTyped {
             // The stored closure throws untyped errors: a typed-throws function type needs runtime support that iOS 17
@@ -498,7 +569,7 @@ enum TypeErasureBuilder {
     private static func staticSource(of property: Variable, _ context: Context) -> String {
         let crash = "Cuckoo.MockManager.crashOnStaticDefaultImplementationCall(\(Fragment.literal(property.name)))"
         let effects = property.effects.getterDeclaration
-        var source = property.spiAttributes(at: property.accessibility).map(\.description)
+        var source = attributes(of: property)
         source.append("\(context.access)static var \(property.name): \(property.type.description) {")
         source.append("    get \(effects){ \(crash) }")
         if !property.isReadOnly {
@@ -509,7 +580,7 @@ enum TypeErasureBuilder {
     }
 
     private static func staticSource(of method: Method, _ context: Context) -> String {
-        var source = method.spiAttributes(at: method.accessibility).map(\.description)
+        var source = attributes(of: method)
         source.append("\(context.access)static \(method.declaration)\(method.signature.description) {")
         // Returned, so the result type is inferred from the method's, `Void` included.
         source.append("    return Cuckoo.MockManager.crashOnStaticDefaultImplementationCall(\(Fragment.literal(method.fullyQualifiedName)))")
@@ -518,7 +589,7 @@ enum TypeErasureBuilder {
     }
 
     private static func staticSource(of subscriptDeclaration: Subscript, _ context: Context) -> String {
-        var source = subscriptDeclaration.spiAttributes(at: subscriptDeclaration.accessibility).map(\.description)
+        var source = attributes(of: subscriptDeclaration)
         source.append("\(context.access)static subscript\(subscriptDeclaration.signature) {")
         source.append("    get \(subscriptDeclaration.getterEffects){ Cuckoo.MockManager.crashOnStaticDefaultImplementationCall(\(Fragment.literal(subscriptDeclaration.getter.fullyQualifiedName))) }")
         if !subscriptDeclaration.isReadOnly {
