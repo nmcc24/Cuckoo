@@ -33,3 +33,8 @@ final class Checkout {
 protocol ReceiptPrinter {
     func printReceipt(_ receipt: Receipt)
 }
+
+/// Inherits `receipt(number:)`, which names Core's `Receipt`, while `add(_:)` names Shop's.
+protocol ReceiptBook: ReceiptSource {
+    func add(_ receipt: Receipt)
+}

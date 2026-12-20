@@ -67,3 +67,17 @@ func mocksOfARenamedTargetUseItsOwnSameNamedType() {
     #expect(sender.send(Billing.Receipt(total: 3)))
     verify(sender).send(equal(to: Billing.Receipt(total: 3)))
 }
+
+// A mock in Shop's file inherits a member naming Core's `Receipt`, which the generator writes `Core::Receipt`.
+@Test(.cuckoo())
+func anInheritedMemberKeepsItsModulesType() {
+    let book = MockReceiptBook()
+    stub(book) { stub in
+        when(stub.receipt(number: 3)).thenReturn(Core.Receipt(number: 3))
+        when(stub.add(any())).thenDoNothing()
+    }
+
+    book.add(Shop.Receipt(code: "B2"))
+    #expect(book.receipt(number: 3) == Core.Receipt(number: 3))
+    verify(book).add(equal(to: Shop.Receipt(code: "B2")))
+}
