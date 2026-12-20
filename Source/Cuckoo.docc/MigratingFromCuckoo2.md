@@ -74,8 +74,10 @@ behaviour on top.
 ### API changes
 
 - The generated `<Type>Stub` classes are gone. Where a test passes `GreeterStub()` along, pass
-  `MockGreeter().withEnabledDefaultValues()`, whose unstubbed calls return default values without failing; where it
-  passes one to `enableDefaultImplementation(_:)`, call `enableDefaultValues()` instead. A class's stub had the
+  `MockGreeter().withEnabledDefaultValues()`, whose unstubbed calls return the default values the test injects with
+  `.cuckoo(defaultValues:)` without failing; where it passes one to `enableDefaultImplementation(_:)`, call
+  `enableDefaultValues()` instead. The stubs returned values Cuckoo guessed, such as `0` or `""`, which could let a
+  test pass by accident: for a type nothing injected, the mock records a failure before returning its guess. A class's stub had the
   class's initializers, and so has its mock. For a class whose initializer calls its own members, enable them before
   it runs: `createMock(MockGreeter.self) { builder, _ in builder.enableDefaultValues(); return MockGreeter() }`.
   The stubs' static members returned default values too; for a mock's, call `MockGreeter.enableDefaultValues()` in
@@ -153,7 +155,7 @@ behaviour on top.
   default value. Cuckoo 2 crashed the test process. A call still crashes when its return type has no default
   value: register one, as <doc:StubbingAndVerification> describes. A test that relied on a mock answering with
   defaults, without stubs, now fails: stub those calls with `any()`, or make the mock answer quietly with
-  `MockGreeter().withEnabledDefaultValues()`.
+  `MockGreeter().withEnabledDefaultValues()` and inject the values it returns.
 - Failures go to the framework running the test only: Swift Testing records an issue, XCTest an `XCTFail`.
   Cuckoo 2 reported each failure to both.
 - A failed `verify` leaves the calls it looked at unverified, so a later `verifyNoMoreInteractions` still reports

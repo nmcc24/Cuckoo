@@ -3,6 +3,7 @@ import Cuckoo
 @testable import CuckooMocks
 @testable import CuckooTestSources
 
+@Suite(.cuckoo(defaultValues: .zeros))
 struct ClassTest {
 
     private let mock = MockTestedClass()

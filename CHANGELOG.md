@@ -24,17 +24,23 @@
   for the types they register, and the suite's fill in for the rest.
 - The generated `<Type>Stub` classes are removed: their names ignored `mockPrefix` and `mockSuffix`, so two modules
   mocking a type of the same name couldn't share a test target. A mock serves default values itself instead:
-  `MockGreeter().withEnabledDefaultValues()` answers every unstubbed call of an instance member with its default
-  value without recording a failure, while still recording calls. Replace `GreeterStub()` with it, and
-  `enableDefaultImplementation(GreeterStub())` with `enableDefaultValues()`; for a class whose initializer calls its
-  own members, enable them in `createMock` with `MockBuilder.enableDefaultValues()`, and for static members, which
-  the stubs answered with default values too, call `MockGreeter.enableDefaultValues()` in the test. An unstubbed call returning a protocol the module mocks returns a new mock of it with
+  `MockGreeter().withEnabledDefaultValues()` answers every unstubbed call of an instance member with the default
+  value the test injected for its type without recording a failure, while still recording calls. Replace
+  `GreeterStub()` with it, and `enableDefaultImplementation(GreeterStub())` with `enableDefaultValues()`; for a class
+  whose initializer calls its own members, enable them in `createMock` with `MockBuilder.enableDefaultValues()`, and
+  for static members, which the stubs answered with default values too, call `MockGreeter.enableDefaultValues()` in
+  the test. The stubs returned values Cuckoo guessed, such as `0`, `""` or `nil`, which could be what the real code
+  returns and let a test pass by accident: for a type nothing injected, a mock with default values records a
+  failure, as a plain mock's unstubbed call does, then returns the guess so the test goes on (or throws
+  `CuckooError.unstubbedCall` from a member that throws `any Error`). Inject values with `.cuckoo(defaultValues:)` or
+  `DefaultValueRegistry`. An unstubbed call returning a protocol the module mocks returns a new mock of it with
   default values, where it returned the protocol's stub. `DefaultValueRegistry.defaultValue(for:generated:)`, which
   only the stubs called, is removed, and `mockSuffix = "Stub"` without a prefix is allowed.
 
 ### Added
 - `Mock.enableDefaultValues()` and `withEnabledDefaultValues()`, and `MockBuilder.enableDefaultValues()` for
-  `createMock`: a mock whose unstubbed calls return default values without a failure, a throwing member's included.
+  `createMock`: a mock whose unstubbed calls return the injected default values without a failure, a throwing
+  member's included.
   `StaticMock.enableDefaultValues()` does the same for a mock type's static members, in the current test.
   Like the superclass spy and the default implementation, it's enabled before the mock's first stub or call, and a
   mock has one of the three at most.

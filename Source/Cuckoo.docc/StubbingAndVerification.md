@@ -170,15 +170,16 @@ for a value that isn't, return a new one from `then { Token() }`.
 
 A call that no stub matches records a failure that lists the member's stubs and the argument each one rejected.
 Then it answers, so the test can go on: a member that throws `any Error` throws ``CuckooError/unstubbedCall(method:)``,
-and any other member, a `rethrows` one included, returns a default value from ``CuckooConfiguration/defaultValues`` or
-``DefaultValueRegistry``. Optionals and the standard collections default to empty, the integer types, `Float`,
-`Double`, `String` and `Bool` to zero, `""` and `false`, and a flat tuple the member spells out to its elements'
-defaults.
+and any other member, a `rethrows` one included, returns a default value: the one the test injected through
+``CuckooConfiguration/defaultValues`` or ``DefaultValueRegistry``, else one Cuckoo guesses. The test has already
+failed, so a guessed value only lets it go on. Cuckoo guesses empty for optionals and the standard collections,
+zero, `""` and `false` for the integer types, `Float`, `Double`, `String` and `Bool`, and its elements' defaults for a
+flat tuple the member spells out.
 
 A mock also builds a default itself for some types that the same Cuckoofile module's sources declare:
 
 - A protocol the module mocks: `any Engine` answers with a new `MockEngine().withEnabledDefaultValues()`, a mock
-  whose members do nothing and return default values.
+  whose members do nothing and return default values, failing for the types nothing injected.
 - A struct with an initializer that takes no arguments: `Settings()`. That's an `init()` it declares, its only
   initializer whose parameters all have default values, or the implicit one when every stored property has a
   default value. The call runs that initializer, and the default expressions of the stored properties with it.
@@ -187,9 +188,9 @@ A mock also builds a default itself for some types that the same Cuckoofile modu
 A class or an actor has no such default, since creating one can do anything: stub the member, or register a
 factory for the type.
 
-A mock with default values, described below, returns the same defaults, so a mock that an unstubbed call returned
-can be used further. An optional of such a type stays `nil` and a collection empty. Only a type the generator can be sure of gets such
-a default, so these have none:
+A mock with default values, described below, returns these guesses too after recording a failure, so a mock that an
+unstubbed call returned can be used further. An optional of such a type stays `nil` and a collection empty. Only a
+type the generator can be sure of gets such a default, so these have none:
 
 - a generic type, a protocol with associated types, and a composition such as `any Engine & Sendable`;
 - a type declared under `#if` or `@available`, and a type of another module, such as `Foundation.Locale`;
@@ -257,25 +258,38 @@ the initializer runs. Call it first in the closure, before stubbing.
 ### Default values
 
 ``Mock/enableDefaultValues()``, or `withEnabledDefaultValues()` when creating the mock, makes every unstubbed call
-return its default value without recording a failure, for a test that needs a mock only to pass along:
+return the default value the test injected for its type without recording a failure, for a test that needs a mock
+only to pass along:
 
 ```swift
-let screen = WelcomeScreen(greeter: MockGreeter().withEnabledDefaultValues())
+@Test(.cuckoo(defaultValues: {
+    var values = DefaultValues()
+    values.register(Greeting?.none)
+    return values
+}()))
+func showsTheWelcome() {
+    let screen = WelcomeScreen(greeter: MockGreeter().withEnabledDefaultValues())
+    …
+}
 ```
 
 The mock still records its calls, and its stubs still answer the calls they match. A member that throws returns its
-default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. The defaults are the ones an unstubbed call
-returns, described above. A call whose return type has none, such as a member returning `Self`, records a failure,
-then throws ``CuckooError/unstubbedCall(method:)`` if the member throws `any Error`, and otherwise stops the test:
-stub it or register a value.
+default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. `Void` needs no value.
+
+Only an injected value is returned silently, through the trait, ``CuckooConfiguration/defaultValues`` or
+``DefaultValueRegistry``. A value Cuckoo guesses, such as `0`, `""`, `nil` or a new mock, could be what the real code
+returns, and a test could pass on it by accident. So a call whose type nothing injected fails as a plain mock's
+unstubbed call does: it records a failure that says what to inject, then throws
+``CuckooError/unstubbedCall(method:)`` if the member throws `any Error`, or returns the guessed value so the test goes
+on. A type with no guess either, such as `Self`, stops the test. Enable default values before the mock's first stub
+or call, as the spy above, or with ``createMock(_:configuration:)``'s ``MockBuilder/enableDefaultValues()`` for a
+class whose initializer calls its own members.
 
 Static members have their own switch, since their stubs belong to the test rather than to a mock:
-`MockClock.enableDefaultValues()` makes the type's unstubbed static members return default values for the rest of
-the test, which tests running in parallel don't share. Enable it before the test's first static stub or call of
-the type. Neither switch turns on the other: a test that calls both a mock's instance members and its type's
-static members, and stubs neither, makes both calls. Enable default values before the mock's first stub or call, as the spy above,
-or with ``createMock(_:configuration:)``'s ``MockBuilder/enableDefaultValues()`` for a class whose initializer calls
-its own members.
+`MockClock.enableDefaultValues()` makes the type's unstubbed static members return the injected default values for
+the rest of the test, which tests running in parallel don't share. Enable it before the test's first static stub or
+call of the type. Neither switch turns on the other: a test that leaves both a mock's instance members and its
+type's static members unstubbed enables both.
 
 ### Static members
 

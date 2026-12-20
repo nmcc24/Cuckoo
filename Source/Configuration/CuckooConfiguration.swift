@@ -9,7 +9,8 @@ import XCTest
 /// `.cuckoo(…)` trait, or for any scope with `CuckooConfiguration.$current.withValue(…)`.
 ///
 /// A call with no matching stub always records a failure, then answers so the test can go on: a member that
-/// throws `any Error` throws `CuckooError.unstubbedCall`, and any other member returns its type's default value. A
+/// throws `any Error` throws `CuckooError.unstubbedCall`, and any other member returns its type's default value: the
+/// one the test injected through ``defaultValues`` or ``DefaultValueRegistry``, else one Cuckoo guesses. A
 /// `rethrows` member returns the default value too: its caller may have passed closures that don't throw, and then
 /// has no `try` to catch an error with.
 /// It crashes only when neither is possible.

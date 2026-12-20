@@ -36,13 +36,13 @@ struct StubDefaultTest {
         CuckooConfiguration.$current.withValue(log.configuration) {
             let spare = mock.spare()
             #expect(spare is MockPart)
-            // The mock does nothing and returns default values, without a failure.
+            // The mock does nothing. Nothing injected its members' types, so they fail too, then return guesses.
             #expect(spare.name == "" && spare.weight() == 0)
             #expect(mock.part is MockPart)
             // Each call gets a new one.
             #expect(mock.spare() as AnyObject !== spare as AnyObject)
         }
-        #expect(log.all.count == 3)
+        #expect(log.all.count == 5)
         #expect(log.all.first?.hasPrefix("No stub for spare().") == true)
         verify(mock, times(2)).spare()
     }
@@ -60,8 +60,9 @@ struct StubDefaultTest {
         #expect(log.all.count == 2)
     }
 
-    /// The mock of a `@MainActor` protocol is created wherever the calling mock is called.
-    @Test
+    /// The mock of a `@MainActor` protocol is created wherever the calling mock is called. The test injects an `Int`,
+    /// so the gauge answers its reading without a failure.
+    @Test(.cuckoo(defaultValues: .zeros))
     func aMainActorProtocolsMockIsCreatedOffTheMainActor() async {
         let log = FailureLog()
         let mock = MockAssembly()
@@ -169,19 +170,27 @@ struct StubDefaultTest {
         #expect(log.all.allSatisfy { $0.contains("can't forward") })
     }
 
-    /// A mock with default values answers the same way, so a mock an unstubbed call returned can be used further.
+    /// A mock with default values answers silently only with an injected value. For a protocol nothing injected, it
+    /// fails as a plain mock does, then returns the protocol's mock, so the test goes on.
     @Test
-    func aMockWithDefaultValuesReturnsMocksToo() {
+    func aMockWithDefaultValuesFailsThenReturnsMocksToo() {
+        let log = FailureLog()
         let assembly = MockAssembly().withEnabledDefaultValues()
-        #expect(assembly.spare() is MockPart)
-        #expect(assembly.part is MockPart)
-        #expect(assembly.optionalPart() == nil)
-        #expect(MockWorkbench().withEnabledDefaultValues().part() is MockPart)
 
-        var configuration = CuckooConfiguration.current
+        CuckooConfiguration.$current.withValue(log.configuration) {
+            #expect(assembly.spare() is MockPart)
+            #expect(assembly.part is MockPart)
+            #expect(assembly.optionalPart() == nil)
+            #expect(MockWorkbench().withEnabledDefaultValues().part() is MockPart)
+        }
+        #expect(log.all.count == 4)
+        #expect(log.all.allSatisfy { $0.contains("the mock's default values have none injected for") })
+
+        var configuration = log.configuration
         configuration.defaultValues.register(for: (any Part).self) { NamedPart(name: "registered") }
         CuckooConfiguration.$current.withValue(configuration) {
             #expect(assembly.spare().name == "registered")
         }
+        #expect(log.all.count == 4)
     }
 }

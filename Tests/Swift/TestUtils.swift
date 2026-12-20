@@ -23,3 +23,15 @@ struct TestUtils {
         return caught.first
     }
 }
+
+extension DefaultValues {
+    /// The defaults the tests whose mocks have default values inject: such a mock answers only with injected ones.
+    static let zeros: DefaultValues = {
+        var values = DefaultValues()
+        values.register(0)
+        values.register("")
+        values.register(false)
+        values.register(Int?.none)
+        return values
+    }()
+}
