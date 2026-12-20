@@ -64,7 +64,7 @@ public extension Mock {
     /// still records calls: a mock that does nothing, for a test that only needs one to pass along. A member that
     /// throws returns the default too. A call whose return type has no default value is reported, then throws
     /// ``CuckooError/unstubbedCall(method:)`` where the member can, and otherwise stops the test. Static members
-    /// aren't covered: stub them.
+    /// have their own switch, ``StaticMock/enableDefaultValues()``.
     ///
     /// Enable it before the mock's first stub or call. A mock has default values, a default implementation or a
     /// superclass spy, one at most.

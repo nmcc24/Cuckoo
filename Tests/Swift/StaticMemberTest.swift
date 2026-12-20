@@ -37,6 +37,37 @@ struct StaticMemberTests {
         verify(MockStaticFactory.self, times(2)).load(id: any())
     }
 
+    /// The type's static members answer unstubbed calls with default values, without a failure, in this test only.
+    @Test
+    func staticDefaultValues() async throws {
+        let log = Locked<[String]>([])
+        var configuration = CuckooConfiguration.current
+        configuration.failureHandler = { failure in log.withLock { $0.append(failure.message) } }
+        MockStaticFactory.enableDefaultValues()
+        stub(MockStaticFactory.self) { stub in
+            when(stub.name.get).thenReturn("stubbed")
+        }
+
+        let (count, name, subscripted, loaded) = try await CuckooConfiguration.$current.withValue(configuration) {
+            let loaded = try await MockStaticFactory.load(id: 1)
+            return (MockStaticFactory.count, MockStaticFactory.name, MockStaticFactory["a"], loaded)
+        }
+        #expect(count == 0)
+        #expect(name == "stubbed")
+        #expect(subscripted == 0)
+        #expect(loaded == "")
+        #expect(log.withLock { $0 }.isEmpty)
+        verify(MockStaticFactory.self).count.get()
+    }
+
+    /// Another test's static members fail as unstubbed: default values belong to the test that enabled them.
+    @Test
+    func staticDefaultValuesStayInTheirTest() {
+        withKnownIssue {
+            _ = MockStaticFactory.count
+        }
+    }
+
     @Test
     func staticStubsDontReachInstances() {
         let mock = MockStaticFactory()
