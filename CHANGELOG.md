@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- A mock that inherits a member from another module's protocol or class compiles where the member names a type
+  that the mock's own module also declares, or another module it imports, as when `protocol Child: Base` in `Shop`
+  inherits `Core`'s `func handle(_ receipt: Receipt)` and both modules declare `Receipt`. The generator writes the
+  parent module's type with a module selector, `Core::Receipt`, in the member's types, generic and `where`
+  constraints, associated types, typealiases, typed throws and an override's default values. A module whose files
+  read the name as the parent's module does keeps it as written.
+
 ## 3.0.0-beta.8
 
 Cuckoo now needs Xcode 27, or Swift 6.3 on Linux. The generated `<Type>Stub` classes are gone: a mock answers with

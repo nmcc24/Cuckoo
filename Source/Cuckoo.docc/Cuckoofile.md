@@ -80,9 +80,10 @@ such an entry fails with a message saying so, and so does one whose entry lists 
   `PRODUCT_NAME` to the module's name, or list the file declaring that type in the table under its module. Those files
   aren't inputs of the build step, so a same-named type added to another module shows in the mocks when the
   entry's own files or the list of files change. Run by hand, list the file declaring the module's own type. A
-  member a mock inherits from another module's protocol is written as that protocol writes it, so it can't name
-  a type that the mock's own module also declares. A single output file imports every module: there, give such
-  modules an entry each.
+  member a mock inherits from another module's protocol or class names that module's types: where the mock's module
+  declares the same name, or imports another module that does, the generator writes it with a module selector,
+  `Core::Receipt`, in a single output file too. A name the parent's module takes from an import the generator
+  doesn't read, such as Foundation's, is written as the member writes it: write it qualified there.
 
   In a package, the build plugin lets you leave `sources` out to mock the files of the test target's dependency
   that has the entry's name. The entry named after the test target mocks its dependencies among the package's own
