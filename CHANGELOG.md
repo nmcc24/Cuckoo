@@ -7,8 +7,9 @@
   that the mock's own module also declares, or another module it imports, as when `protocol Child: Base` in `Shop`
   inherits `Core`'s `func handle(_ receipt: Receipt)` and both modules declare `Receipt`. The generator writes the
   parent module's type with a module selector, `Core::Receipt`, in the member's types, generic and `where`
-  constraints, associated types, typealiases, typed throws and an override's default values. A module whose files
-  read the name as the parent's module does keeps it as written.
+  constraints, associated types and their constraints, typealiases, typed throws and an override's default values,
+  also for a name the parent module takes from a module it imports, as a grandparent's. A module whose files read
+  the name as the parent's module does keeps it as written, and an override written `Core.Receipt` matches.
 
 ## 3.0.0-beta.8
 
