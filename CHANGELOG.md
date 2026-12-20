@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.9
+
+Mocks compile where an inherited member names a type that two modules declare, as Cuckoo now writes the parent
+module's type with a module selector, `Core::Receipt`. Mocks of protocols with associated types compile when a
+requirement is `@available` from some platform version, and Matching says when a closure with a `sending` result
+needs one. There are no breaking changes.
+
+To try it:
+
+```swift
+.package(url: "https://github.com/nmcc24/Cuckoo.git", exact: "3.0.0-beta.9"),
+```
 
 ### Fixed
 - A mock that inherits a member from another module's protocol or class compiles where the member names a type
