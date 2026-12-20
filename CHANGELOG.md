@@ -27,14 +27,15 @@
   `MockGreeter().withEnabledDefaultValues()` answers every unstubbed call of an instance member with its default
   value without recording a failure, while still recording calls. Replace `GreeterStub()` with it, and
   `enableDefaultImplementation(GreeterStub())` with `enableDefaultValues()`; for a class whose initializer calls its
-  own members, enable them in `createMock` with `MockBuilder.enableDefaultValues()`. Stub static members, which the
-  stubs answered with default values. An unstubbed call returning a protocol the module mocks returns a new mock of it with
+  own members, enable them in `createMock` with `MockBuilder.enableDefaultValues()`, and for static members, which
+  the stubs answered with default values too, call `MockGreeter.enableDefaultValues()` in the test. An unstubbed call returning a protocol the module mocks returns a new mock of it with
   default values, where it returned the protocol's stub. `DefaultValueRegistry.defaultValue(for:generated:)`, which
   only the stubs called, is removed, and `mockSuffix = "Stub"` without a prefix is allowed.
 
 ### Added
 - `Mock.enableDefaultValues()` and `withEnabledDefaultValues()`, and `MockBuilder.enableDefaultValues()` for
   `createMock`: a mock whose unstubbed calls return default values without a failure, a throwing member's included.
+  `StaticMock.enableDefaultValues()` does the same for a mock type's static members, in the current test.
   Like the superclass spy and the default implementation, it's enabled before the mock's first stub or call, and a
   mock has one of the three at most.
 - A non-escaping `@isolated(any)` closure parameter is recorded as an `IsolatedAnyClosureArgument` placeholder,

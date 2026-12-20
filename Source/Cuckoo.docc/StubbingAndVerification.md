@@ -267,8 +267,13 @@ The mock still records its calls, and its stubs still answer the calls they matc
 default too, rather than throwing ``CuckooError/unstubbedCall(method:)``. The defaults are the ones an unstubbed call
 returns, described above. A call whose return type has none, such as a member returning `Self`, records a failure,
 then throws ``CuckooError/unstubbedCall(method:)`` if the member throws `any Error`, and otherwise stops the test:
-stub it or register a value. Static members aren't covered, since their stubs belong to the test rather than the
-mock: stub them. Enable default values before the mock's first stub or call, as the spy above,
+stub it or register a value.
+
+Static members have their own switch, since their stubs belong to the test rather than to a mock:
+`MockClock.enableDefaultValues()` makes the type's unstubbed static members return default values for the rest of
+the test, which tests running in parallel don't share. Enable it before the test's first static stub or call of
+the type. Neither switch turns on the other: a test that calls both a mock's instance members and its type's
+static members, and stubs neither, makes both calls. Enable default values before the mock's first stub or call, as the spy above,
 or with ``createMock(_:configuration:)``'s ``MockBuilder/enableDefaultValues()`` for a class whose initializer calls
 its own members.
 
