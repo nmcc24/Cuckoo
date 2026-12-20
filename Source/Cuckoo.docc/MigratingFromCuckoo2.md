@@ -77,10 +77,11 @@ behaviour on top.
   `MockGreeter().withEnabledDefaultValues()`, whose unstubbed calls return the default values the test injects with
   `.cuckoo(defaultValues:)` without failing; where it passes one to `enableDefaultImplementation(_:)`, call
   `enableDefaultValues()` instead. The stubs returned values Cuckoo guessed, such as `0` or `""`, which could let a
-  test pass by accident: for a type nothing injected, the mock records a failure before returning its guess. A class's stub had the
-  class's initializers, and so has its mock. For a class whose initializer calls its own members, enable them before
-  it runs: `createMock(MockGreeter.self) { builder, _ in builder.enableDefaultValues(); return MockGreeter() }`.
-  The stubs' static members returned default values too; for a mock's, call `MockGreeter.enableDefaultValues()` in
+  test pass by accident: for a type nothing injected, the mock records a failure before returning its guess. A
+  class's stub had the class's initializers, and so has its mock. For a class whose initializer calls its own
+  members, enable them before it runs:
+  `createMock(MockGreeter.self) { builder, _ in builder.enableDefaultValues(); return MockGreeter() }`. The stubs'
+  static members returned default values too; for a mock's, call `MockGreeter.enableDefaultValues()` in
   the test.
 - `MockManager.fail` is gone, with no replacement: failures go to the framework running the test, Swift Testing
   or XCTest. A test that expects Cuckoo to fail, such as one checking that a call isn't stubbed, wraps it in

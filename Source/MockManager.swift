@@ -42,9 +42,10 @@ public final class MockManager: Sendable {
         case stubbed(StubAction<OUT, ERROR, IMPL>)
         case superclass
         case defaultImplementation
-        /// No stub answers the call, and the mock answers it with a default value without reporting it. `call` is
-        /// described only if it has none, since describing it runs the arguments' `description`.
-        case defaultValue(call: any StubCall)
+        /// No stub answers the call, and the mock answers it with an injected default value without reporting it.
+        /// `failure` describes the call as `unstubbed`'s does, only if it has none, since describing it runs the
+        /// arguments' `description`.
+        case defaultValue(failure: () -> String)
         /// No stub answers the call, for the reason `failure` gives. It's reported once the call knows whether it
         /// returns a default value or stops the process, so a crash reports it only once.
         case unstubbed(failure: String)
@@ -120,22 +121,26 @@ public final class MockManager: Sendable {
             return .stubbed(action)
         }
 
-        if fallback == .superclass {
-            return .superclass
-        } else if fallback == .defaultImplementation {
-            return .defaultImplementation
-        } else if fallback == .defaultValues {
-            return .defaultValue(call: call)
-        } else if sawUnfinishedStub {
-            return .unstubbed(failure: "The stub that matches \(call.memberAndArguments) has no answer. Give it one, such as thenReturn(_:), after when(_:).")
-        } else {
+        let failure = {
+            if sawUnfinishedStub {
+                return "The stub that matches \(call.memberAndArguments) has no answer. Give it one, such as thenReturn(_:), after when(_:)."
+            }
             // A generic member's stubs made with other type arguments can't answer this call.
             let callTypes = describeTypes(arguments: IN.self, result: OUT.self)
             let otherTypes = sameMember.compactMap { ($0 as? any TypedStub)?.types }.filter { $0 != callTypes }
-            return .unstubbed(
-                failure: "No stub for \(call.memberAndArguments).\n"
-                    + describeStubs(of: method, mismatches: mismatches, otherTypes: otherTypes, callTypes: callTypes)
-            )
+            return "No stub for \(call.memberAndArguments).\n"
+                + self.describeStubs(of: method, mismatches: mismatches, otherTypes: otherTypes, callTypes: callTypes)
+        }
+        switch fallback {
+        case .superclass:
+            return .superclass
+        case .defaultImplementation:
+            return .defaultImplementation
+        case .defaultValues:
+            // An unfinished stub is a mistake in the test, which the default values mustn't hide.
+            return sawUnfinishedStub ? .unstubbed(failure: failure()) : .defaultValue(failure: failure)
+        case .none:
+            return .unstubbed(failure: failure())
         }
     }
 
@@ -172,25 +177,26 @@ public final class MockManager: Sendable {
     /// and crashes. `generated` is the generated mock's own default, for a type with no registered one: the lookup of a
     /// tuple's elements, which a generic `OUT` can't name, a new mock with default values of a mocked protocol, or a
     /// value of one of the sources' own types.
-    private func unstubbedValue<OUT>(failure: String, generated: () -> Any?) -> OUT {
+    private func unstubbedValue<OUT>(failure: String, generated: () -> Any?, note: String = "") -> OUT {
         let value = CuckooConfiguration.scoped.withValue(configurationWithCreatingDefaults) {
             DefaultValueRegistry.unstubbedValue(for: OUT.self) ?? generated() as? OUT
         }
         guard let value else {
             failAndCrash("\(failure)\nIts return type, \(OUT.self), has no default value. Stub it, or register one with `DefaultValueRegistry` or the `.cuckoo(defaultValues:)` trait.")
         }
-        fail(failure)
+        fail(failure + note)
         return value
     }
 
-    /// The default value a mock with ``enableDefaultValues()`` returns for `call`, which no stub answers, without
-    /// reporting it: one the test injected, through ``CuckooConfiguration/defaultValues`` or ``DefaultValueRegistry``,
-    /// or `Void`'s. A value Cuckoo would guess could be what the real code returns, so for a type nothing injected
-    /// the call fails as a plain mock's unstubbed call does: it reports the failure, then throws
-    /// ``CuckooError/unstubbedCall(method:)`` where the member can, or returns the guessed value so the test goes on.
+    /// The default value a mock with ``enableDefaultValues()`` returns for a call no stub answers, without reporting
+    /// it: one the test injected, through ``CuckooConfiguration/defaultValues`` or ``DefaultValueRegistry``, or
+    /// `Void`'s. A value Cuckoo would guess could be what the real code returns, so for a type nothing injected the
+    /// call fails as a plain mock's unstubbed call does: it reports `failure`, which describes the call as a plain
+    /// mock's does, then throws ``CuckooError/unstubbedCall(method:)`` where the member can, or returns the guessed
+    /// value so the test goes on, and stops the test if there's no guess either.
     private func quietDefaultValue<OUT, ERROR: Error>(
         _ method: String,
-        call: any StubCall,
+        failure: () -> String,
         throwing _: ERROR.Type,
         unstubbedThrows: Bool,
         generated: () -> Any?
@@ -201,12 +207,12 @@ public final class MockManager: Sendable {
         if let injected {
             return injected
         }
-        let failure = "No stub for \(call.memberAndArguments), and the mock's default values have none injected for \(OUT.self). Stub it, or inject one with the `.cuckoo(defaultValues:)` trait or `DefaultValueRegistry`."
+        let note = "\nThe mock's default values have none injected for \(OUT.self). Inject one with the `.cuckoo(defaultValues:)` trait or `DefaultValueRegistry`, or stub the call."
         if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
-            fail(failure)
+            fail(failure() + note)
             throw error
         }
-        return unstubbedValue(failure: failure, generated: generated)
+        return unstubbedValue(failure: failure(), generated: generated, note: note)
     }
 
     /// Stands in for forwarding `member` to a default implementation that a protocol mock's type eraser can't
@@ -268,8 +274,8 @@ public final class MockManager: Sendable {
                 }
             }
             return try result.get()
-        case .defaultValue(let call):
-            return try quietDefaultValue(method, call: call, throwing: ERROR.self, unstubbedThrows: unstubbedThrows, generated: unstubbedDefault)
+        case .defaultValue(let failure):
+            return try quietDefaultValue(method, failure: failure, throwing: ERROR.self, unstubbedThrows: unstubbedThrows, generated: unstubbedDefault)
         case .unstubbed(let failure):
             if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
                 fail(failure)
@@ -310,8 +316,8 @@ public final class MockManager: Sendable {
                 }
             }
             return try result.get()
-        case .defaultValue(let call):
-            return try quietDefaultValue(method, call: call, throwing: ERROR.self, unstubbedThrows: unstubbedThrows, generated: unstubbedDefault)
+        case .defaultValue(let failure):
+            return try quietDefaultValue(method, failure: failure, throwing: ERROR.self, unstubbedThrows: unstubbedThrows, generated: unstubbedDefault)
         case .unstubbed(let failure):
             if unstubbedThrows, let error = unstubbedError(method, as: ERROR.self) {
                 fail(failure)

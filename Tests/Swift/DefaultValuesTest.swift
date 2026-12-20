@@ -64,7 +64,8 @@ struct DefaultValuesTest {
             }
         }
         #expect(log.all.count == 1)
-        #expect(log.all.first?.hasPrefix("No stub for resized(to:) with (2), and the mock's default values have none injected for") == true)
+        #expect(log.all.first?.hasPrefix("No stub for resized(to:) with (2).\n") == true)
+        #expect(log.all.first?.hasSuffix("The mock's default values have none injected for MockShape. Inject one with the `.cuckoo(defaultValues:)` trait or `DefaultValueRegistry`, or stub the call.") == true)
     }
 
     /// A call from a task outside the scope the mock was created in gets that scope's default values.
@@ -174,7 +175,40 @@ struct DefaultValuesTest {
         // guess for the `String?`.
         #expect(value.0 == 7 && value.1 == nil && value.2 == [7])
         #expect(log.all.count == 1)
-        #expect(log.all.first?.hasPrefix("No stub for the getter of tupleWithOptionalAndArray, and the mock's default values have none injected for") == true)
+        // The same failure a plain mock's call records, which lists the stubs, then what to inject.
+        #expect(log.all.first?.hasPrefix("No stub for the getter of tupleWithOptionalAndArray.\nThe mock has no stub for") == true)
+        #expect(log.all.first?.contains("The mock's default values have none injected for (Int, Optional<String>, Array<Int>).") == true)
+    }
+
+    /// An injected `nil` is a value like any other: an optional answers with it silently.
+    @Test(.cuckoo(defaultValues: {
+        var values = DefaultValues()
+        values.register(Int?.none)
+        return values
+    }()))
+    func anInjectedNilIsReturnedSilently() {
+        let log = FailureLog()
+        let mock = MockTestedProtocol().withEnabledDefaultValues()
+
+        CuckooConfiguration.$current.withValue(log.configuration) {
+            #expect(mock.optionalProperty == nil)
+        }
+        #expect(log.all.isEmpty)
+    }
+
+    /// An unfinished stub is a mistake in the test, which the default values don't hide.
+    @Test
+    func anUnfinishedStubStillFails() {
+        let log = FailureLog()
+        let mock = MockTestedProtocol().withEnabledDefaultValues()
+        stub(mock) { stub in
+            _ = when(stub.count(characters: "a"))
+        }
+
+        CuckooConfiguration.$current.withValue(log.configuration) {
+            #expect(mock.count(characters: "a") == 7)
+        }
+        #expect(log.all.first?.hasPrefix("The stub that matches count(characters:) with (\"a\") has no answer.") == true)
     }
 
     /// A throwing member of a type nothing injected throws, as a plain mock's does.

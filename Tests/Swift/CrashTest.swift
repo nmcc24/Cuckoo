@@ -191,8 +191,8 @@ struct CrashTest {
         let result = try #require(await #expect(processExitsWith: .failure, observing: [\.standardErrorContent]) {
             _ = MockShape().withEnabledDefaultValues().scaled(by: 2)
         })
-        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("No stub for scaled(by:) with (2), and the mock's default values have none injected for MockShape.") == true
-            && String(decoding: result.standardErrorContent, as: UTF8.self).contains("Its return type, MockShape, has no default value"))
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("No stub for scaled(by:) with (2).\n"))
+        #expect(String(decoding: result.standardErrorContent, as: UTF8.self).contains("Its return type, MockShape, has no default value"))
     }
 
     /// A type's static default values come before the test's first static stub or call of it too.
