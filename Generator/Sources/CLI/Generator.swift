@@ -61,6 +61,11 @@ final class Generator {
             Generator.knownModules(complete: completeModules, entry: Set(swiftModules.values), importedBy: files)
         }
 
+        /// The modules a public mock of `files` can name: see ``Generator/publicModules(in:module:sourceModules:publicTypealiasFiles:)``.
+        func publicModules(in files: [FileRepresentation]) -> Set<String> {
+            Generator.publicModules(in: files, module: module, sourceModules: Set(swiftModules.values), publicTypealiasFiles: publicTypealiasFiles)
+        }
+
         /// The imports the mocks of `files` need, each once.
         ///
         /// Where `files` all belong to one Swift module the entry knows, their mocks import what that module's sources
@@ -76,7 +81,7 @@ final class Generator {
                     imports: module.imports,
                     publicImports: module.publicImports,
                     testableImports: module.testableImports,
-                    publicModules: usedPublicly(Generator.publicModules(in: files, module: module, publicTypealiasFiles: publicTypealiasFiles), by: mocks, in: files),
+                    publicModules: usedPublicly(publicModules(in: files), by: mocks, in: files),
                     typesByModule: typesByModule
                 )
             }
@@ -91,9 +96,9 @@ final class Generator {
                 .subtracting([scope.own])
             // Public as in one file, where the public mocks can name a module's types, but only where their public
             // declarations do: a public import that none uses is a warning. A name the own module declares too means
-            // the own module's.
+            // the own module's. Only the public mocks' parents add theirs, as an internal mock's members aren't public.
             let publicModules = usedPublicly(
-                Generator.publicModules(in: scope.importing, module: module, publicTypealiasFiles: publicTypealiasFiles).filter(kept),
+                publicModules(in: files + parentFiles(of: files, own: scope.own, publicOnly: true)).filter(kept),
                 by: mocks,
                 in: scope.importing,
                 ownModule: scope.own,
@@ -135,11 +140,13 @@ final class Generator {
         /// The files of other modules declaring the protocols and classes the types of `files` inherit from, directly or
         /// through others: their members are in the mocks, written with what those files import. A name declared in
         /// `own` means that declaration, as it does in the source.
-        private func parentFiles(of files: [FileRepresentation], own: String) -> [FileRepresentation] {
+        /// - Parameter publicOnly: whether to follow only the public and open types' parents, whose members are public
+        ///   in the mocks.
+        private func parentFiles(of files: [FileRepresentation], own: String, publicOnly: Bool = false) -> [FileRepresentation] {
             let sourceModules = Set(swiftModules.values)
             var visited = Set(files.map(\.file.path.standardRawValue))
             var parents: [FileRepresentation] = []
-            var names = files.flatMap { inheritedNames(in: $0) }
+            var names = files.flatMap { inheritedNames(in: $0, publicOnly: publicOnly) }
             while let name = names.popLast() {
                 let components = name.split(separator: ".").map(String.init)
                 // `DomainA.Base` names the module; `Base` is the source's own module's if it declares one.
@@ -155,15 +162,15 @@ final class Generator {
                 for path in candidates where visited.insert(path).inserted {
                     guard let file = sourceFiles[path] else { continue }
                     parents.append(file)
-                    names += inheritedNames(in: file)
+                    names += inheritedNames(in: file, publicOnly: publicOnly)
                 }
             }
             return parents
         }
 
         /// The names the protocols and classes of `file` inherit from, without generic arguments.
-        private func inheritedNames(in file: FileRepresentation) -> [String] {
-            file.tokens.flatMap { token in
+        private func inheritedNames(in file: FileRepresentation, publicOnly: Bool) -> [String] {
+            file.tokens.filter { !publicOnly || Generator.isPublic($0) }.flatMap { token in
                 (token.asProtocol?.inheritedTypes ?? (token as? ClassDeclaration)?.inheritedTypes ?? []).map { type in
                     String(type.prefix { $0 != "<" }).filter { !$0.isWhitespace }
                 }
@@ -222,7 +229,7 @@ final class Generator {
             mocks += try await render(module, sharedImports: "", verbose: verbose).map(\.contents)
         }
         guard prepared.contains(where: { !$0.files.isEmpty }) else { return mocks.joinedByBlankLines() }
-        let candidates = prepared.reduce(into: Set<String>()) { $0.formUnion(publicModules(in: $1.files, module: $1.module, publicTypealiasFiles: $1.publicTypealiasFiles)) }
+        let candidates = prepared.reduce(into: Set<String>()) { $0.formUnion($1.publicModules(in: $1.files)) }
         let sharedImports = FileHeaderHandler.imports(
             for: prepared.flatMap(\.files),
             imports: OrderedSet(prepared.flatMap(\.module.imports)).values,
@@ -615,9 +622,9 @@ final class Generator {
     /// Of `candidates`, the modules that public declarations naming `names` use, so their imports must be public: a
     /// public import that no public declaration uses is a warning, and Swift counts a module as used once one of them
     /// names any of its declarations. A module is used where they name it or one of its types, also through a
-    /// typealias of the type. Where they name a type that no known module declares, as one of the SDK's, it may be any
-    /// other module's: those stay public, and every module does where an expression names
-    /// something unknown, which may be anything's.
+    /// typealias of the type, and a Foundation module where they name one of the types ``FoundationNames`` lists.
+    /// Where they name a type that no known module declares, as one of the SDK's, it may be any other module's: those
+    /// stay public, and every module does where an expression names something unknown, which may be anything's.
     /// - Parameters:
     ///   - knownModules: the modules whose types the declarations can name only where `moduleTypes` has them.
     ///   - ownModule: the module the mocked types belong to, whose types hide the same names of other modules.
@@ -645,32 +652,49 @@ final class Generator {
         // A type of a module the file doesn't import isn't what a name means there, which may be an SDK type's.
         let knownNames = moduleTypes.filter { visibleModules?.contains($0.key) ?? true }.values
             .reduce(into: Set<String>()) { $0.formUnion($1.map(\.name)) }
+        // A Foundation module's own types are its, unless one of the entry's modules declares the name.
+        let foundationNames = candidates.reduce(into: [String: Set<String>]()) { result, module in
+            result[module] = FoundationNames.byModule[module]?.subtracting(knownNames)
+        }
+        // A member typealias of a source's type, which a subclass mock names as it inherits it, is the sources'.
         let explained = knownNames.union(moduleTypes.keys).union(candidates).union(names.declared).union(StandardLibrary.names)
+            .union(foundationNames.values.joined()).union(aliasedNames.keys)
         let unexplainedValue = !names.values.subtracting(explained).isEmpty
         let unexplainedType = !types.subtracting(explained).isEmpty
         return candidates.filter { module in
-            let moduleNames = Set((moduleTypes[module] ?? []).map(\.name))
+            let moduleNames = Set((moduleTypes[module] ?? []).map(\.name)).union(foundationNames[module] ?? [])
             let named = used.contains(module) || !used.isDisjoint(with: module == ownModule ? moduleNames : moduleNames.subtracting(ownNames))
             return named || unexplainedValue || (unexplainedType && !knownModules.contains(module))
         }
     }
 
-    /// The modules a public mock's declaration can name: Cuckoo, the module of the mocked types, which is one of the
-    /// testable imports, and whatever the files declaring a public mocked type or a public typealias, which a public
-    /// mock may name or expand, import publicly. Under `InternalImportsByDefault`, a plain import is internal and a
-    /// public mock can't use its types. Every other import stays plain, because a public import that no public
-    /// declaration uses is a warning: in a joined output, the other files don't make their public imports public.
-    /// ``usedPublicly(_:by:moduleTypes:knownModules:aliasedNames:ownModule:)`` then keeps the ones the mocks use.
-    fileprivate static func publicModules(in files: [FileRepresentation], module: Module, publicTypealiasFiles: Set<String>) -> Set<String> {
+    /// The modules a public mock's declaration can name: Cuckoo, the modules of the mocked types, which are the
+    /// `sourceModules` and the testable imports, whichever import list names them, and whatever the files declaring
+    /// a public mocked type or a public typealias, which a public mock may name or expand, import publicly. Under
+    /// `InternalImportsByDefault`, a plain import is internal and a public mock can't use its types. Every other import
+    /// stays plain, because a public import that no public declaration uses is a warning: in a joined output, the
+    /// other files don't make their public imports public.
+    /// ``usedPublicly(_:by:moduleTypes:knownModules:aliasedNames:ownModule:visibleModules:)`` then keeps the ones
+    /// the mocks use.
+    fileprivate static func publicModules(
+        in files: [FileRepresentation],
+        module: Module,
+        sourceModules: Set<String>,
+        publicTypealiasFiles: Set<String>
+    ) -> Set<String> {
         func declaresPublicMock(_ file: FileRepresentation) -> Bool {
-            file.tokens.contains { token in
-                guard let token = token as? any HasAccessibility else { return false }
-                return token.accessibility == .public || token.accessibility == .open
-            }
+            file.tokens.contains(where: isPublic)
         }
         guard files.contains(where: declaresPublicMock) else { return [] }
         let publicFiles = files.filter { declaresPublicMock($0) || publicTypealiasFiles.contains($0.file.path.standardRawValue) }
         return Set(["Cuckoo"] + module.testableImports + publicFiles.flatMap { $0.imports.filter(\.isPublic).map(\.module) })
+            .union(sourceModules)
+    }
+
+    /// Whether `token` is a public or open declaration.
+    fileprivate static func isPublic(_ token: any Token) -> Bool {
+        guard let token = token as? any HasAccessibility else { return false }
+        return token.accessibility == .public || token.accessibility == .open
     }
 
     /// The files without the protocols that refine an unmocked one, directly or through others: their mocks would
