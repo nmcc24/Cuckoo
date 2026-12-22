@@ -52,6 +52,7 @@ final class Generator {
                 moduleTypes: moduleTypes,
                 knownModules: knownModules(importedBy: files),
                 aliasedNames: aliasedNames,
+                memberTypealiases: Generator.memberTypealiases(in: files),
                 ownModule: ownModule,
                 visibleModules: visibleModules
             )
@@ -247,6 +248,7 @@ final class Generator {
                     importedBy: prepared.flatMap(\.files)
                 ),
                 aliasedNames: prepared.reduce(into: [:]) { aliases, module in aliases.merge(module.aliasedNames) { $0.union($1) } },
+                memberTypealiases: memberTypealiases(in: prepared.flatMap(\.files)),
                 ownModule: nil
             ),
             typesByModule: prepared.reduce(into: [String: [TopLevelType]]()) { typesByModule, module in
@@ -627,6 +629,8 @@ final class Generator {
     /// stay public, and every module does where an expression names something unknown, which may be anything's.
     /// - Parameters:
     ///   - knownModules: the modules whose types the declarations can name only where `moduleTypes` has them.
+    ///   - memberTypealiases: the member typealiases of the mocked types and their parents, which the mocks name as
+    ///     they inherit them.
     ///   - ownModule: the module the mocked types belong to, whose types hide the same names of other modules.
     ///   - visibleModules: the modules the file imports, whose types its names can mean; all where nil.
     static func usedPublicly(
@@ -635,6 +639,7 @@ final class Generator {
         moduleTypes: [String: [TopLevelType]],
         knownModules: Set<String>,
         aliasedNames: [String: Set<String>],
+        memberTypealiases: Set<String> = [],
         ownModule: String?,
         visibleModules: Set<String>? = nil
     ) -> Set<String> {
@@ -656,9 +661,9 @@ final class Generator {
         let foundationNames = candidates.reduce(into: [String: Set<String>]()) { result, module in
             result[module] = FoundationNames.byModule[module]?.subtracting(knownNames)
         }
-        // A member typealias of a source's type, which a subclass mock names as it inherits it, is the sources'.
+        // A member typealias of a mocked type or its parent, which the mock names as it inherits it, is the sources'.
         let explained = knownNames.union(moduleTypes.keys).union(candidates).union(names.declared).union(StandardLibrary.names)
-            .union(foundationNames.values.joined()).union(aliasedNames.keys)
+            .union(foundationNames.values.joined()).union(memberTypealiases)
         let unexplainedValue = !names.values.subtracting(explained).isEmpty
         let unexplainedType = !types.subtracting(explained).isEmpty
         return candidates.filter { module in
@@ -674,7 +679,7 @@ final class Generator {
     /// `InternalImportsByDefault`, a plain import is internal and a public mock can't use its types. Every other import
     /// stays plain, because a public import that no public declaration uses is a warning: in a joined output, the
     /// other files don't make their public imports public.
-    /// ``usedPublicly(_:by:moduleTypes:knownModules:aliasedNames:ownModule:visibleModules:)`` then keeps the ones
+    /// ``usedPublicly(_:by:moduleTypes:knownModules:aliasedNames:memberTypealiases:ownModule:visibleModules:)`` then keeps the ones
     /// the mocks use.
     fileprivate static func publicModules(
         in files: [FileRepresentation],
@@ -689,6 +694,13 @@ final class Generator {
         let publicFiles = files.filter { declaresPublicMock($0) || publicTypealiasFiles.contains($0.file.path.standardRawValue) }
         return Set(["Cuckoo"] + module.testableImports + publicFiles.flatMap { $0.imports.filter(\.isPublic).map(\.module) })
             .union(sourceModules)
+    }
+
+    /// The names of the member typealiases that the top-level types of `files` declare.
+    fileprivate static func memberTypealiases(in files: [FileRepresentation]) -> Set<String> {
+        Set(files.flatMap(\.tokens).flatMap { ($0 as? any HasMembers)?.members ?? [] }.compactMap { member in
+            (member as? Typealias).map { String($0.alias.prefix { $0 != "<" }) }
+        })
     }
 
     /// Whether `token` is a public or open declaration.

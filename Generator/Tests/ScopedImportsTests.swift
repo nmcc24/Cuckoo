@@ -831,6 +831,43 @@ struct ScopedImportsTests {
         #expect(core.contains("\nimport Dispatch\n"))
     }
 
+    /// A typealias that a module the mocked type can't see declares, or that no mocked type inherits, isn't what a
+    /// name means, which may be an SDK type's, so the source's public SDK import stays public.
+    @Test
+    func anUnrelatedTypealiasDoesNotExplainAName() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Formatting = ["Formatting/*.swift"], Storage = ["Storage/*.swift"] }
+                testableImports = ["Formatting", "Storage"]
+                """,
+            extraFiles: [
+                "Storage/Icon.swift": "public typealias Text = String\npublic struct Icon {\n    public typealias Image = String\n}\n",
+                "Formatting/Titled.swift": "public import SwiftUI\npublic protocol Titled {\n    func title() -> Text\n    func icon() -> Image\n}\n",
+            ],
+            splitModules: ["Formatting", "Storage"]
+        )
+        let formatting = try #require(output["Formatting"])
+        #expect(formatting.contains("\npublic import SwiftUI\n"))
+    }
+
+    /// The generated `any Swift.Error` names the standard library, which needs no import.
+    @Test
+    func aThrowingPublicMockDoesNotKeepAnSDKImportPublic() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"] }
+                testableImports = ["Core"]
+                """,
+            extraFiles: [
+                "Core/Loading.swift": "public import Foundation\npublic protocol Loading {\n    func load() throws -> Int\n}\npublic struct Loader: Loading {\n    public let url: URL\n    public func load() throws -> Int { 0 }\n}\n",
+            ],
+            splitModules: ["Core"]
+        )
+        let core = try #require(output["Core"])
+        #expect(core.contains("any Swift.Error"))
+        #expect(core.contains("\nimport Foundation\n"))
+    }
+
     private func scopedImports(in output: String) -> [String] {
         output.lines.filter { line in
             line.hasPrefix("#if") || ["struct", "class", "enum", "protocol", "typealias"].contains { line.contains("import \($0) ") }
