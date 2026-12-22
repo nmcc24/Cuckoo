@@ -1,5 +1,5 @@
-/// Names that need no import: the public top-level types of the Swift standard library, `_Concurrency` and
-/// `_StringProcessing`, which every file imports implicitly, the type keywords, and the built-in attributes.
+/// Names that need no import: the Swift standard library, `_Concurrency` and `_StringProcessing`, which every file
+/// imports implicitly, and their public top-level types, the type keywords, and the built-in attributes.
 /// Generated code that names only these and the types of known modules uses no other module in its public
 /// declarations.
 ///
@@ -7,7 +7,10 @@
 /// run it again when a Swift version is added. The keywords and attributes are kept by hand. A name these lack only
 /// keeps an import public, which then warns as unused.
 enum StandardLibrary {
-    static let names: Set<String> = types.union(keywords).union(attributes)
+    static let names: Set<String> = types.union(modules).union(keywords).union(attributes)
+
+    /// The modules themselves, which qualified names such as the generated `any Swift.Error` name.
+    private static let modules: Set<String> = ["Swift", "_Concurrency", "_StringProcessing"]
 
     private static let keywords: Set<String> = ["Any", "Self"]
 
