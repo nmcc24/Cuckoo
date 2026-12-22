@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Public mocks compile where `imports`, not `testableImports`, lists the module of the mocked types: a module of
+  the `sources` is imported publicly wherever the public mocks name one of its types, whichever list names it.
+- Fewer unused `public import` warnings in the mocks of a module whose sources import modules publicly. A public
+  mock that names Foundation's types, such as `Locale` or `Data`, no longer keeps a source's other public SDK
+  imports, such as SwiftUI, public; nor does a throwing one, or a class mock naming its superclass's member
+  typealias. An internal mock's members, inherited from another module's protocol, no longer make that protocol's
+  file's public imports public.
+
 ## 3.0.0-beta.9
 
 Mocks compile where an inherited member names a type that two modules declare, as Cuckoo now writes the parent
