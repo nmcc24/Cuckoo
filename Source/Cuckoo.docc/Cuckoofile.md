@@ -170,10 +170,13 @@ The generated file always imports `Cuckoo`.
 
 Where the mocks are public, as those of public types are, an import is `public` only where a public declaration of
 the mocks uses the module: Swift warns about a `public import` that none uses, such as a source's `public import
-SwiftUI` that only the protocol's concrete type needs. A module of the `sources` is public where the mocks name one of
-its types, also through a typealias of one. Another module, such as the SDK's, stays public where they name a type
-that neither the standard library nor the `sources`' modules declare, which may be that module's, and every import
-stays public where a value the declarations name, such as a default argument's, is unknown. The build plugin passes
+SwiftUI` that only the protocol's concrete type needs. Only the public mocks count, with the members they inherit, not
+an internal mock's. A module of the `sources` is public where the mocks name one of its types, also through a typealias
+of one, whichever of `imports` and `testableImports` lists it. Foundation, which a source imports publicly, is public
+where they name one of its types, such as `Locale` or `Data`. Another module, such as the SDK's, stays public where
+they name a type that neither the standard library, Foundation nor the `sources`' modules declare, which may be that
+module's, and every import stays public where a value the declarations name, such as a default argument's, is
+unknown. The build plugin passes
 every file of the modules it can see. Outside it, only the files `sources` lists are read, so a module that a source
 imports publicly stays public where the mocks name a type it may declare in another file.
 
