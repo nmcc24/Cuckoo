@@ -1,5 +1,5 @@
 import Cuckoo
-import CuckooSplitMocks
+@testable import CuckooSplitMocks
 @testable import CuckooSplitCore
 @testable import CuckooSplitPay
 @testable import CuckooSplitShop
@@ -28,5 +28,10 @@ struct SplitMocksTests {
         let payment = MockPayment()
         stub(payment) { when($0.pay(equal(to: Money(cents: 5)))).thenReturn(true) }
         #expect(payment.pay(Money(cents: 5)))
+
+        let refunding = MockRefunding()
+        stub(refunding) { when($0.refund(any())).thenDoNothing() }
+        refunding.refund(Item(name: "one"))
+        verify(refunding).refund(equal(to: Item(name: "one")))
     }
 }
