@@ -1,7 +1,8 @@
-// The concrete checkout needs Core publicly, its protocol doesn't: the mocks import Core plainly, even where they
-// name `ItemList`, as Swift requires a public import for a typealias of a named type only. The protocol names
-// Foundation's `Date`, which the mocks import publicly.
+// The concrete checkout needs Core and Dispatch publicly, its protocol doesn't: the mocks import Core plainly, even
+// where they name `ItemList`, as Swift requires a public import for a typealias of a named type only. The protocol
+// names Foundation's `Date`, which the mocks import publicly, and which doesn't keep Dispatch public.
 public import CuckooSplitCore
+public import Dispatch
 public import Foundation
 
 public struct Receipt: Equatable, Sendable {
@@ -18,7 +19,11 @@ public protocol Checkout {
 
 public struct DefaultCheckout: Checkout {
     public let store: any ItemStore
-    public init(store: any ItemStore) { self.store = store }
+    public let queue: DispatchQueue
+    public init(store: any ItemStore, queue: DispatchQueue) {
+        self.store = store
+        self.queue = queue
+    }
     public func receipt(at date: Date) -> Receipt { Receipt(total: 0) }
     public func add(_ items: ItemList) {}
 }
