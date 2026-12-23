@@ -34,4 +34,15 @@ struct SplitMocksTests {
         refunding.refund(Item(name: "one"))
         verify(refunding).refund(equal(to: Item(name: "one")))
     }
+
+    /// Core is imported without `@testable`, so the mock of its open class overrides only the `open` members, and the
+    /// others run the real implementation.
+    @Test
+    func aModuleImportedWithoutTestableKeepsItsOpenMembers() {
+        let till = MockTill()
+        stub(till) { when($0.total()).thenReturn(Money(cents: 7)) }
+        #expect(till.total() == Money(cents: 7))
+        #expect(till.owner() == "real")
+        verify(till).total()
+    }
 }

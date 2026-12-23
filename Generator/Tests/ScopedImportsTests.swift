@@ -557,6 +557,65 @@ struct ScopedImportsTests {
         #expect(shop.contains("func pay() -> Models::Money"))
     }
 
+    /// A module the Cuckoofile imports without `@testable` shows the mocks only its public declarations, and only its
+    /// `open` classes and members can be overridden there: a mock overrides those, and says which it leaves out.
+    @Test
+    func aModuleImportedWithoutTestableKeepsItsOpenMembers() async throws {
+        let core = """
+            open class Ledger {
+                public init() {}
+                init(seed: Int) {}
+                open func balance() -> Int { 0 }
+                open var name: String { "" }
+                public func owner() -> String { "" }
+                public var count: Int { 0 }
+                func audit() {}
+            }
+            public class Vault {
+                public init() {}
+                public func open() {}
+            }
+            protocol Hidden {
+                func run()
+            }
+            public protocol Shown {
+                func run()
+            }
+            """
+        let moduleKeys = """
+            sources = { Core = ["Core/*.swift"] }
+            imports = ["Core"]
+            """
+        var output: [String] = []
+        let printed = try await capturingOutput {
+            output = try await generate(moduleKeys: moduleKeys, extraFiles: ["Core/Ledger.swift": core])
+        }
+        let joined = output.joined()
+        #expect(joined.contains("override func balance() -> Int"))
+        #expect(joined.contains("override var name: String"))
+        #expect(!joined.contains("func owner()"))
+        #expect(!joined.contains("var count"))
+        #expect(!joined.contains("func audit()"))
+        #expect(joined.contains("    // - 'owner' isn't `open`, and Core is imported without `@testable`."))
+        #expect(joined.contains("    // - 'count' isn't `open`, and Core is imported without `@testable`."))
+        #expect(!joined.contains("audit"))
+        #expect(!joined.contains("MockVault"))
+        #expect(!joined.contains("MockHidden"))
+        #expect(joined.contains("class MockShown"))
+        #expect(printed.contains("'Vault' isn't mocked: it isn't `open`, and the Cuckoofile imports Core without `@testable`"))
+        #expect(printed.contains("'Hidden' isn't mocked: it's internal, and the Cuckoofile imports Core without `@testable`"))
+
+        // With `@testable`, every member is mocked, and so is every type.
+        let testable = try await generate(moduleKeys: """
+            sources = { Core = ["Core/*.swift"] }
+            testableImports = ["Core"]
+            """, extraFiles: ["Core/Ledger.swift": core]).joined()
+        #expect(testable.contains("override func owner() -> String"))
+        #expect(testable.contains("override func audit()"))
+        #expect(testable.contains("class MockVault"))
+        #expect(testable.contains("class MockHidden"))
+    }
+
     /// The sources of a test target's mocks from three modules, as a SwiftPM package with `InternalImportsByDefault`
     /// lays them out (from a report against 3.0.0-beta.9): a public protocol whose file publicly imports an SDK
     /// module it needs only elsewhere, a public protocol naming no SDK type, and an internal one refining another
@@ -614,9 +673,10 @@ struct ScopedImportsTests {
     private func generate(
         moduleKeys: String,
         sourceModuleName: String? = nil,
+        extraFiles: [String: String] = [:],
         singleFileOutput: Bool = true
     ) async throws -> [String] {
-        let module = try await module(moduleKeys: moduleKeys, sourceModuleName: sourceModuleName)
+        let module = try await module(moduleKeys: moduleKeys, sourceModuleName: sourceModuleName, extraFiles: extraFiles)
         defer { try? FileManager.default.removeItem(at: module.directory) }
         return try await Generator.generate(for: module.module, singleFileOutput: singleFileOutput, verbose: false).map(\.contents)
     }
