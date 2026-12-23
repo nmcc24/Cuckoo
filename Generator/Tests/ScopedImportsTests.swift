@@ -557,6 +557,26 @@ struct ScopedImportsTests {
         #expect(shop.contains("func pay() -> Models::Money"))
     }
 
+    /// An SPI type's import by name carries its groups, which the module's import has only where a mocked declaration
+    /// uses them: without them, Swift says the type doesn't exist in the module.
+    @Test
+    func anSPITypesScopedImportCarriesItsGroups() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { App = ["App/*.swift"], Core = ["Core/*.swift"] }
+                testableImports = ["App"]
+                imports = ["Core"]
+                """,
+            extraFiles: ["Core/Stamp.swift": "@_spi(Ledger) @_spi(Tools) public struct Stamp {}\n#if DEBUG\n@_spi(Ledger) public enum Trace {}\n#endif\n"]
+        )
+        let imports = scopedImports(in: output.joined())
+        #expect(imports.contains("@_spi(Ledger) @_spi(Tools) import struct Core.Stamp"))
+        #expect(imports.contains("@_spi(Ledger) import enum Core.Trace"))
+        #expect(imports.contains("import protocol Core.Store"))
+        // No mocked declaration uses the groups, so the module's own import has none.
+        #expect(output.joined().contains("\nimport Core\n"))
+    }
+
     /// A module the Cuckoofile imports without `@testable` shows the mocks only its public declarations, and only its
     /// `open` classes and members can be overridden there: a mock overrides those, and says which it leaves out.
     @Test

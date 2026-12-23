@@ -29,3 +29,9 @@ open class Till {
     public func owner() -> String { "real" }
     func audit() -> Bool { true }
 }
+
+/// An SPI type, which each module's mocks import by name with its group: the module's import has only the groups the
+/// mocked declarations use.
+@_spi(Ledger) public struct Stamp: Sendable {
+    public init() {}
+}

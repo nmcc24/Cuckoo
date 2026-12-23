@@ -11,6 +11,8 @@ struct TopLevelType: Hashable, Sendable {
     let accessibility: Accessibility
     /// The `#if` conditions the declaration is nested in.
     let compilationConditions: [String]
+    /// The `@_spi` groups it's declared in, which its import by name needs: the module's import doesn't cover it.
+    var spiGroups: [String] = []
 }
 
 extension Crawler {
@@ -24,27 +26,36 @@ extension Crawler {
             if let ifConfig = declaration.as(IfConfigDeclSyntax.self) {
                 return topLevelTypes(in: ifConfig, conditions: conditions)
             }
-            let named: (kind: String, name: TokenSyntax, modifiers: DeclModifierListSyntax)? =
+            let named: (kind: String, name: TokenSyntax, modifiers: DeclModifierListSyntax, attributes: AttributeListSyntax)? =
                 if let node = declaration.as(StructDeclSyntax.self) {
-                    ("struct", node.name, node.modifiers)
+                    ("struct", node.name, node.modifiers, node.attributes)
                 } else if let node = declaration.as(ClassDeclSyntax.self) {
-                    ("class", node.name, node.modifiers)
+                    ("class", node.name, node.modifiers, node.attributes)
                 } else if let node = declaration.as(ActorDeclSyntax.self) {
-                    ("class", node.name, node.modifiers)
+                    ("class", node.name, node.modifiers, node.attributes)
                 } else if let node = declaration.as(EnumDeclSyntax.self) {
-                    ("enum", node.name, node.modifiers)
+                    ("enum", node.name, node.modifiers, node.attributes)
                 } else if let node = declaration.as(ProtocolDeclSyntax.self) {
-                    ("protocol", node.name, node.modifiers)
+                    ("protocol", node.name, node.modifiers, node.attributes)
                 } else if let node = declaration.as(TypeAliasDeclSyntax.self) {
-                    ("typealias", node.name, node.modifiers)
+                    ("typealias", node.name, node.modifiers, node.attributes)
                 } else {
                     nil
                 }
             guard let named else { return [] }
             let accessibility = named.modifiers.lazy.compactMap { Accessibility(tokenKind: $0.name.tokenKind) }.first ?? .internal
             guard accessibility.isAccessible else { return [] }
-            return [TopLevelType(kind: named.kind, name: named.name.text, accessibility: accessibility, compilationConditions: conditions)]
+            return [TopLevelType(kind: named.kind, name: named.name.text, accessibility: accessibility, compilationConditions: conditions, spiGroups: spiGroups(in: named.attributes))]
         }
+    }
+
+    /// The groups of the `@_spi(group)` attributes in `attributes`.
+    private static func spiGroups(in attributes: AttributeListSyntax) -> [String] {
+        attributes.compactMap { element -> String? in
+            guard let attribute = element.as(AttributeSyntax.self), attribute.attributeName.trimmedDescription == "_spi" else { return nil }
+            return attribute.arguments?.trimmedDescription
+        }
+        .filter { !$0.isEmpty }
     }
 
     /// Each clause's declarations get the clause's full condition, as the crawler gives members.
