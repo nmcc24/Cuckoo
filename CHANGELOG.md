@@ -1,15 +1,25 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.10
+
+With `InternalImportsByDefault`, the per-module mocks files import a module publicly only where their public
+declarations use it: public mocks compile where `imports` lists the mocked module, and fewer unused `public import`
+warnings are left. There are no breaking changes.
+
+To try it:
+
+```swift
+.package(url: "https://github.com/nmcc24/Cuckoo.git", exact: "3.0.0-beta.10"),
+```
 
 ### Fixed
 - Public mocks compile where `imports`, not `testableImports`, lists the module of the mocked types: a module of
   the `sources` is imported publicly wherever the public mocks name one of its types, whichever list names it.
 - Fewer unused `public import` warnings in the mocks of a module whose sources import modules publicly. A public
   mock that names Foundation's types, such as `Locale` or `Data`, where its source imports Foundation publicly, no
-  longer keeps the source's other public SDK imports, such as SwiftUI, public; nor does a throwing one, or a class mock naming its superclass's member
-  typealias. An internal mock's members, inherited from another module's protocol, no longer make that protocol's
-  file's public imports public.
+  longer keeps the source's other public SDK imports, such as SwiftUI, public; nor does a throwing one, or a class
+  mock naming its superclass's member typealias. An internal mock's members, inherited from another module's
+  protocol, no longer make that protocol's file's public imports public.
 
 ## 3.0.0-beta.9
 
