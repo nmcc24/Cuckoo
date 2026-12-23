@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 private class GenericProtocolConformerClass<C: AnyObject, V>: GenericProtocol {

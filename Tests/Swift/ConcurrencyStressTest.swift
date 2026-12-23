@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Hammers one mock from many tasks at once. Run under the Thread Sanitizer (`swift test --sanitize=thread`)

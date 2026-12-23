@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// The mocks file imports every source type by name, so a type that shares its name with one of an import of the

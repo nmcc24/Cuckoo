@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// An unstubbed call returning a protocol the module mocks records its failure and answers with a new mock of the

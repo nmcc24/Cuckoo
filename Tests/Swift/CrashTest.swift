@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 // Exit tests run their body in a child process, which Swift Testing supports on macOS and Linux, not on the iOS,

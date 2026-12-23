@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Actor mocks of members that take non-`Sendable` arguments, and actor mocks' lack of a default implementation.

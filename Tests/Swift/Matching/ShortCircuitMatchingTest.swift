@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Matching stops at the first argument a matcher rejects, as the documentation says: the matchers after it don't

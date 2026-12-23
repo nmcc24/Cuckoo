@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @_spi(CuckooTests) @testable import CuckooTestSources
 
 /// A mock can stand for SPI members: the generated file imports the mocked module with the groups they use.

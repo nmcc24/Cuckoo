@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Which kind of matcher each matcher function returns, and that a `Sendable` mock's stubs match from any task.

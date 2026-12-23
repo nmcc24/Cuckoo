@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A `then` closure takes an `inout` parameter as `inout`, and what it writes reaches the caller.

@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// The mock overrides the class's member that implements a requirement with fewer effects, so a call through the

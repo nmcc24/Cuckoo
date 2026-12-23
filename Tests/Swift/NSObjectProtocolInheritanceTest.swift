@@ -2,7 +2,6 @@
 // Inheriting `NSObjectProtocol` only changes a mock where Objective-C interop exists.
 import Foundation
 import Testing
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 struct NSObjectProtocolTest {

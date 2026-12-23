@@ -1,6 +1,6 @@
-# The runtime test suite's mocks. `CuckooPlugin` generates one file per dependency of the `CuckooMocks` target,
+# The runtime test suite's mocks. `CuckooPlugin` generates them into the `CuckooTests` target, one file per dependency,
 # from the module here with the same name, so keep the names in step with Package.swift. The test-only
-# `CuckooSingleFileTestPlugin` generates every module into one file for `CuckooSingleFileMocks`.
+# `CuckooSingleFileTestPlugin` generates every module into one file for `CuckooSingleFileTests`.
 
 [modules.CuckooTestSources]
 imports = ["Foundation"]
@@ -30,10 +30,10 @@ testableImports = ["Cuckoo", "CuckooMainActorTestSources"]
 [modules.CuckooMainActorTestSources.options]
 defaultIsolation = "MainActor"
 
-# One entry for three modules, so the plugin writes each module's mocks to a file of its own. The target builds them
-# with every warning an error, which an unused public import would be. Core is in `imports`: its mocks are public
-# and name its types, so it's imported publicly all the same.
-[modules.CuckooSplitMocks]
+# One entry for three modules, named after the test target, so the plugin writes each module's mocks to a file of its
+# own. The target builds them in Swift 5 mode with every warning an error. Core is in `imports`, not
+# `testableImports`, so its open class's mock overrides only the `open` members.
+[modules.CuckooSplitTests]
 imports = ["CuckooSplitCore"]
 testableImports = ["CuckooSplitShop", "CuckooSplitPay"]
 sources = { CuckooSplitCore = ["Tests/Split/Core/*.swift"], CuckooSplitShop = ["Tests/Split/Shop/*.swift"], CuckooSplitPay = ["Tests/Split/Pay/*.swift"] }

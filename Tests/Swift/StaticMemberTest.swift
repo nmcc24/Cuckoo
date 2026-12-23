@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Stubbing and verifying static and class members. Each test gets its own registry from the `.cuckoo()` trait.

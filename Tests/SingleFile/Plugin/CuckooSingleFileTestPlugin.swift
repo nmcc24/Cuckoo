@@ -1,7 +1,7 @@
 import Foundation
 import PackagePlugin
 
-/// Generates every Cuckoofile module into one file for `CuckooSingleFileMocks`, as the generator does for modules that
+/// Generates every Cuckoofile module into one file for `CuckooSingleFileTests`, as the generator does for modules that
 /// share an `output`, so the runtime tests compile the merged imports. Only this package's tests use it.
 @main
 struct CuckooSingleFileTestPlugin: BuildToolPlugin {

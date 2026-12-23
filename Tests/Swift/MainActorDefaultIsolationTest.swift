@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooMainActorTestSources
 
 /// Mocks of a module built with MainActor default isolation, which the Swift 6 matrix only compiles.

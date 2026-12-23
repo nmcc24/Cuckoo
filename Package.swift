@@ -124,57 +124,40 @@ let package = Package(
             path: "Tests/MainActor/Source",
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
         ),
-        .target(
-            name: "CuckooMocks",
+        // The plugin writes the mocks into the test target, as in an app's tests: one file per dependency, from the
+        // Cuckoofile module of the same name.
+        .testTarget(
+            name: "CuckooTests",
             dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources"],
-            path: "Tests/Swift/Mocks",
+            path: "Tests",
+            exclude: ["Swift/Source", "Plugin/Source", "MainActor", "SingleFile", "Split"],
             swiftSettings: swiftSettings,
             plugins: ["CuckooPlugin"]
         ),
-        .testTarget(
-            name: "CuckooTests",
-            dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooMocks"],
-            path: "Tests",
-            exclude: ["Swift/Source", "Swift/Mocks", "Plugin/Source", "MainActor", "SingleFile", "Split"],
-            swiftSettings: swiftSettings
-        ),
         // A test-only plugin generates every Cuckoofile module into one file, as the generator does for modules that
         // share an `output`, which merges the imports of all the sources.
-        .target(
-            name: "CuckooSingleFileMocks",
+        .testTarget(
+            name: "CuckooSingleFileTests",
             dependencies: [
                 "Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources",
                 "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay",
             ],
-            path: "Tests/SingleFile/Mocks",
+            path: "Tests/SingleFile",
+            exclude: ["Plugin"],
             swiftSettings: swiftSettings,
             plugins: ["CuckooSingleFileTestPlugin"]
         ),
-        .testTarget(
-            name: "CuckooSingleFileTests",
-            dependencies: ["Cuckoo", "CuckooTestSources", "CuckooPluginTestSources", "CuckooMainActorTestSources", "CuckooSingleFileMocks"],
-            path: "Tests/SingleFile",
-            exclude: ["Mocks", "Plugin"],
-            swiftSettings: swiftSettings
-        ),
         // An entry whose sources span three modules gets one mocks file per module, which must build without a
-        // warning: under `InternalImportsByDefault`, each import is public only where a public mock needs it. Swift 5
-        // mode with the upcoming features, as many apps' test targets are.
+        // warning. Its test target builds in Swift 5 mode with the upcoming features, as many apps' test targets do.
         .target(name: "CuckooSplitCore", path: "Tests/Split/Core", swiftSettings: swiftSettings),
         .target(name: "CuckooSplitShop", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Shop", swiftSettings: swiftSettings),
         .target(name: "CuckooSplitPay", dependencies: ["CuckooSplitCore"], path: "Tests/Split/Pay", swiftSettings: swiftSettings),
-        .target(
-            name: "CuckooSplitMocks",
-            dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay"],
-            path: "Tests/Split/Mocks",
-            swiftSettings: swiftSettings + [.swiftLanguageMode(.v5)],
-            plugins: ["CuckooPlugin"]
-        ),
         .testTarget(
             name: "CuckooSplitTests",
-            dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay", "CuckooSplitMocks"],
+            dependencies: ["Cuckoo", "CuckooSplitCore", "CuckooSplitShop", "CuckooSplitPay"],
             path: "Tests/Split/Tests",
-            swiftSettings: swiftSettings
+            swiftSettings: swiftSettings + [.swiftLanguageMode(.v5)],
+            plugins: ["CuckooPlugin"]
         ),
         .plugin(
             name: "CuckooSingleFileTestPlugin",
