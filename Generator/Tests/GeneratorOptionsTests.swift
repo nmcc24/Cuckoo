@@ -139,6 +139,7 @@ struct GeneratorOptionsTests {
             from: """
                 [modules.Both]
                 sources = { App = ["App.swift"], Core = ["Core.swift"] }
+                testableImports = ["App", "Core"]
                 output = "Mocks.swift"
                 exclude = ["Core.Ledger", "App.Clock"]
                 """,

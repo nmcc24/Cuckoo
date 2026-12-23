@@ -342,7 +342,11 @@ final class Generator {
             exclude: module.exclude,
             spansModules: Set(swiftModules.values).count > 1
         )
-        let parsedFiles = selection.selecting(in: finalFiles, modules: swiftModules)
+        let selectedFiles = selection.selecting(in: finalFiles, modules: swiftModules)
+        let (parsedFiles, visibilityWarnings) = visibleOutsideTheirModules(selectedFiles, swiftModules: swiftModules, testableImports: Set(module.testableImports))
+        for warning in visibilityWarnings {
+            printToStandardError("warning: cuckoo: \(warning)\n")
+        }
         for warning in selection.unmatchedWarnings(in: finalFiles, declaredTypes: declaredNames.nominalTypes, modules: swiftModules, entry: module.name) {
             printToStandardError("warning: cuckoo: \(warning)\n")
         }
@@ -389,6 +393,80 @@ final class Generator {
             sourceFiles: Dictionary(flatMappedFiles.map { ($0.file.path.standardRawValue, $0) }) { first, _ in first },
             declaringPaths: declaringPaths
         )
+    }
+
+    /// The files with what the mocks can't use left out, where the Cuckoofile names their module and doesn't import it
+    /// with `@testable`: then only the module's public declarations are visible, and only its `open` classes and
+    /// members can be overridden. A class that isn't `open` and a type that isn't visible aren't mocked, and a class
+    /// mock doesn't override the members that aren't `open`, which run the real implementation. Where the module isn't
+    /// known, as with a list of `sources`, the mocks are taken to import the sources with `@testable`, as a test target
+    /// does.
+    static func visibleOutsideTheirModules(
+        _ files: [FileRepresentation],
+        swiftModules: [String: String],
+        testableImports: Set<String>
+    ) -> (files: [FileRepresentation], warnings: [String]) {
+        var warnings: [String] = []
+        let files = files.compactMap { file -> FileRepresentation? in
+            guard let module = swiftModules[file.file.path.standardRawValue], !testableImports.contains(module) else { return file }
+            let tokens = file.tokens.compactMap { token -> (any Token)? in
+                guard let container = token as? any ContainerToken, container.isClass || container.isProtocol else { return token }
+                let access = effectiveAccessibility(of: container)
+                guard access >= .package else {
+                    warnings.append("'\(container.fullyQualifiedName)' isn't mocked: it's \(access.rawValue), and the Cuckoofile imports \(module) without `@testable`, so the mocks can't see it.")
+                    return nil
+                }
+                guard var declaration = container as? ClassDeclaration else { return token }
+                guard access == .open else {
+                    warnings.append("'\(container.fullyQualifiedName)' isn't mocked: it isn't `open`, and the Cuckoofile imports \(module) without `@testable`, so a mock can't subclass it.")
+                    return nil
+                }
+                var kept: [any Token] = []
+                var unmocked: [String] = []
+                for member in declaration.members {
+                    if let initializer = member as? Initializer {
+                        if initializer.accessibility >= .package { kept.append(member) }
+                    } else if let member = member as? any HasAccessibility, member.accessibility != .open {
+                        // An internal member isn't visible at all, so there's nothing to say about it.
+                        if member.accessibility >= .package, let name = displayName(of: member) {
+                            unmocked.append("\(name) isn't `open`, and \(module) is imported without `@testable`.")
+                        }
+                    } else {
+                        kept.append(member)
+                    }
+                }
+                let unmockedMembers = declaration.unmockedMembers + unmocked
+                let outerScopeTypealiases = declaration.outerScopeTypealiases
+                declaration = declaration.replacing(members: kept)
+                declaration.unmockedMembers = unmockedMembers
+                declaration.outerScopeTypealiases = outerScopeTypealiases
+                return declaration
+            }
+            return tokens.isEmpty ? nil : file.replacing(tokens: tokens)
+        }
+        return (files, warnings)
+    }
+
+    /// A declaration's access, limited by its enclosing types': an `open` class nested in an internal one is internal.
+    private static func effectiveAccessibility(of token: any Token & HasAccessibility) -> Accessibility {
+        var access = token.accessibility
+        var parent = token.parent?.value
+        while let scope = parent {
+            if let scope = scope as? any HasAccessibility {
+                access = min(access, scope.accessibility == .open ? .public : scope.accessibility)
+            }
+            parent = scope.parent?.value
+        }
+        return access
+    }
+
+    private static func displayName(of member: any Token) -> String? {
+        switch member {
+        case let method as Method: "'\(method.name)'"
+        case let variable as Variable: "'\(variable.name)'"
+        case is Subscript: "A subscript"
+        default: nil
+        }
     }
 
     /// Whether `source` may declare a type named one of `names`: a declaration keyword followed by the name.

@@ -144,7 +144,7 @@ struct GenerateCommandTests {
     /// declared is written, empty for a module without mocks, as is the main output, which here gets none.
     @Test
     func pluginModuleOutputsSplitTheMocksByModule() async throws {
-        try await withPackage(output: "Unused.swift", sources: #"{ App = ["App/*.swift"], Core = ["Core/*.swift"] }"#) { directory in
+        try await withPackage(output: "Unused.swift", testableImports: #"["App", "Core"]"#, sources: #"{ App = ["App/*.swift"], Core = ["Core/*.swift"] }"#) { directory in
             try FileManager.default.createDirectory(at: directory.appending(path: "Core"), withIntermediateDirectories: true)
             try "protocol Store {\n    func load() -> Int\n}\n"
                 .write(to: directory.appending(path: "Core/Store.swift"), atomically: true, encoding: .utf8)
@@ -249,7 +249,7 @@ struct GenerateCommandTests {
         }
     }
 
-    private func withPackage(output: String, extraKeys: String = "", sources: String = #"["App/*.swift"]"#, _ body: (URL) async throws -> Void) async throws {
+    private func withPackage(output: String, extraKeys: String = "", testableImports: String = #"["App"]"#, sources: String = #"["App/*.swift"]"#, _ body: (URL) async throws -> Void) async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "CuckooCommand-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: directory) }
         try FileManager.default.createDirectory(at: directory.appending(path: "App"), withIntermediateDirectories: true)
@@ -258,7 +258,7 @@ struct GenerateCommandTests {
         try """
             [modules.App]
             output = "\(output)"
-            testableImports = ["App"]
+            testableImports = \(testableImports)
             sources = \(sources)
             \(extraKeys)
             """
