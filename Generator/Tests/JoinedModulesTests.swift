@@ -44,7 +44,7 @@ struct JoinedModulesTests {
         #expect(Set(importLines).count == importLines.count)
         let firstMock = try #require(lines.firstIndex { $0.contains("class Mock") })
         #expect(lines.lastIndex { $0.contains("import ") }! < firstMock)
-        // Core's mock is public, so Cuckoo and Core are imported publicly; App's, internal, stays a plain import.
+        // Every mock is internal, so no import is public.
         #expect(importLines == [
             "import Foundation",
             "@testable import Cuckoo",

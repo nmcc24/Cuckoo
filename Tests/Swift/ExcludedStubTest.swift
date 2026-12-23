@@ -10,6 +10,8 @@ struct ExcludedStubTest {
 
         #expect(NSClassFromString("CuckooTestSources.ExcludedTestClass") != nil)
         #expect(NSClassFromString("CuckooTests.MockExcludedTestClass") == nil)
+        // The mocks' module is the test target, where the included class's mock is found.
+        #expect(NSClassFromString("CuckooTests.MockIncludedTestClass") != nil)
         _ = IncludedTestClass()
         _ = MockIncludedTestClass()
     }

@@ -202,8 +202,8 @@ type the generator can be sure of gets such a default, so these have none:
   `Codable` and the like), which may isolate it;
 - a struct whose initializer is failable, throwing, `async`, `private` or carries an attribute, and one with an
   initializer declared in an extension, which can make `Settings()` ambiguous;
-- a struct whose initializer is internal, an implicit one included, in the mock of a `public` type, unless the
-  Cuckoofile's `sources` name the struct's module and `testableImports` lists it;
+- a struct whose initializer is internal, an implicit one included, in a module that the Cuckoofile's `sources`
+  name, or the build plugin passes, and that `testableImports` doesn't list;
 - every struct of a module with `defaultIsolation = "MainActor"`, whose initializers run on the main actor.
 
 Register a value for any other type, a tuple behind a `typealias` or nested in another tuple included, or a call

@@ -132,8 +132,7 @@ class ReviewLocalizedFailure: LocalizedError, @unchecked Sendable {
     func describe() -> String { "" }
 }
 
-// A public subclass of a class whose mock is internal, because a member names an internal type, gets an internal
-// mock too: it inherits that member.
+// A public subclass of a class with a member naming an internal type is mocked, that inherited member included.
 struct ReviewInternalThing {}
 
 open class ReviewOpenBase {

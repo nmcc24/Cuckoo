@@ -1,4 +1,4 @@
-// A typealias of Core's type, which a public mock naming it can use only through a public import of Core.
+// A typealias of Core's type, which the mock names, and Core's module import, plain in the mocks.
 public import CuckooSplitCore
 
 public typealias Price = Money

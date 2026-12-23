@@ -73,10 +73,9 @@ nonisolated func useNestedInActorExtension(_ cache: ScopedStore.Cache, _ loader:
     loader.load()
 }
 
-// When a name's scope can't be settled, the earlier behaviour applies: a type name both public and internal in
-// the module keeps the mock internal, a closure typealias declared in another extension, a superclass or a parent
-// protocol is found when it's the module's only one of that name, and a default naming something any type
-// declares private is left out, which compiles either way. A parent declared in a superclass's scope is found
+// When a name's scope can't be settled, the earlier behaviour applies: a closure typealias declared in another
+// extension, a superclass or a parent protocol is found when it's the module's only one of that name, and a default
+// naming something any type declares private is left out, which compiles either way. A parent declared in a superclass's scope is found
 // through the subclass, and an actor extended through its qualified name keeps its nested types nonisolated.
 public struct Player {
     public struct State {}
@@ -152,8 +151,8 @@ nonisolated func useQualifiedActorExtension(_ cache: WorkerScope.Worker.Cache, _
     loader.load()
 }
 
-// An `inout` closure through a typealias is mocked, as a variable the caller owns; an internal protocol's
-// typealias makes a public class's mock internal; and an actor declared in a module-qualified extension is
+// An `inout` closure through a typealias is mocked, as a variable the caller owns; a public class naming an internal
+// protocol's typealias is mocked; and an actor declared in a module-qualified extension is
 // recognised when it's extended the same way.
 typealias SwapHandler = () -> Void
 class SwapRunner {

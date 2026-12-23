@@ -1,6 +1,5 @@
-// The concrete checkout needs Core and Dispatch publicly, its protocol doesn't: the mocks import Core plainly, even
-// where they name `ItemList`, as Swift requires a public import for a typealias of a named type only. The protocol
-// names Foundation's `Date`, which the mocks import publicly, and which doesn't keep Dispatch public.
+// The concrete checkout needs Core and Dispatch publicly, its protocol doesn't: a source's `public import` is plain in
+// the mocks, which are internal.
 public import CuckooSplitCore
 public import Dispatch
 public import Foundation
