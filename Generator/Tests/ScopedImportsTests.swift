@@ -636,6 +636,80 @@ struct ScopedImportsTests {
         #expect(testable.contains("class MockHidden"))
     }
 
+    /// What a module imported without `@testable` hides is judged member by member: a member inherited from it by a
+    /// class of a testable module isn't overridden unless it's `open`, a setter the mocks can't see leaves the property
+    /// read-only, a nested `open` class of a public type is mocked, a constant isn't listed, and the plain import of
+    /// the module gets the `@_spi` groups its mocked members use.
+    @Test
+    func aModuleImportedWithoutTestableIsJudgedMemberByMember() async throws {
+        let core = """
+            open class Base {
+                public init() {}
+                open func a() {}
+                public func b() {}
+                open internal(set) var counter = 0
+                public let id = 1
+            }
+            public struct Outer {
+                open class Nested {
+                    public init() {}
+                    open func run() {}
+                }
+            }
+            public protocol Secret {
+                @_spi(Tools) func reveal()
+            }
+            """
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"], App = ["App/*.swift"] }
+                imports = ["Core"]
+                testableImports = ["App"]
+                """,
+            extraFiles: ["Core/Base.swift": core, "App/Sub.swift": "import Core\nclass Sub: Base {\n    func c() {}\n}\n"]
+        ).joined()
+        let sub = try #require(output.firstRange(of: "class MockSub"))
+        #expect(output[sub.lowerBound...].contains("override func c()"))
+        #expect(output[sub.lowerBound...].contains("override func a()"))
+        #expect(!output[sub.lowerBound...].contains("func b()"))
+        #expect(output[sub.lowerBound...].contains("// - 'b' isn't `open`, and Core is imported without `@testable`."))
+        #expect(!output.contains("'id' isn't"))
+        // The counter's setter isn't visible: the mock overrides only its getter.
+        #expect(output.contains("var counter: Cuckoo.ClassToBeStubbedReadOnlyProperty<MockBase, Int,"))
+        #expect(output.contains("final class MockNested: Nested,"))
+        #expect(output.contains("@_spi(Tools) import Core\n"))
+    }
+
+    /// A class declaring a designated initializer the mocks can't see inherits none of its superclass's, so under a
+    /// default isolation its mock overrides none.
+    @Test
+    func anInvisibleDesignatedInitializerIsntOverridden() async throws {
+        let output = try await generate(
+            moduleKeys: """
+                sources = { Core = ["Core/*.swift"] }
+                imports = ["Core"]
+
+                [modules.Mocks.options]
+                defaultIsolation = "MainActor"
+                """,
+            extraFiles: ["Core/Base.swift": """
+                open class Base {
+                    public nonisolated init(y: Int) {}
+                    open func f() {}
+                }
+                open class Derived: Base {
+                    nonisolated override init(y: Int) { super.init(y: y) }
+                    nonisolated init(q: Int) { super.init(y: q) }
+                    open func g() {}
+                }
+                """]
+        ).joined()
+        let base = try #require(output.firstRange(of: "class MockBase"))
+        let derived = try #require(output.firstRange(of: "class MockDerived"))
+        #expect(output[base.lowerBound..<derived.lowerBound].contains("nonisolated override init(y p0: Int)"))
+        #expect(!output[derived.lowerBound...].contains("override init"))
+    }
+
     /// The sources of a test target's mocks from three modules, as a SwiftPM package with `InternalImportsByDefault`
     /// lays them out (from a report against 3.0.0-beta.9): a public protocol whose file publicly imports an SDK
     /// module it needs only elsewhere, a public protocol naming no SDK type, and an internal one refining another

@@ -406,54 +406,106 @@ final class Generator {
         swiftModules: [String: String],
         testableImports: Set<String>
     ) -> (files: [FileRepresentation], warnings: [String]) {
+        // The module of each class and protocol, which a member inherited from it is judged by. A name two modules
+        // declare is left out, and its members are judged by the mocked class's module.
+        var declaringModules: [String: String?] = [:]
+        for file in files {
+            guard let module = swiftModules[file.file.path.standardRawValue] else { continue }
+            for case let container as any ContainerToken in file.tokens {
+                let name = container.fullyQualifiedName
+                declaringModules[name] = declaringModules[name].map { $0 == module ? module : nil } ?? module
+            }
+        }
+        func isRestricted(_ module: String?) -> Bool {
+            module.map { !testableImports.contains($0) } ?? false
+        }
         var warnings: [String] = []
         let files = files.compactMap { file -> FileRepresentation? in
-            guard let module = swiftModules[file.file.path.standardRawValue], !testableImports.contains(module) else { return file }
+            let fileModule = swiftModules[file.file.path.standardRawValue]
             let tokens = file.tokens.compactMap { token -> (any Token)? in
                 guard let container = token as? any ContainerToken, container.isClass || container.isProtocol else { return token }
-                let access = effectiveAccessibility(of: container)
-                guard access >= .package else {
-                    warnings.append("'\(container.fullyQualifiedName)' isn't mocked: it's \(access.rawValue), and the Cuckoofile imports \(module) without `@testable`, so the mocks can't see it.")
-                    return nil
-                }
-                guard var declaration = container as? ClassDeclaration else { return token }
-                guard access == .open else {
-                    warnings.append("'\(container.fullyQualifiedName)' isn't mocked: it isn't `open`, and the Cuckoofile imports \(module) without `@testable`, so a mock can't subclass it.")
-                    return nil
-                }
-                var kept: [any Token] = []
-                var unmocked: [String] = []
-                for member in declaration.members {
-                    if let initializer = member as? Initializer {
-                        if initializer.accessibility >= .package { kept.append(member) }
-                    } else if let member = member as? any HasAccessibility, member.accessibility != .open {
-                        // An internal member isn't visible at all, so there's nothing to say about it.
-                        if member.accessibility >= .package, let name = displayName(of: member) {
-                            unmocked.append("\(name) isn't `open`, and \(module) is imported without `@testable`.")
-                        }
-                    } else {
-                        kept.append(member)
+                if let module = fileModule, isRestricted(module) {
+                    let access = effectiveAccessibility(of: container)
+                    guard access >= .package else {
+                        warnings.append("'\(container.fullyQualifiedName)' isn't mocked: it's \(access.rawValue), and the Cuckoofile imports \(module) without `@testable`, so the mocks can't see it.")
+                        return nil
+                    }
+                    guard container.isProtocol || access == .open else {
+                        warnings.append("'\(container.fullyQualifiedName)' isn't mocked: it isn't `open`, and the Cuckoofile imports \(module) without `@testable`, so a mock can't subclass it.")
+                        return nil
                     }
                 }
-                let unmockedMembers = declaration.unmockedMembers + unmocked
-                let outerScopeTypealiases = declaration.outerScopeTypealiases
-                declaration = declaration.replacing(members: kept)
-                declaration.unmockedMembers = unmockedMembers
-                declaration.outerScopeTypealiases = outerScopeTypealiases
-                return declaration
+                guard let declaration = container as? ClassDeclaration else { return token }
+                return visibleMembers(of: declaration, fileModule: fileModule, declaringModules: declaringModules, isRestricted: isRestricted)
             }
             return tokens.isEmpty ? nil : file.replacing(tokens: tokens)
         }
         return (files, warnings)
     }
 
-    /// A declaration's access, limited by its enclosing types': an `open` class nested in an internal one is internal.
+    /// The class with the members a mock can override left: those of a module imported without `@testable` only where
+    /// they're `open`, an initializer where it's visible, and a setter only where it's visible.
+    private static func visibleMembers(
+        of declaration: ClassDeclaration,
+        fileModule: String?,
+        declaringModules: [String: String?],
+        isRestricted: (String?) -> Bool
+    ) -> ClassDeclaration {
+        func module(of member: any Token) -> String? {
+            guard let parent = (member.parent?.value as? any HasName)?.fullyQualifiedName, let declaring = declaringModules[parent] else { return fileModule }
+            return declaring ?? fileModule
+        }
+        let isOwn = { (member: any Token) in (member.parent?.value as? any HasName)?.fullyQualifiedName == declaration.fullyQualifiedName }
+        // A class declaring a designated initializer inherits none, also where none of its own is visible.
+        let declaresDesignated = declaration.members.contains { ($0 as? Initializer).map { !$0.isConvenience } == true && isOwn($0) }
+        var kept: [any Token] = []
+        var unmocked: [String] = []
+        var isFiltered = false
+        for member in declaration.members {
+            let memberModule = module(of: member)
+            guard isRestricted(memberModule) else {
+                kept.append(member)
+                continue
+            }
+            isFiltered = true
+            switch member {
+            case let initializer as Initializer:
+                if initializer.accessibility >= .package && (initializer.isConvenience || !declaresDesignated || isOwn(initializer)) {
+                    kept.append(initializer)
+                }
+            case let variable as Variable where variable.isConstant:
+                kept.append(variable)
+            case let member as any HasAccessibility where member.accessibility != .open:
+                // An internal member isn't visible at all, so there's nothing to say about it.
+                if member.accessibility >= .package, let name = displayName(of: member) {
+                    unmocked.append("\(name) isn't `open`, and \(memberModule ?? "its module") is imported without `@testable`.")
+                }
+            case var variable as Variable:
+                // A setter the mock can't see makes the property read-only to it.
+                if let setter = variable.setterAccessibility, setter < .package { variable.setterAccessibility = nil }
+                kept.append(variable)
+            case var subscriptMember as Subscript:
+                if let setter = subscriptMember.setterAccessibility, setter < .package { subscriptMember.setterAccessibility = nil }
+                kept.append(subscriptMember)
+            default:
+                kept.append(member)
+            }
+        }
+        guard isFiltered else { return declaration }
+        var filtered = declaration.replacing(members: kept)
+        filtered.unmockedMembers = declaration.unmockedMembers + unmocked
+        filtered.outerScopeTypealiases = declaration.outerScopeTypealiases
+        return filtered
+    }
+
+    /// A declaration's access, limited by its enclosing types' below `public`: an `open` class nested in an internal
+    /// one is internal, and one nested in a public type stays `open`.
     private static func effectiveAccessibility(of token: any Token & HasAccessibility) -> Accessibility {
         var access = token.accessibility
         var parent = token.parent?.value
         while let scope = parent {
-            if let scope = scope as? any HasAccessibility {
-                access = min(access, scope.accessibility == .open ? .public : scope.accessibility)
+            if let scope = scope as? any HasAccessibility, scope.accessibility < .public {
+                access = min(access, scope.accessibility)
             }
             parent = scope.parent?.value
         }
