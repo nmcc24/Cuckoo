@@ -41,8 +41,12 @@ struct FileHeaderHandler {
         for sourceImport in sourceImports {
             add(sourceImport.spiGroups, to: sourceImport.description)
         }
+        // The mocks repeat no `@_spi`, so the modules whose declarations they mock import every group those use: the
+        // testable imports, and the sources' modules imported plainly.
         let declaredGroups = declaredSPIGroups(in: files.flatMap(\.tokens))
-        for module in testableImports where module != "Cuckoo" {
+        let sourceModules = Set(typesByModule.keys).union(ownModule.map { [$0] } ?? [])
+        let plainSourceModules = (imports + sourceImports.map(\.description)).filter(sourceModules.contains)
+        for module in testableImports + plainSourceModules where module != "Cuckoo" {
             add(declaredGroups, to: module)
         }
         func spi(_ module: String) -> String {
