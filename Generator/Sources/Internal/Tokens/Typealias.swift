@@ -6,8 +6,6 @@ struct Typealias: Token, CustomStringConvertible {
 
     let alias: String
     let original: String
-    /// Whether it's declared `public`: a public mock that names it needs a public import of its original's module.
-    var isPublic = false
 
     var description: String {
         "typealias \(alias) = \(original)"
@@ -23,8 +21,7 @@ extension Typealias {
             ]
             .compactMap { $0 }
             .joined(),
-            original: syntax.initializer.value.trimmedDescription,
-            isPublic: syntax.modifiers.contains { $0.name.tokenKind == .keyword(.public) }
+            original: syntax.initializer.value.trimmedDescription
         )
     }
 }

@@ -20,9 +20,7 @@ struct FileHeaderHandler {
         for files: [FileRepresentation],
         sourceImports: [Import]? = nil,
         imports: [String],
-        publicImports: [String],
         testableImports: [String],
-        publicModules: Set<String>,
         typesByModule: [String: [TopLevelType]] = [:],
         ownModule: String? = nil
     ) -> String {
@@ -50,25 +48,20 @@ struct FileHeaderHandler {
         func spi(_ module: String) -> String {
             spiGroups[module, default: []].map { "@_spi(\($0)) " }.joined()
         }
-        // A source's import of one declaration, `class Foundation.NSArray`, takes its module's access level: Swift
-        // warns where two imports of a module have different ones.
-        let modules = Dictionary(sourceImports.map { ($0.description, $0.module) }) { first, _ in first }
-        func access(_ module: String) -> String {
-            publicModules.contains(modules[module] ?? module) ? "public " : ""
-        }
-        // A module imports once, with the strongest form asked for: testable, then public, then plain.
+        // A module imports once, testable where asked for. The mocks are internal, so no import is public: a source's
+        // `public import` is plain in them.
         let unconditionalImports = OrderedSet(
             ["Cuckoo"] + sourceImports.filter { $0.compilationConditions.isEmpty }.map(\.description) + imports
         ).values
-        .filter { !testableImports.contains($0) && !publicImports.contains($0) }
+        .filter { !testableImports.contains($0) }
         // An import inside `#if` keeps its condition, so the mocks build wherever the source does. Imports under the
         // same condition share one block.
         var importsByCondition: [(condition: String, imports: OrderedSet<String>)] = []
         for sourceImport in sourceImports where !sourceImport.compilationConditions.isEmpty {
             let module = sourceImport.description
-            guard !unconditionalImports.contains(module) && !testableImports.contains(module) && !publicImports.contains(module) else { continue }
+            guard !unconditionalImports.contains(module) && !testableImports.contains(module) else { continue }
             let condition = sourceImport.compilationConditions.joined(separator: " && ")
-            let line = "\(spi(module))\(access(module))import \(module)"
+            let line = "\(spi(module))import \(module)"
             if let index = importsByCondition.firstIndex(where: { $0.condition == condition }) {
                 importsByCondition[index].imports.insert(line)
             } else {
@@ -81,11 +74,10 @@ struct FileHeaderHandler {
         // A scoped import of each type the module declares beats every whole-module import, so the type's name
         // means it in the mocks even where another imported module declares the same name. Without a testable
         // import, only the public types are visible, and the `package` ones to mocks in the same package.
-        let scopedImports = (testableImports + publicImports + unconditionalImports).flatMap { module -> [String] in
+        let scopedImports = (testableImports + unconditionalImports).flatMap { module -> [String] in
             let testable = testableImports.contains(module)
             // The module's own import carries its `@_spi` groups, which also cover the scoped imports.
-            let prefix = testable ? "@testable \(access(module))"
-                : publicImports.contains(module) ? "public " : access(module)
+            let prefix = testable ? "@testable " : ""
             return (typesByModule[module] ?? [])
                 .filter { testable || $0.accessibility >= .package }
                 .filter { module == ownModule || !ownNames.contains($0.name) }
@@ -96,10 +88,9 @@ struct FileHeaderHandler {
                 }
         }
         return [
-            unconditionalImports.map { "\(spi($0))\(access($0))import \($0)" },
+            unconditionalImports.map { "\(spi($0))import \($0)" },
             conditionalImports,
-            publicImports.map { "\(spi($0))public import \($0)" },
-            testableImports.map { "\(spi($0))@testable \(access($0))import \($0)" },
+            testableImports.map { "\(spi($0))@testable import \($0)" },
             scopedImports,
         ]
         .flatMap { $0 }

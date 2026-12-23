@@ -294,9 +294,7 @@ struct ModuleQualification: Sendable {
                         // `each T` and `let N: Int` declare `T` and `N`.
                         String(parameter.prefix { $0 != ":" }.trimmedSpaces.split(separator: " ").last ?? "")
                     }
-                var rewritten = Typealias(parent: alias.parent, alias: alias.alias, original: type(alias.original, shadowing: Set(parameters)))
-                rewritten.isPublic = alias.isPublic
-                return rewritten
+                return Typealias(parent: alias.parent, alias: alias.alias, original: type(alias.original, shadowing: Set(parameters)))
             default:
                 return member
             }

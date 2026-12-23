@@ -1,7 +1,6 @@
 final class Module: Sendable {
     let name: String
     let imports: [String]
-    let publicImports: [String]
     let testableImports: [String]
     let sources: [Path]?
     /// Whether `sources` are the files a build plugin listed, which are used as they are instead of as globs.
@@ -43,6 +42,9 @@ final class Module: Sendable {
         if let xcodeproj = dto.xcodeproj {
             throw ModuleInitError.xcodeprojRemoved(name: name, target: xcodeproj.target)
         }
+        if dto.publicImports != nil {
+            throw ModuleInitError.publicImportsRemoved(name: name)
+        }
 
         guard overriddenOutput != nil || output != nil || dto.output != nil else {
             throw ModuleInitError.missingOutput(name: name)
@@ -52,7 +54,6 @@ final class Module: Sendable {
         self.declarationSources = declarationSources
         self.projectDirectory = configurationPath.parent
         self.imports = dto.imports?.map(\.trimmed) ?? []
-        self.publicImports = dto.publicImports?.map(\.trimmed) ?? []
         self.testableImports = dto.testableImports?.map(\.trimmed) ?? []
         // A relative source is a pattern under the Cuckoofile's directory, whose own name may have characters a
         // pattern reads as wildcards, as `glob [v2]` does: it's escaped, so only the source's own are.
@@ -137,6 +138,7 @@ final class Module: Sendable {
         case missingOutput(name: String)
         case wrongFilenameFormat
         case xcodeprojRemoved(name: String, target: String?)
+        case publicImportsRemoved(name: String)
         case invalidMockNaming(name: String, reason: String)
         case invalidDefaultIsolation(name: String, value: String)
 
@@ -153,6 +155,12 @@ final class Module: Sendable {
                 The `xcodeproj` option was removed in Cuckoo 3. List module \(name)'s files with `sources` instead, \
                 e.g. `sources = ["\(folder)/**/*.swift"]`\(reading). In an Xcode project, name the entry after the test \
                 target; in a package, the build plugin can instead mock the files of a dependency named like the entry.
+                """
+            case .publicImportsRemoved(let name):
+                return """
+                The `publicImports` key was removed in Cuckoo 3: mocks are internal, so none of their imports is public. \
+                Move module \(name)'s `publicImports` to `imports`, or to `testableImports` for modules whose internal \
+                types the mocks need.
                 """
             case .invalidMockNaming(let name, let reason):
                 return "Invalid mock naming in module \(name): \(reason)"
@@ -187,6 +195,7 @@ extension Module {
 extension Module {
     struct DTO: Decodable {
         let imports: [String]?
+        /// Removed in Cuckoo 3, and read only to say so.
         let publicImports: [String]?
         let testableImports: [String]?
         let sources: Sources?
@@ -271,7 +280,6 @@ extension Module: CustomDebugStringConvertible {
     var debugDescription: String {
         [
             "imports:\(imports.map { "\n\t-\($0)" }.joined(separator: ", "))",
-            "public imports:\(publicImports.map { "\n\t-\($0)" }.joined(separator: ", "))",
             "testable imports:\(testableImports.map { "\n\t-\($0)" }.joined(separator: ", "))",
             sources.map { "sources\(sourcesAreFromPlugin ? " (from the build plugin)" : ""):\($0.map { "\n\t-\($0.rawValue)" }.joined())" },
             "excluded types:\(exclude.map { "\n\t-\($0)" }.joined())",

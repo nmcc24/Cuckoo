@@ -35,7 +35,6 @@ struct CuckoofileTests {
         let module = try #require(try parse("""
             [modules.App]
             imports = ["Foundation", " UIKit "]
-            publicImports = ["Shared"]
             testableImports = ["App"]
             sources = ["Sources/App/**/*.swift", "/absolute/File.swift"]
             exclude = ["Excluded", "AlsoExcluded"]
@@ -51,7 +50,6 @@ struct CuckoofileTests {
             """)["App"])
 
         #expect(module.imports == ["Foundation", "UIKit"])
-        #expect(module.publicImports == ["Shared"])
         #expect(module.testableImports == ["App"])
         // Relative sources resolve against the Cuckoofile's folder; absolute ones are kept.
         #expect(module.sources?.map(\.rawValue) == ["/project/Sources/App/**/*.swift", "/absolute/File.swift"])
@@ -72,7 +70,6 @@ struct CuckoofileTests {
             """)["App"])
 
         #expect(module.imports.isEmpty)
-        #expect(module.publicImports.isEmpty)
         #expect(module.testableImports.isEmpty)
         #expect(module.sources == nil)
         #expect(module.exclude.isEmpty)
@@ -212,7 +209,6 @@ struct CuckoofileTests {
 
             [modules.App]
             imports = ["Foundation"]
-            publicImports = []
             testableImports = ["App"]
             sources = { App = ["App/**/*.swift"] }
             exclude = ["Legacy"]
@@ -227,6 +223,20 @@ struct CuckoofileTests {
             mockSuffix = ""
             defaultIsolation = "MainActor"
             """).isEmpty)
+    }
+
+    /// Cuckoo 2's `publicImports` is still read, so it can be reported with what to write instead: mocks are internal.
+    @Test
+    func leftoverPublicImportsIsRejected() throws {
+        let error = try #require(throws: Cuckoofile.ParseError.self) {
+            try parse("""
+                [modules.App]
+                output = "Mocks.swift"
+                publicImports = ["Shared"]
+                """)
+        }
+        #expect(String(describing: error).contains("The `publicImports` key was removed in Cuckoo 3"))
+        #expect(String(describing: error).contains("Move module App's `publicImports` to `imports`"))
     }
 
     /// Cuckoo 2's `xcodeproj` table is still read, so it can be reported with what to write instead.
