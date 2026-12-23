@@ -11,10 +11,6 @@ struct TopLevelType: Hashable, Sendable {
     let accessibility: Accessibility
     /// The `#if` conditions the declaration is nested in.
     let compilationConditions: [String]
-    /// For a typealias of a named type, the type's name, or its module's where it's qualified: a public declaration
-    /// naming the typealias uses that type's module, which Swift then requires to be imported publicly. Not for one of
-    /// another kind of type, such as `[Item]`, which Swift doesn't require.
-    var aliasedName: String? = nil
 }
 
 extension Crawler {
@@ -28,7 +24,6 @@ extension Crawler {
             if let ifConfig = declaration.as(IfConfigDeclSyntax.self) {
                 return topLevelTypes(in: ifConfig, conditions: conditions)
             }
-            let aliasedName = declaration.as(TypeAliasDeclSyntax.self).flatMap { Self.aliasedName(of: $0.initializer.value) }
             let named: (kind: String, name: TokenSyntax, modifiers: DeclModifierListSyntax)? =
                 if let node = declaration.as(StructDeclSyntax.self) {
                     ("struct", node.name, node.modifiers)
@@ -48,18 +43,8 @@ extension Crawler {
             guard let named else { return [] }
             let accessibility = named.modifiers.lazy.compactMap { Accessibility(tokenKind: $0.name.tokenKind) }.first ?? .internal
             guard accessibility.isAccessible else { return [] }
-            return [TopLevelType(kind: named.kind, name: named.name.text, accessibility: accessibility, compilationConditions: conditions, aliasedName: aliasedName)]
+            return [TopLevelType(kind: named.kind, name: named.name.text, accessibility: accessibility, compilationConditions: conditions)]
         }
-    }
-
-    /// The name of the named type `type` is, `Item` in `Item` or `Item<Int>`, or the first component of a qualified
-    /// one, `Core` in `Core.Item`. Nil for another kind of type, such as an array, optional or function type.
-    static func aliasedName(of type: TypeSyntax) -> String? {
-        var type = type
-        while let member = type.as(MemberTypeSyntax.self) {
-            type = member.baseType
-        }
-        return type.as(IdentifierTypeSyntax.self)?.name.text
     }
 
     /// Each clause's declarations get the clause's full condition, as the crawler gives members.

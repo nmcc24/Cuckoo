@@ -191,9 +191,8 @@ final class Crawler: SyntaxVisitor {
             // Target import.
             .library(name: path)
         }
-        let isPublic = node.modifiers.contains { $0.name.tokenKind == .keyword(.public) }
         let spiGroups = attributes(from: node.attributes).compactMap(\.spiGroup)
-        imports.append(Import(target: target, compilationConditions: compilationConditions, isPublic: isPublic, spiGroups: spiGroups))
+        imports.append(Import(target: target, compilationConditions: compilationConditions, spiGroups: spiGroups))
         return .skipChildren
     }
 
