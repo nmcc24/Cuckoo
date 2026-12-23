@@ -76,13 +76,13 @@ struct FileHeaderHandler {
         // import, only the public types are visible, and the `package` ones to mocks in the same package.
         let scopedImports = (testableImports + unconditionalImports).flatMap { module -> [String] in
             let testable = testableImports.contains(module)
-            // The module's own import carries its `@_spi` groups, which also cover the scoped imports.
+            // An SPI type's import names its groups: the module's import has only those the mocked declarations use.
             let prefix = testable ? "@testable " : ""
             return (typesByModule[module] ?? [])
                 .filter { testable || $0.accessibility >= .package }
                 .filter { module == ownModule || !ownNames.contains($0.name) }
                 .map { type in
-                    let line = "\(prefix)import \(type.kind) \(module).\(type.name)"
+                    let line = type.spiGroups.map { "@_spi(\($0)) " }.joined() + "\(prefix)import \(type.kind) \(module).\(type.name)"
                     guard !type.compilationConditions.isEmpty else { return line }
                     return "#if \(type.compilationConditions.joined(separator: " && "))\n\(line)\n#endif"
                 }
