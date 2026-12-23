@@ -55,9 +55,9 @@ enum MockMembersBuilder {
         context.options.keepDocumentation ? documentation.map { "/// \($0)" } : []
     }
 
-    /// The attributes every copy repeats, the `@_spi` ones at its access level, and its isolation.
-    private static func attributes(of member: any HasAttributes, at access: Accessibility, isolation: Isolation?) -> [String] {
-        var attributes = member.repeatedAttributes.map(\.description) + member.spiAttributes(at: access).map(\.description)
+    /// The attributes every copy repeats, and its isolation. A mock is internal, so it repeats no `@_spi`.
+    private static func attributes(of member: any HasAttributes, isolation: Isolation?) -> [String] {
+        var attributes = member.repeatedAttributes.map(\.description)
         if let isolation = isolation?.sourceDescription, !isolation.isEmpty {
             attributes.append(isolation)
         }
@@ -96,8 +96,8 @@ enum MockMembersBuilder {
         let crashOnSuperclass = "Cuckoo.MockManager.crashOnProtocolSuperclassCall()"
 
         var source = comments(of: property, documentation: property.documentation, context)
-        source.append(contentsOf: attributes(of: property, at: property.accessibility, isolation: property.isolation))
-        source.append("\(property.accessibility.spaced)\(modifiers(of: property, isStatic: property.isStatic))var \(escapeReservedKeywords(for: name)): \(property.type.description) {")
+        source.append(contentsOf: attributes(of: property, isolation: property.isolation))
+        source.append("\(modifiers(of: property, isStatic: property.isStatic))var \(escapeReservedKeywords(for: name)): \(property.type.description) {")
         source.append("    get \(effects){")
         if let typedError = property.effects.typedError {
             // A typed-throws getter is recorded as the getter `getterThrows` records, but throws its own error type,
@@ -143,20 +143,18 @@ enum MockMembersBuilder {
     }
 
     private static func source(of initializer: Initializer, _ context: Context) -> String {
-        let access = initializer.parent?.asProtocol?.accessibility ?? initializer.accessibility
         var source = comments(of: initializer, documentation: initializer.documentation, context)
-        source.append(contentsOf: initializer.spiAttributes(at: access).map(\.description))
-        source.append("\(access.spaced)required init\(initializer.signature.description) {}")
+        source.append("required init\(initializer.signature.description) {}")
         return lines(source)
     }
 
     private static func source(of method: Method, _ context: Context) -> String {
         var source = comments(of: method, documentation: method.documentation, context)
-        source.append(contentsOf: attributes(of: method, at: method.accessibility, isolation: method.isolation))
+        source.append(contentsOf: attributes(of: method, isolation: method.isolation))
         if let execution = method.executionAttribute, !execution.isEmpty {
             source.append(execution)
         }
-        source.append("\(method.accessibility.spaced)\(modifiers(of: method, isStatic: method.isStatic))\(method.declaration)\(context.isClass ? method.signature.declarationDescription : method.signature.description) {")
+        source.append("\(modifiers(of: method, isStatic: method.isStatic))\(method.declaration)\(context.isClass ? method.signature.declarationDescription : method.signature.description) {")
         source.append(contentsOf: body(of: method, context).map { "    \($0)" })
         source.append("}")
         return lines(source)
@@ -164,8 +162,8 @@ enum MockMembersBuilder {
 
     private static func source(of subscriptDeclaration: Subscript, _ context: Context) -> String {
         var source = comments(of: subscriptDeclaration, documentation: subscriptDeclaration.documentation, context)
-        source.append(contentsOf: attributes(of: subscriptDeclaration, at: subscriptDeclaration.accessibility, isolation: subscriptDeclaration.isolation))
-        source.append("\(subscriptDeclaration.accessibility.spaced)\(modifiers(of: subscriptDeclaration, isStatic: subscriptDeclaration.isStatic))subscript\(subscriptDeclaration.signature) {")
+        source.append(contentsOf: attributes(of: subscriptDeclaration, isolation: subscriptDeclaration.isolation))
+        source.append("\(modifiers(of: subscriptDeclaration, isStatic: subscriptDeclaration.isStatic))subscript\(subscriptDeclaration.signature) {")
         source.append("    get \(subscriptDeclaration.getterEffects){")
         source.append(contentsOf: body(of: subscriptDeclaration.mockedGetter, context).map { "        \($0)" })
         source.append("    }")

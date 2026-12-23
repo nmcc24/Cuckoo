@@ -1,28 +1,25 @@
-public import Cuckoo
+import Cuckoo
 import Foundation
 
 // MARK: - Mocks generated from file: 'Fixtures/Swift6/28_SPI.swift'
 
-public nonisolated final class MockService: Service, nonisolated Cuckoo.ProtocolMock {
-    public typealias CuckooMocksType = any Service
-    public typealias CuckooStubbing = __StubbingProxy_Service
-    public typealias CuckooVerification = __VerificationProxy_Service
+nonisolated final class MockService: Service, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = any Service
+    typealias CuckooStubbing = __StubbingProxy_Service
+    typealias CuckooVerification = __VerificationProxy_Service
 
     // Original typealiases
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
-    public nonisolated init() {
-    }
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any Service>()
 
-    public nonisolated func enableDefaultImplementation(_ stub: any Service) {
+    nonisolated func enableDefaultImplementation(_ stub: any Service) {
         cuckooDefaultImplementation.value = stub
         cuckooManager.enableDefaultImplementation()
     }
 
-    @_spi(Internal)
-    public var token: Token {
+    var token: Token {
         get {
             return cuckooManager.getter(
                 "token",
@@ -46,7 +43,7 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
         }
     }
 
-    public func open() {
+    func open() {
         return cuckooManager.call(
             "open()",
             parameters: (),
@@ -59,8 +56,7 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
         )
     }
 
-    @_spi(Internal)
-    public func secret(_ p0: Token) -> Token {
+    func secret(_ p0: Token) -> Token {
         return cuckooManager.call(
             "secret(_ p0: Token) -> Token",
             parameters: (p0),
@@ -73,10 +69,10 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
         )
     }
 
-    public nonisolated struct __StubbingProxy_Service: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_Service: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
@@ -84,7 +80,7 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
             return .init(manager: cuckooManager, name: "token")
         }
 
-        public func open() -> Cuckoo.ProtocolStubNoReturnFunction<(), (()) -> Void, Cuckoo.StubSharing.Confined> {
+        func open() -> Cuckoo.ProtocolStubNoReturnFunction<(), (()) -> Void, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockService.self,
                 method: "open()",
@@ -103,12 +99,12 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
         }
     }
 
-    public nonisolated struct __VerificationProxy_Service: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_Service: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
@@ -119,7 +115,7 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
         }
 
         @discardableResult
-        public func open() -> Cuckoo.VerifiedCall<(), Void> {
+        func open() -> Cuckoo.VerifiedCall<(), Void> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "open()",
@@ -144,26 +140,23 @@ public nonisolated final class MockService: Service, nonisolated Cuckoo.Protocol
     }
 }
 
-@_spi(Admin)
-public nonisolated final class MockAdminService: AdminService, nonisolated Cuckoo.ProtocolMock {
-    public typealias CuckooMocksType = any AdminService
-    public typealias CuckooStubbing = __StubbingProxy_AdminService
-    public typealias CuckooVerification = __VerificationProxy_AdminService
+nonisolated final class MockAdminService: AdminService, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = any AdminService
+    typealias CuckooStubbing = __StubbingProxy_AdminService
+    typealias CuckooVerification = __VerificationProxy_AdminService
 
     // Original typealiases
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
-    public nonisolated init() {
-    }
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any AdminService>()
 
-    public nonisolated func enableDefaultImplementation(_ stub: any AdminService) {
+    nonisolated func enableDefaultImplementation(_ stub: any AdminService) {
         cuckooDefaultImplementation.value = stub
         cuckooManager.enableDefaultImplementation()
     }
 
-    public func reset(_ p0: Token) {
+    func reset(_ p0: Token) {
         return cuckooManager.call(
             "reset(_ p0: Token)",
             parameters: (p0),
@@ -176,14 +169,14 @@ public nonisolated final class MockAdminService: AdminService, nonisolated Cucko
         )
     }
 
-    public nonisolated struct __StubbingProxy_AdminService: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_AdminService: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public func reset<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Token), ((Token)) -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Token {
+        func reset<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ProtocolStubNoReturnFunction<(Token), ((Token)) -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Token {
             let matchers: [Cuckoo.ParameterMatcher<(Token)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
                     $0
                 }]
@@ -194,19 +187,19 @@ public nonisolated final class MockAdminService: AdminService, nonisolated Cucko
         }
     }
 
-    public nonisolated struct __VerificationProxy_AdminService: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_AdminService: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
         @discardableResult
-        public func reset<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Token), Void> where __M1.MatchedType == Token {
+        func reset<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Token), Void> where __M1.MatchedType == Token {
             let matchers: [Cuckoo.ParameterMatcher<(Token)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
                     $0
                 }]
@@ -220,18 +213,16 @@ public nonisolated final class MockAdminService: AdminService, nonisolated Cucko
     }
 }
 
-public nonisolated final class MockRepository<Item>: Repository, nonisolated Cuckoo.ProtocolMock {
-    public typealias CuckooMocksType = __DefaultImplCaller
-    public typealias CuckooStubbing = __StubbingProxy_Repository
-    public typealias CuckooVerification = __VerificationProxy_Repository
+nonisolated final class MockRepository<Item>: Repository, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = __DefaultImplCaller
+    typealias CuckooStubbing = __StubbingProxy_Repository
+    typealias CuckooVerification = __VerificationProxy_Repository
 
     // Original typealiases
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
-    public nonisolated init() {
-    }
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
 
-    public nonisolated final class __DefaultImplCaller: Repository, Sendable {
+    nonisolated final class __DefaultImplCaller: Repository, Sendable {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooReference: @Sendable () -> any Repository
 
@@ -252,25 +243,24 @@ public nonisolated final class MockRepository<Item>: Repository, nonisolated Cuc
         }
 
         private let _storage$1$fetch: @Sendable () -> Item?
-        public func fetch() -> Item? {
+        func fetch() -> Item? {
             return _storage$1$fetch()
         }
 
         private let _storage$2$secret: @Sendable (Token) -> Void
-        @_spi(Internal)
-        public func secret(_ p0: Token) {
+        func secret(_ p0: Token) {
             return _storage$2$secret(p0)
         }
     }
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<__DefaultImplCaller>()
 
-    public nonisolated func enableDefaultImplementation<_CUCKOO$$GENERIC: Repository & SendableMetatype>(_ stub: _CUCKOO$$GENERIC) where _CUCKOO$$GENERIC.Item == Item, Item: SendableMetatype {
+    nonisolated func enableDefaultImplementation<_CUCKOO$$GENERIC: Repository & SendableMetatype>(_ stub: _CUCKOO$$GENERIC) where _CUCKOO$$GENERIC.Item == Item, Item: SendableMetatype {
         cuckooDefaultImplementation.value = __DefaultImplCaller(stub, manager: cuckooManager)
         cuckooManager.enableDefaultImplementation()
     }
 
-    public func fetch() -> Item? {
+    func fetch() -> Item? {
         return cuckooManager.call(
             "fetch() -> Item?",
             parameters: (),
@@ -283,8 +273,7 @@ public nonisolated final class MockRepository<Item>: Repository, nonisolated Cuc
         )
     }
 
-    @_spi(Internal)
-    public func secret(_ p0: Token) {
+    func secret(_ p0: Token) {
         return cuckooManager.call(
             "secret(_ p0: Token)",
             parameters: (p0),
@@ -297,14 +286,14 @@ public nonisolated final class MockRepository<Item>: Repository, nonisolated Cuc
         )
     }
 
-    public nonisolated struct __StubbingProxy_Repository: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_Repository: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public func fetch() -> Cuckoo.ProtocolStubFunction<(), Item?, (()) -> Item?, Cuckoo.StubSharing.Confined> {
+        func fetch() -> Cuckoo.ProtocolStubFunction<(), Item?, (()) -> Item?, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockRepository.self,
                 method: "fetch() -> Item?",
@@ -323,19 +312,19 @@ public nonisolated final class MockRepository<Item>: Repository, nonisolated Cuc
         }
     }
 
-    public nonisolated struct __VerificationProxy_Repository: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_Repository: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
         @discardableResult
-        public func fetch() -> Cuckoo.VerifiedCall<(), Item?> {
+        func fetch() -> Cuckoo.VerifiedCall<(), Item?> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "fetch() -> Item?",
@@ -360,21 +349,21 @@ public nonisolated final class MockRepository<Item>: Repository, nonisolated Cuc
     }
 }
 
-public final class MockSession: Session, nonisolated Cuckoo.ClassMock {
-    public typealias CuckooMocksType = Session
-    public typealias CuckooStubbing = __StubbingProxy_Session
-    public typealias CuckooVerification = __VerificationProxy_Session
+final class MockSession: Session, nonisolated Cuckoo.ClassMock {
+    typealias CuckooMocksType = Session
+    typealias CuckooStubbing = __StubbingProxy_Session
+    typealias CuckooVerification = __VerificationProxy_Session
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockSession.self) ?? Cuckoo.MockManager(hasParent: true)
+    nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockSession.self) ?? Cuckoo.MockManager(hasParent: true)
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<Session>()
 
-    public nonisolated func enableDefaultImplementation(_ stub: Session) {
+    nonisolated func enableDefaultImplementation(_ stub: Session) {
         cuckooDefaultImplementation.value = stub
         cuckooManager.enableDefaultImplementation()
     }
 
-    public override func start() {
+    override func start() {
         return cuckooManager.call(
             "start()",
             parameters: (),
@@ -387,8 +376,7 @@ public final class MockSession: Session, nonisolated Cuckoo.ClassMock {
         )
     }
 
-    @_spi(Internal)
-    public override func resume(with p0: Token) {
+    override func resume(with p0: Token) {
         return cuckooManager.call(
             "resume(with p0: Token)",
             parameters: (p0),
@@ -401,14 +389,14 @@ public final class MockSession: Session, nonisolated Cuckoo.ClassMock {
         )
     }
 
-    public nonisolated struct __StubbingProxy_Session: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_Session: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public func start() -> Cuckoo.ClassStubNoReturnFunction<(), (()) -> Void, Cuckoo.StubSharing.Confined> {
+        func start() -> Cuckoo.ClassStubNoReturnFunction<(), (()) -> Void, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockSession.self,
                 method: "start()",
@@ -427,19 +415,19 @@ public final class MockSession: Session, nonisolated Cuckoo.ClassMock {
         }
     }
 
-    public nonisolated struct __VerificationProxy_Session: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_Session: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
         @discardableResult
-        public func start() -> Cuckoo.VerifiedCall<(), Void> {
+        func start() -> Cuckoo.VerifiedCall<(), Void> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "start()",
@@ -465,21 +453,21 @@ public final class MockSession: Session, nonisolated Cuckoo.ClassMock {
 }
 
 extension Admin {
-    public final class MockConsole: Console, nonisolated Cuckoo.ClassMock {
-        public typealias CuckooMocksType = Console
-        public typealias CuckooStubbing = __StubbingProxy_Console
-        public typealias CuckooVerification = __VerificationProxy_Console
+    final class MockConsole: Console, nonisolated Cuckoo.ClassMock {
+        typealias CuckooMocksType = Console
+        typealias CuckooStubbing = __StubbingProxy_Console
+        typealias CuckooVerification = __VerificationProxy_Console
 
-        public nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockConsole.self) ?? Cuckoo.MockManager(hasParent: true)
+        nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockConsole.self) ?? Cuckoo.MockManager(hasParent: true)
 
         nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<Console>()
 
-        public nonisolated func enableDefaultImplementation(_ stub: Console) {
+        nonisolated func enableDefaultImplementation(_ stub: Console) {
             cuckooDefaultImplementation.value = stub
             cuckooManager.enableDefaultImplementation()
         }
 
-        public override func run(_ p0: Token) {
+        override func run(_ p0: Token) {
             return cuckooManager.call(
                 "run(_ p0: Token)",
                 parameters: (p0),
@@ -492,14 +480,14 @@ extension Admin {
             )
         }
 
-        public nonisolated struct __StubbingProxy_Console: Cuckoo.StubbingProxy {
+        nonisolated struct __StubbingProxy_Console: Cuckoo.StubbingProxy {
             private let cuckooManager: Cuckoo.MockManager
 
-            public init(manager: Cuckoo.MockManager) {
+            init(manager: Cuckoo.MockManager) {
                 self.cuckooManager = manager
             }
 
-            public func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ClassStubNoReturnFunction<(Token), ((Token)) -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Token {
+            func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.ClassStubNoReturnFunction<(Token), ((Token)) -> Void, Cuckoo.StubSharing.Confined> where __M1.MatchedType == Token {
                 let matchers: [Cuckoo.ParameterMatcher<(Token)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
                         $0
                     }]
@@ -510,19 +498,19 @@ extension Admin {
             }
         }
 
-        public nonisolated struct __VerificationProxy_Console: Cuckoo.VerificationProxy {
+        nonisolated struct __VerificationProxy_Console: Cuckoo.VerificationProxy {
             private let cuckooManager: Cuckoo.MockManager
             private let cuckooCallMatcher: Cuckoo.CallMatcher
             private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-            public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+            init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
                 self.cuckooManager = manager
                 self.cuckooCallMatcher = callMatcher
                 self.cuckooSourceLocation = sourceLocation
             }
 
             @discardableResult
-            public func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Token), Void> where __M1.MatchedType == Token {
+            func run<__M1: Cuckoo._Matchable>(_ p0: __M1) -> Cuckoo.VerifiedCall<(Token), Void> where __M1.MatchedType == Token {
                 let matchers: [Cuckoo.ParameterMatcher<(Token)>] = [Cuckoo.__cuckooWrap(matchable: p0) {
                         $0
                     }]

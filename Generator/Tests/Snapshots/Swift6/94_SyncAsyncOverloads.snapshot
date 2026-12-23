@@ -1,4 +1,4 @@
-public import Cuckoo
+import Cuckoo
 import Foundation
 
 // MARK: - Mocks generated from file: 'Fixtures/Swift6/94_SyncAsyncOverloads.swift'
@@ -784,21 +784,21 @@ final class MockIsolationLoader: IsolationLoader, nonisolated Cuckoo.ClassMock {
     }
 }
 
-public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock {
-    public typealias CuckooMocksType = AccessLoader
-    public typealias CuckooStubbing = __StubbingProxy_AccessLoader
-    public typealias CuckooVerification = __VerificationProxy_AccessLoader
+final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock {
+    typealias CuckooMocksType = AccessLoader
+    typealias CuckooStubbing = __StubbingProxy_AccessLoader
+    typealias CuckooVerification = __VerificationProxy_AccessLoader
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockAccessLoader.self) ?? Cuckoo.MockManager(hasParent: true)
+    nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockAccessLoader.self) ?? Cuckoo.MockManager(hasParent: true)
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<AccessLoader>()
 
-    public nonisolated func enableDefaultImplementation(_ stub: AccessLoader) {
+    nonisolated func enableDefaultImplementation(_ stub: AccessLoader) {
         cuckooDefaultImplementation.value = stub
         cuckooManager.enableDefaultImplementation()
     }
 
-    public override func first() -> Int {
+    override func first() -> Int {
         return cuckooManager.call(
             "first() -> Int",
             parameters: (),
@@ -811,7 +811,7 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         )
     }
 
-    public override func first() async -> Int {
+    override func first() async -> Int {
         return await cuckooManager.call(
             "first() async -> Int",
             parameters: (),
@@ -824,7 +824,7 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         )
     }
 
-    public override func second() -> Int {
+    override func second() -> Int {
         return cuckooManager.call(
             "second() -> Int",
             parameters: (),
@@ -837,7 +837,7 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         )
     }
 
-    public override func second() async -> Int {
+    override func second() async -> Int {
         return await cuckooManager.call(
             "second() async -> Int",
             parameters: (),
@@ -850,14 +850,14 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         )
     }
 
-    public nonisolated struct __StubbingProxy_AccessLoader: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_AccessLoader: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public func first() -> Cuckoo.ClassStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
+        func first() -> Cuckoo.ClassStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockAccessLoader.self,
                 method: "first() -> Int",
@@ -865,7 +865,7 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
             ))
         }
 
-        public func second() -> Cuckoo.ClassStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
+        func second() -> Cuckoo.ClassStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockAccessLoader.self,
                 method: "second() -> Int",
@@ -874,14 +874,14 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         }
 
         /// The async overloads of the methods that have a sync one too, for a synchronous block.
-        public var async: __Async {
+        var async: __Async {
             return .init(cuckooManager: cuckooManager)
         }
 
-        public nonisolated struct __Async {
+        nonisolated struct __Async {
             fileprivate let cuckooManager: Cuckoo.MockManager
 
-            public func first() -> Cuckoo.ClassStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
+            func first() -> Cuckoo.ClassStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return .init(stub: cuckooManager.createStub(for: MockAccessLoader.self,
                     method: "first() async -> Int",
@@ -889,7 +889,7 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
                 ))
             }
 
-            public func second() -> Cuckoo.ClassStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
+            func second() -> Cuckoo.ClassStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return .init(stub: cuckooManager.createStub(for: MockAccessLoader.self,
                     method: "second() async -> Int",
@@ -899,19 +899,19 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         }
     }
 
-    public nonisolated struct __VerificationProxy_AccessLoader: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_AccessLoader: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
         @discardableResult
-        public func first() -> Cuckoo.VerifiedCall<(), Int> {
+        func first() -> Cuckoo.VerifiedCall<(), Int> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "first() -> Int",
@@ -922,7 +922,7 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         }
 
         @discardableResult
-        public func second() -> Cuckoo.VerifiedCall<(), Int> {
+        func second() -> Cuckoo.VerifiedCall<(), Int> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "second() -> Int",
@@ -933,17 +933,17 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
         }
 
         /// The async overloads of the methods that have a sync one too, for a synchronous block.
-        public var async: __Async {
+        var async: __Async {
             return .init(cuckooManager: cuckooManager, cuckooCallMatcher: cuckooCallMatcher, cuckooSourceLocation: cuckooSourceLocation)
         }
 
-        public nonisolated struct __Async {
+        nonisolated struct __Async {
             fileprivate let cuckooManager: Cuckoo.MockManager
             fileprivate let cuckooCallMatcher: Cuckoo.CallMatcher
             fileprivate let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
             @discardableResult
-            public func first() -> Cuckoo.VerifiedCall<(), Int> {
+            func first() -> Cuckoo.VerifiedCall<(), Int> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return cuckooManager.verify(
                     "first() async -> Int",
@@ -954,7 +954,7 @@ public final class MockAccessLoader: AccessLoader, nonisolated Cuckoo.ClassMock 
             }
 
             @discardableResult
-            public func second() -> Cuckoo.VerifiedCall<(), Int> {
+            func second() -> Cuckoo.VerifiedCall<(), Int> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return cuckooManager.verify(
                     "second() async -> Int",
@@ -1470,27 +1470,25 @@ nonisolated final class MockSharedLoading: SharedLoading, nonisolated Cuckoo.Pro
     }
 }
 
-public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
-    public typealias CuckooMocksType = any PublicLoading
-    public typealias CuckooStubbing = __StubbingProxy_PublicLoading
-    public typealias CuckooVerification = __VerificationProxy_PublicLoading
-    public typealias CuckooStaticStubbing = __StaticStubbingProxy_PublicLoading
-    public typealias CuckooStaticVerification = __StaticVerificationProxy_PublicLoading
+nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuckoo.ProtocolMock, nonisolated Cuckoo.StaticMock {
+    typealias CuckooMocksType = any PublicLoading
+    typealias CuckooStubbing = __StubbingProxy_PublicLoading
+    typealias CuckooVerification = __VerificationProxy_PublicLoading
+    typealias CuckooStaticStubbing = __StaticStubbingProxy_PublicLoading
+    typealias CuckooStaticVerification = __StaticVerificationProxy_PublicLoading
 
     // Original typealiases
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
-    public nonisolated init() {
-    }
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any PublicLoading>()
 
-    public nonisolated func enableDefaultImplementation(_ stub: any PublicLoading) {
+    nonisolated func enableDefaultImplementation(_ stub: any PublicLoading) {
         cuckooDefaultImplementation.value = stub
         cuckooManager.enableDefaultImplementation()
     }
 
-    public func value() -> Int {
+    func value() -> Int {
         return cuckooManager.call(
             "value() -> Int",
             parameters: (),
@@ -1503,7 +1501,7 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         )
     }
 
-    public func value() async -> Int {
+    func value() async -> Int {
         return await cuckooManager.call(
             "value() async -> Int",
             parameters: (),
@@ -1516,7 +1514,7 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         )
     }
 
-    public static func shared() -> Int {
+    static func shared() -> Int {
         return cuckooStaticManager.call(
             "static shared() -> Int",
             parameters: (),
@@ -1529,7 +1527,7 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         )
     }
 
-    public static func shared() async -> Int {
+    static func shared() async -> Int {
         return await cuckooStaticManager.call(
             "static shared() async -> Int",
             parameters: (),
@@ -1542,14 +1540,14 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         )
     }
 
-    public nonisolated struct __StubbingProxy_PublicLoading: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_PublicLoading: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public func value() -> Cuckoo.ProtocolStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
+        func value() -> Cuckoo.ProtocolStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockPublicLoading.self,
                 method: "value() -> Int",
@@ -1558,14 +1556,14 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         }
 
         /// The async overloads of the methods that have a sync one too, for a synchronous block.
-        public var async: __Async {
+        var async: __Async {
             return .init(cuckooManager: cuckooManager)
         }
 
-        public nonisolated struct __Async {
+        nonisolated struct __Async {
             fileprivate let cuckooManager: Cuckoo.MockManager
 
-            public func value() -> Cuckoo.ProtocolStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
+            func value() -> Cuckoo.ProtocolStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return .init(stub: cuckooManager.createStub(for: MockPublicLoading.self,
                     method: "value() async -> Int",
@@ -1575,19 +1573,19 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         }
     }
 
-    public nonisolated struct __VerificationProxy_PublicLoading: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_PublicLoading: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
         @discardableResult
-        public func value() -> Cuckoo.VerifiedCall<(), Int> {
+        func value() -> Cuckoo.VerifiedCall<(), Int> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "value() -> Int",
@@ -1598,17 +1596,17 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         }
 
         /// The async overloads of the methods that have a sync one too, for a synchronous block.
-        public var async: __Async {
+        var async: __Async {
             return .init(cuckooManager: cuckooManager, cuckooCallMatcher: cuckooCallMatcher, cuckooSourceLocation: cuckooSourceLocation)
         }
 
-        public nonisolated struct __Async {
+        nonisolated struct __Async {
             fileprivate let cuckooManager: Cuckoo.MockManager
             fileprivate let cuckooCallMatcher: Cuckoo.CallMatcher
             fileprivate let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
             @discardableResult
-            public func value() -> Cuckoo.VerifiedCall<(), Int> {
+            func value() -> Cuckoo.VerifiedCall<(), Int> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return cuckooManager.verify(
                     "value() async -> Int",
@@ -1620,14 +1618,14 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         }
     }
 
-    public nonisolated struct __StaticStubbingProxy_PublicLoading: Cuckoo.StubbingProxy {
+    nonisolated struct __StaticStubbingProxy_PublicLoading: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public func shared() -> Cuckoo.ProtocolStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
+        func shared() -> Cuckoo.ProtocolStubFunction<(), Int, (()) -> Int, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockPublicLoading.self,
                 method: "static shared() -> Int",
@@ -1636,14 +1634,14 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         }
 
         /// The async overloads of the methods that have a sync one too, for a synchronous block.
-        public var async: __Async {
+        var async: __Async {
             return .init(cuckooManager: cuckooManager)
         }
 
-        public nonisolated struct __Async {
+        nonisolated struct __Async {
             fileprivate let cuckooManager: Cuckoo.MockManager
 
-            public func shared() -> Cuckoo.ProtocolStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
+            func shared() -> Cuckoo.ProtocolStubFunction<(), Int, nonisolated(nonsending) (()) async -> Int, Cuckoo.StubSharing.Confined> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return .init(stub: cuckooManager.createStub(for: MockPublicLoading.self,
                     method: "static shared() async -> Int",
@@ -1653,19 +1651,19 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         }
     }
 
-    public nonisolated struct __StaticVerificationProxy_PublicLoading: Cuckoo.VerificationProxy {
+    nonisolated struct __StaticVerificationProxy_PublicLoading: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
         @discardableResult
-        public func shared() -> Cuckoo.VerifiedCall<(), Int> {
+        func shared() -> Cuckoo.VerifiedCall<(), Int> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "static shared() -> Int",
@@ -1676,17 +1674,17 @@ public nonisolated final class MockPublicLoading: PublicLoading, nonisolated Cuc
         }
 
         /// The async overloads of the methods that have a sync one too, for a synchronous block.
-        public var async: __Async {
+        var async: __Async {
             return .init(cuckooManager: cuckooManager, cuckooCallMatcher: cuckooCallMatcher, cuckooSourceLocation: cuckooSourceLocation)
         }
 
-        public nonisolated struct __Async {
+        nonisolated struct __Async {
             fileprivate let cuckooManager: Cuckoo.MockManager
             fileprivate let cuckooCallMatcher: Cuckoo.CallMatcher
             fileprivate let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
             @discardableResult
-            public func shared() -> Cuckoo.VerifiedCall<(), Int> {
+            func shared() -> Cuckoo.VerifiedCall<(), Int> {
                 let matchers: [Cuckoo.ParameterMatcher<Void>] = []
                 return cuckooManager.verify(
                     "static shared() async -> Int",

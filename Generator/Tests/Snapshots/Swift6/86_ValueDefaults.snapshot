@@ -1,4 +1,4 @@
-public import Cuckoo
+import Cuckoo
 import Foundation
 
 // MARK: - Mocks generated from file: 'Fixtures/Swift6/86_ValueDefaults.swift'
@@ -1259,25 +1259,23 @@ nonisolated final class MockDesk: Desk, nonisolated Cuckoo.ProtocolMock, nonisol
     }
 }
 
-public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock {
-    public typealias CuckooMocksType = any Kiosk
-    public typealias CuckooStubbing = __StubbingProxy_Kiosk
-    public typealias CuckooVerification = __VerificationProxy_Kiosk
+nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = any Kiosk
+    typealias CuckooStubbing = __StubbingProxy_Kiosk
+    typealias CuckooVerification = __VerificationProxy_Kiosk
 
     // Original typealiases
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
-    public nonisolated init() {
-    }
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<any Kiosk>()
 
-    public nonisolated func enableDefaultImplementation(_ stub: any Kiosk) {
+    nonisolated func enableDefaultImplementation(_ stub: any Kiosk) {
         cuckooDefaultImplementation.value = stub
         cuckooManager.enableDefaultImplementation()
     }
 
-    public func report() -> Report {
+    func report() -> Report {
         return cuckooManager.call(
             "report() -> Report",
             parameters: (),
@@ -1291,7 +1289,7 @@ public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock
         )
     }
 
-    public func summary() -> Summary {
+    func summary() -> Summary {
         return cuckooManager.call(
             "summary() -> Summary",
             parameters: (),
@@ -1300,18 +1298,19 @@ public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock
                 implementation(arguments)
             },
             superclassCall: Cuckoo.MockManager.crashOnProtocolSuperclassCall(),
-            defaultCall: cuckooDefaultImplementation.value.summary()
+            defaultCall: cuckooDefaultImplementation.value.summary(),
+            unstubbedDefault: Summary()
         )
     }
 
-    public nonisolated struct __StubbingProxy_Kiosk: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_Kiosk: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public func report() -> Cuckoo.ProtocolStubFunction<(), Report, (()) -> Report, Cuckoo.StubSharing.Confined> {
+        func report() -> Cuckoo.ProtocolStubFunction<(), Report, (()) -> Report, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockKiosk.self,
                 method: "report() -> Report",
@@ -1319,7 +1318,7 @@ public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock
             ))
         }
 
-        public func summary() -> Cuckoo.ProtocolStubFunction<(), Summary, (()) -> Summary, Cuckoo.StubSharing.Confined> {
+        func summary() -> Cuckoo.ProtocolStubFunction<(), Summary, (()) -> Summary, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockKiosk.self,
                 method: "summary() -> Summary",
@@ -1328,19 +1327,19 @@ public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock
         }
     }
 
-    public nonisolated struct __VerificationProxy_Kiosk: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_Kiosk: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
         @discardableResult
-        public func report() -> Cuckoo.VerifiedCall<(), Report> {
+        func report() -> Cuckoo.VerifiedCall<(), Report> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "report() -> Report",
@@ -1351,7 +1350,7 @@ public nonisolated final class MockKiosk: Kiosk, nonisolated Cuckoo.ProtocolMock
         }
 
         @discardableResult
-        public func summary() -> Cuckoo.VerifiedCall<(), Summary> {
+        func summary() -> Cuckoo.VerifiedCall<(), Summary> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "summary() -> Summary",

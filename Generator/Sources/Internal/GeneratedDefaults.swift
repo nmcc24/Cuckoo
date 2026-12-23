@@ -15,9 +15,6 @@ struct GeneratedDefaults: Sendable {
     private struct Value: Sendable {
         /// What follows the type's name: `()`, or `.name` for an enum's case.
         var suffix: String
-        /// Whether only a mock of an internal type can build it: the initializer is internal, and nothing else says
-        /// the mocks can reach the internals of the type's module.
-        var needsInternalMock = false
     }
 
     /// One file's value defaults, and whether the mocks import its Swift module with `@testable`, where that's known.
@@ -104,10 +101,9 @@ struct GeneratedDefaults: Sendable {
                     values[key] = Value(suffix: ".\(name)")
                 case .initializer(let access):
                     guard !initializersAreIsolated, !typesWithExtensionInitializers.contains(key) else { continue }
-                    if access >= .package || file.isTestable == true {
+                    // An internal initializer is reachable unless the mocks import the module without `@testable`.
+                    if access >= .package || file.isTestable != false {
                         values[key] = Value(suffix: "()")
-                    } else if file.isTestable == nil {
-                        values[key] = Value(suffix: "()", needsInternalMock: true)
                     }
                 }
             }
@@ -141,9 +137,6 @@ struct GeneratedDefaults: Sendable {
             return isShadowed(mock, from: scope) ? nil : "\(mock)().withEnabledDefaultValues()"
         }
         guard !isExistential, let value = values[resolved] else { return nil }
-        // A mock of an internal type is compiled where the module's internals are visible.
-        let mockIsInternal = ((container as? any HasAccessibility)?.accessibility).map { $0 <= .internal } ?? false
-        guard !value.needsInternalMock || mockIsInternal else { return nil }
         // The type as the member writes it, which is how the mock's own signature names it.
         return name + value.suffix
     }

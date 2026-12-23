@@ -1221,9 +1221,6 @@ final class MockDownloader: Downloader, nonisolated Cuckoo.ClassMock {
     typealias CuckooStubbing = __StubbingProxy_Downloader
     typealias CuckooVerification = __VerificationProxy_Downloader
 
-    // This mock is internal: Downloader's non-public members name 'State', which the module declares
-    // non-public, and a public override can't. Import the mocks' module with `@testable` to use it.
-
     nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockDownloader.self) ?? Cuckoo.MockManager(hasParent: true)
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<Downloader>()
@@ -1241,7 +1238,8 @@ final class MockDownloader: Downloader, nonisolated Cuckoo.ClassMock {
                     implementation(())
                 },
                 superclassCall: super.state,
-                defaultCall: cuckooDefaultImplementation.value.state
+                defaultCall: cuckooDefaultImplementation.value.state,
+                unstubbedDefault: State()
             )
         }
         set {
@@ -1257,7 +1255,7 @@ final class MockDownloader: Downloader, nonisolated Cuckoo.ClassMock {
         }
     }
 
-    public override func start() {
+    override func start() {
         return cuckooManager.call(
             "start()",
             parameters: (),
@@ -2365,9 +2363,6 @@ final class MockConfiguredClient: ConfiguredClient, nonisolated Cuckoo.ClassMock
     typealias CuckooMocksType = ConfiguredClient
     typealias CuckooStubbing = __StubbingProxy_ConfiguredClient
     typealias CuckooVerification = __VerificationProxy_ConfiguredClient
-
-    // This mock is internal: ConfiguredClient's non-public members name 'Model', which the module declares
-    // non-public, and a public override can't. Import the mocks' module with `@testable` to use it.
 
     nonisolated let cuckooManager = Cuckoo.MockManager.preconfiguredManager(for: MockConfiguredClient.self) ?? Cuckoo.MockManager(hasParent: true)
 

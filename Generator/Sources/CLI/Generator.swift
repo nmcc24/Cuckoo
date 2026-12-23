@@ -349,7 +349,6 @@ final class Generator {
                 noncopyableTypes: declaredNames.unconditionallyNoncopyableTypes,
                 conditionallyCopyableTypes: declaredNames.conditionallyCopyableTypes,
                 closureTypealiases: declaredNames.closureTypealiasesThroughAliases,
-                nonPublicTypes: declaredNames.nonPublicTypes,
                 genericTypes: declaredNames.genericTypes,
                 qualifiedGenericTypes: declaredNames.qualifiedGenericTypes,
                 uncheckedSendableTypes: declaredNames.uncheckedSendableTypes,

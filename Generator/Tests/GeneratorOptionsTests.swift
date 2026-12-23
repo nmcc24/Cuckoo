@@ -186,9 +186,9 @@ struct GeneratorOptionsTests {
     }
 
     /// Brightify/Cuckoo#561: the mocked module is imported with every `@_spi` group its mocked declarations use,
-    /// because a testable import doesn't make SPI visible, and a public mock repeats `@_spi` wherever it's public.
+    /// because a testable import doesn't make SPI visible.
     @Test
-    func spiGroupsReachTheImportsAndThePublicMocks() async throws {
+    func spiGroupsReachTheImports() async throws {
         let output = try await generate(
             source: """
                 @_spi(Tools) import Foundation
@@ -213,17 +213,15 @@ struct GeneratorOptionsTests {
         )
         let imports = output.lines.filter { $0.hasSuffix("import Foundation") || $0.hasSuffix("import App") || $0.hasSuffix("import Dispatch") || $0.hasSuffix("import Cuckoo") }
         #expect(imports == [
-            "public import Cuckoo",
+            "import Cuckoo",
             "@_spi(Tools) import Foundation",
             "import Dispatch",
-            "@_spi(Internal) @_spi(Admin) @testable public import App",
+            "@_spi(Internal) @_spi(Admin) @testable import App",
         ])
-        // The mock declares the member public. (Fixture 28 compiles the default implementation caller's copy.)
-        #expect(occurrences(of: "@_spi(Internal)\n    public func secret(_ p0: Token)", in: output) == 1)
-        // The proxies' members are internal, and can't be SPI.
-        #expect(!output.contains("@_spi(Internal)\n    func secret"))
-        #expect(output.contains("@_spi(Admin)\npublic nonisolated final class MockAdminService"))
-        #expect(!output.contains("@_spi(Admin)\n    public func reset"))
+        // The mocks are internal, so they repeat no `@_spi`: the import lets them name SPI declarations.
+        #expect(!output.contains("@_spi(Internal)\n"))
+        #expect(output.contains("\nnonisolated final class MockAdminService"))
+        #expect(output.contains("\n    func secret(_ p0: Token)"))
     }
 
     /// `defaultIsolation = "MainActor"` gives the types that state no isolation the module's default, as the

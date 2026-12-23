@@ -333,7 +333,7 @@ struct MemberShapeTests {
             }
             """
         let output = try await generateMocks(source: source)
-        #expect(output.split(separator: "public var async: __Async {").count == 3)
+        #expect(output.split(separator: " var async: __Async {").count == 3)
         // In each proxy's `async`: `value()` and `shared()`, and not `load(_:)`, whose overloads take different types.
         let stubbing = try #require(output.firstRange(of: "struct __StubbingProxy_Loader"))
         let verification = try #require(output.firstRange(of: "struct __VerificationProxy_Loader"))

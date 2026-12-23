@@ -20,7 +20,6 @@ final class Crawler: SyntaxVisitor {
         noncopyableTypes: Set<String> = [],
         conditionallyCopyableTypes: Set<String> = [],
         closureTypealiases: [String: String] = [:],
-        nonPublicTypes: Set<String> = [],
         genericTypes: Set<String> = [],
         qualifiedGenericTypes: Set<String> = [],
         uncheckedSendableTypes: Set<String> = [],
@@ -42,7 +41,6 @@ final class Crawler: SyntaxVisitor {
             noncopyableTypes: noncopyableTypes,
             conditionallyCopyableTypes: conditionallyCopyableTypes,
             closureTypealiases: closureTypealiases,
-            nonPublicTypes: nonPublicTypes,
             genericTypes: genericTypes,
             qualifiedGenericTypes: qualifiedGenericTypes.union(local.qualifiedGenericTypes),
             uncheckedSendableTypes: uncheckedSendableTypes.union(local.uncheckedSendableTypes),
@@ -69,8 +67,6 @@ final class Crawler: SyntaxVisitor {
         /// The module's typealiases of function types, by qualified name, to the function type, generic ones with
         /// their generic parameters first.
         let closureTypealiases: [String: String]
-        /// The module's types declared without `public` or `open`.
-        let nonPublicTypes: Set<String>
         /// The module's generic structs, classes and enums.
         let genericTypes: Set<String>
         /// The generic types, by qualified name.
@@ -103,7 +99,6 @@ final class Crawler: SyntaxVisitor {
             noncopyableTypes: Set<String>,
             conditionallyCopyableTypes: Set<String> = [],
             closureTypealiases: [String: String] = [:],
-            nonPublicTypes: Set<String> = [],
             genericTypes: Set<String> = [],
             qualifiedGenericTypes: Set<String> = [],
             uncheckedSendableTypes: Set<String> = [],
@@ -121,7 +116,6 @@ final class Crawler: SyntaxVisitor {
             self.noncopyableTypes = noncopyableTypes
             self.conditionallyCopyableTypes = conditionallyCopyableTypes
             self.closureTypealiases = closureTypealiases
-            self.nonPublicTypes = nonPublicTypes
             self.genericTypes = genericTypes
             self.qualifiedGenericTypes = qualifiedGenericTypes
             self.uncheckedSendableTypes = uncheckedSendableTypes
@@ -255,12 +249,6 @@ final class Crawler: SyntaxVisitor {
         token.unknownAttributes = unknownAttributes(node.attributes, declaration: token.name)
         token.isUncheckedSendable = node.inheritanceClause?.inheritedTypes.contains(where: { Self.isUncheckedSendable($0.type) }) == true
             || context.uncheckedSendableTypes.contains(DeclaredNameCollector.qualifiedName(of: token.name, at: Syntax(node)))
-        // A public mock's overrides must be public (with a `@testable` import too), and a public override can't name
-        // a non-public type. A public class with such members gets an internal mock, as `@testable` users need anyway.
-        if token.accessibility >= .public, let type = token.members.lazy.compactMap({ self.nonPublicType(usedBy: $0) }).first {
-            token.accessibility = .internal
-            token.internalMockReason = type
-        }
         tokens.append(token)
         return .skipChildren
     }
@@ -649,25 +637,6 @@ final class Crawler: SyntaxVisitor {
             return components.joined(separator: ".")
         }
         return actors.contains { normalized($0) == normalized(name) }
-    }
-
-    /// The first of the module's non-public types a non-public member names in its signature, if any.
-    private func nonPublicType(usedBy member: any Token) -> String? {
-        guard !context.nonPublicTypes.isEmpty,
-              let accessible = member as? any HasAccessibility, accessible.accessibility < .public else { return nil }
-        let signature: String
-        switch member {
-        case let variable as Variable:
-            signature = variable.type.description
-        case let method as Method:
-            signature = method.signature.parameters.map(\.type.description).joined(separator: ",") + "," + (method.returnType?.description ?? "")
-        case let subscriptDeclaration as Subscript:
-            signature = subscriptDeclaration.parameters.map(\.type.description).joined(separator: ",") + "," + subscriptDeclaration.returnType.description
-        default:
-            return nil
-        }
-        let identifiers = signature.split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "_") })
-        return identifiers.lazy.map(String.init).first { context.nonPublicTypes.contains($0) }
     }
 
     /// `type` with the bare name of an enclosing generic class, `Box` or `Box.Entry` in `class Box<T, U>`, written
