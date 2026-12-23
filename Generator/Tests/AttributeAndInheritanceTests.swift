@@ -131,30 +131,6 @@ struct AttributeAndInheritanceTests {
         #expect(output[composed.lowerBound...].contains("func b()"))
     }
 
-    /// A public class whose non-public members name a non-public type gets an internal mock, which says why. A name
-    /// that's also a public type's, such as a nested internal `Config` next to a public one, may be either, so it
-    /// counts too: an internal mock compiles in both cases.
-    @Test
-    func internalMockSaysWhy() async throws {
-        let output = try await generateMocks(source: """
-            struct Hidden {}
-            public struct Config { public init() {} }
-            struct Settings { struct Config {} }
-            public class Client {
-                public init() {}
-                func configure(_ config: Config) {}
-            }
-            public class Store {
-                public init() {}
-                func keep(_ hidden: Hidden) {}
-            }
-            """)
-        #expect(output.contains("\nfinal class MockClient: Client,"))
-        #expect(output.contains("// This mock is internal: Client's non-public members name 'Config', which the module declares"))
-        #expect(output.contains("\nfinal class MockStore: Store,"))
-        #expect(output.contains("// This mock is internal: Store's non-public members name 'Hidden', which the module declares"))
-    }
-
     /// Names that the mock's own used to hide, `Stubbing`, `Verification` or `MocksType`, are mocked like any
     /// other: the mock's own names all carry Cuckoo's prefix.
     @Test

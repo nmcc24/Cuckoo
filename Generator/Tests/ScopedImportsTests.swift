@@ -41,18 +41,16 @@ struct ScopedImportsTests {
                 """
         )
         let joined = output.joined(separator: "\n\n")
-        // `Store` is public, so its mock is, and the joined file imports its module publicly. No public declaration
-        // names a type of App, whose import stays plain: a public one would be a warning.
         #expect(scopedImports(in: joined) == [
             "@testable import struct App.Namespace",
             "@testable import protocol App.Screen",
-            "@testable public import protocol Core.Store",
-            "@testable public import class Core.Cache",
-            "@testable public import typealias Core.Key",
+            "@testable import protocol Core.Store",
+            "@testable import class Core.Cache",
+            "@testable import typealias Core.Key",
             "#if (os(macOS))",
-            "@testable public import enum Core.Platform",
+            "@testable import enum Core.Platform",
             "#if !(os(macOS)) && (DEBUG)",
-            "@testable public import enum Core.DebugPlatform",
+            "@testable import enum Core.DebugPlatform",
         ])
         // A single file needs them once, however many sources it joins.
         #expect(output.count == 2)
@@ -76,7 +74,7 @@ struct ScopedImportsTests {
         #expect(app.contains("@testable import Cuckoo\n@testable import App\n"))
         #expect(app.contains(" import struct App.Namespace\n"))
         #expect(!app.contains("Core"))
-        #expect(core.contains("@testable public import Core\n"))
+        #expect(core.contains("@testable import Core\n"))
         #expect(core.contains(" import protocol Core.Store\n"))
         #expect(!core.contains("App"))
     }
@@ -120,9 +118,8 @@ struct ScopedImportsTests {
     }
 
     /// A mock has the members of the parents it inherits from, written with what the parents' files import: their
-    /// imports and modules come along, publicly where the mock is public. A module the file imports for other
-    /// reasons stays plain, as a public import nothing public uses is a warning. A name the file's own module
-    /// declares is imported by name from that module only, as its declaration hides another module's in the source.
+    /// imports and modules come along. A name the file's own module declares is imported by name from that module
+    /// only, as its declaration hides another module's in the source.
     @Test
     func splitOutputKeepsWhatInheritedMembersNeed() async throws {
         let output = try await generate(
@@ -149,17 +146,16 @@ struct ScopedImportsTests {
             splitModules: ["Kit", "Child", "App"]
         )
         let child = try #require(output["Child"])
-        #expect(child.contains("@testable public import Models\n"))
-        // The mock names no type of Kit: its import is plain.
+        #expect(child.contains("@testable import Models\n"))
         #expect(child.contains("@testable import Kit\n"))
         #expect(child.contains("@testable import App\n"))
-        #expect(child.contains("@testable public import Child\n"))
+        #expect(child.contains("@testable import Child\n"))
         #expect(child.contains("import struct Child.Namespace\n"))
         #expect(!child.contains("App.Namespace"))
         #expect(child.contains("class MockChild"))
     }
 
-    /// Without a testable import, only the public types are visible, and they're imported with the module's access level.
+    /// Without a testable import, only the public types are visible.
     @Test
     func plainImportsGetOnlyThePublicTypes() async throws {
         let output = try await generate(
@@ -169,11 +165,9 @@ struct ScopedImportsTests {
                 testableImports = ["App"]
                 """
         )
-        // `Store`'s mock is public, so `Core`, a module of the `sources` it names, is imported publicly, although
-        // `imports` lists it.
         let lines = scopedImports(in: output.joined(separator: "\n\n"))
-        #expect(lines.contains("public import protocol Core.Store"))
-        #expect(lines.contains("public import typealias Core.Key"))
+        #expect(lines.contains("import protocol Core.Store"))
+        #expect(lines.contains("import typealias Core.Key"))
         #expect(!lines.contains { $0.contains("Core.Cache") || $0.contains("Core.Platform") })
     }
 
@@ -202,7 +196,6 @@ struct ScopedImportsTests {
                 """,
             sourceModuleName: "App"
         )
-        // `Store` is public, so its mock is, but no public declaration names a type of App, whose import stays plain.
         #expect(scopedImports(in: output.joined()) == [
             "@testable import struct App.Namespace",
             "@testable import protocol App.Screen",
@@ -236,9 +229,9 @@ struct ScopedImportsTests {
         let importLines = lines.prefix { $0.contains("import ") || $0.hasPrefix("#if") || $0 == "#endif" }
         #expect(Array(importLines.prefix(4)) == [
             "import Foundation",
-            "@testable public import Cuckoo",
+            "@testable import Cuckoo",
             "@testable import App",
-            "@testable public import Core",
+            "@testable import Core",
         ])
         let allImports = output.joined(separator: "\n").lines.filter { $0.contains("import ") }
         #expect(Set(allImports).count == allImports.count)
@@ -315,41 +308,6 @@ struct ScopedImportsTests {
         #expect(renamed.map(\.swiftModule) == ["A", "A", "C", "C"])
     }
 
-    /// An entry of one module keeps its testable imports, public as in one file, where its public mocks can name
-    /// their types: under `InternalImportsByDefault`, a plain import of a module a public mock names fails.
-    @Test
-    func aSingleModuleEntryKeepsItsTestableImportsPublic() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Kit = ["Kit/*.swift"] }
-                testableImports = ["Kit", "Models"]
-                """,
-            extraFiles: ["Kit/Base.swift": "import Models\npublic protocol Base {\n    func pay() -> Money\n}\n"],
-            splitModules: []
-        )
-        let rest = try #require(output[""])
-        #expect(rest.contains("@testable public import Kit\n@testable public import Models\n"))
-    }
-
-    /// A parent's public import is public in the mocks that inherit its members.
-    @Test
-    func aParentsPublicImportStaysPublic() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Kit = ["Kit/*.swift"], Child = ["Child/*.swift"] }
-                testableImports = ["Kit", "Child"]
-                """,
-            extraFiles: [
-                "Kit/Base.swift": "public import Models\npublic protocol Base {\n    func pay() -> Money\n}\n",
-                "Child/Child.swift": "import Kit\npublic protocol Child: Base {\n    func count() -> Int\n}\n",
-            ],
-            splitModules: ["Kit", "Child"]
-        )
-        let child = try #require(output["Child"])
-        #expect(child.contains("public import Models\n"))
-        #expect(child.contains("@testable import Kit\n"))
-    }
-
     /// A source's import of another module's type by name loses to its own module's type of that name.
     @Test
     func aScopedSourceImportOfAnOwnNameIsLeftOut() async throws {
@@ -367,152 +325,6 @@ struct ScopedImportsTests {
         let savings = try #require(output["Savings"])
         #expect(savings.contains("import struct Savings.Entity\n"))
         #expect(!savings.contains("Accounts.Entity"))
-    }
-
-    /// A public import that no public mock declaration uses is a warning, so a module's imports are public only where
-    /// one names one of its types. A source's public import of a module its other declarations need stays plain.
-    @Test
-    func aModuleIsPublicOnlyWhereAPublicMockNamesIt() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
-                testableImports = ["Core", "Shop"]
-                """,
-            extraFiles: [
-                "Core/Item.swift": "public struct Item {}\npublic struct Money {}\n",
-                "Shop/Checkout.swift": """
-                    public import Core
-                    public import Foundation
-                    public protocol Checkout {
-                        func total() -> Int
-                    }
-                    public struct DefaultCheckout: Checkout {
-                        public let items: [Item]
-                        public let date: Date
-                        public func total() -> Int { 0 }
-                    }
-                    """,
-                "Shop/Basket.swift": """
-                    public import Core
-                    public protocol Basket {
-                        func add(_ item: Item)
-                    }
-                    """,
-            ],
-            splitModules: ["Core", "Shop"],
-            declarations: ["Core/Item.swift": "Core", "Shop/Checkout.swift": "Shop", "Shop/Basket.swift": "Shop"]
-        )
-        let shop = try #require(output["Shop"])
-        // `Basket`'s mock names `Item`, so Core is public; `Checkout`'s names only the standard library's `Int`, so
-        // Foundation, which only the concrete type needs, is plain.
-        #expect(shop.contains("@testable public import Core\n"))
-        #expect(shop.contains("\nimport Foundation\n"))
-        #expect(shop.contains("@testable public import struct Core.Money\n"))
-
-        let checkoutOnly = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"], Shop = ["Shop/Checkout.swift"] }
-                testableImports = ["Core", "Shop"]
-                """,
-            extraFiles: [
-                "Core/Item.swift": "public struct Item {}\n",
-                "Shop/Checkout.swift": "public import Core\npublic protocol Checkout {\n    func total() -> Int\n}\npublic struct DefaultCheckout: Checkout {\n    public let items: [Item]\n    public func total() -> Int { 0 }\n}\n",
-            ],
-            splitModules: ["Core", "Shop"],
-            declarations: ["Core/Item.swift": "Core", "Shop/Checkout.swift": "Shop"]
-        )
-        let checkout = try #require(checkoutOnly["Shop"])
-        #expect(checkout.contains("@testable import Core\n"))
-        #expect(checkout.contains("@testable import struct Core.Item\n"))
-        #expect(checkout.contains("@testable public import Shop\n"))
-    }
-
-    /// A public mock naming a type that no known module or the standard library declares, such as one of the SDK's,
-    /// may use any module whose types aren't known, so those stay public.
-    @Test
-    func anUnknownTypeKeepsTheSourcesSDKImportsPublic() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
-                testableImports = ["Core", "Shop"]
-                """,
-            extraFiles: [
-                "Core/Item.swift": "public struct Item {}\n",
-                "Shop/Clock.swift": "public import Core\npublic import Foundation\npublic protocol Clock {\n    func now() -> Date\n}\npublic struct Stamp { public let item: Item }\n",
-            ],
-            splitModules: ["Core", "Shop"],
-            declarations: ["Core/Item.swift": "Core", "Shop/Clock.swift": "Shop"]
-        )
-        let shop = try #require(output["Shop"])
-        #expect(shop.contains("public import Foundation\n"))
-        // Core's types are all known, and the mock names none.
-        #expect(shop.contains("@testable import Core\n"))
-    }
-
-    /// A name means what the file can see: another module's type or a member typealias of the same name doesn't
-    /// stand for the SDK's, whose public import stays. A source's public import of one declaration stays public too.
-    @Test
-    func aNameTheFileCantSeeKeepsTheSDKImportPublic() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
-                testableImports = ["Core", "Shop"]
-                """,
-            extraFiles: [
-                "Core/Date.swift": "public struct Date {}\n",
-                "Shop/Parser.swift": "struct Parser {\n    typealias URL = String\n}\n",
-                "Shop/Clock.swift": "public import Foundation\npublic protocol Clock {\n    func now() -> Date\n    func home() -> URL\n}\n",
-                "Shop/Timer.swift": "public import struct Foundation.TimeZone\npublic protocol Timer {\n    func zone() -> TimeZone\n}\n",
-            ],
-            splitModules: ["Core", "Shop"],
-            declarations: ["Core/Date.swift": "Core", "Shop/Parser.swift": "Shop", "Shop/Clock.swift": "Shop", "Shop/Timer.swift": "Shop"]
-        )
-        let shop = try #require(output["Shop"])
-        #expect(shop.contains("public import Foundation\n"))
-        #expect(shop.contains("public import struct Foundation.TimeZone\n"))
-        #expect(!shop.contains("Core"))
-    }
-
-    /// The standard library's global actor is no SDK type: a `@MainActor` mock naming nothing else unknown leaves the
-    /// source's SDK import plain.
-    @Test
-    func aMainActorMockKeepsAnUnusedSDKImportPlain() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
-                testableImports = ["Core", "Shop"]
-                """,
-            extraFiles: [
-                "Core/Item.swift": "public struct Item {}\n",
-                "Shop/Screen.swift": "public import Foundation\n@MainActor public protocol Screen {\n    func show(_ title: String)\n}\npublic struct Stamp { public let date: Date }\n",
-            ],
-            splitModules: ["Core", "Shop"],
-            declarations: ["Core/Item.swift": "Core", "Shop/Screen.swift": "Shop"]
-        )
-        let shop = try #require(output["Shop"])
-        #expect(shop.contains("@MainActor"))
-        #expect(shop.contains("\nimport Foundation\n"))
-    }
-
-    /// Swift requires a public import of the module of the type a typealias stands for, where it's a named type, as
-    /// `Money` and not `[Money]`.
-    @Test
-    func aTypealiasOfANamedTypeUsesItsModule() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"], Pay = ["Pay/*.swift"], Shop = ["Shop/*.swift"] }
-                testableImports = ["Core", "Pay", "Shop"]
-                """,
-            extraFiles: [
-                "Core/Money.swift": "public struct Money {}\n",
-                "Pay/Payment.swift": "public import Core\npublic typealias Price = Core.Money\npublic protocol Payment {\n    func pay(_ price: Price)\n}\n",
-                "Shop/Basket.swift": "public import Core\npublic typealias Prices = [Money]\npublic protocol Basket {\n    func add(_ prices: Prices)\n}\n",
-            ],
-            splitModules: ["Core", "Pay", "Shop"],
-            declarations: ["Core/Money.swift": "Core", "Pay/Payment.swift": "Pay", "Shop/Basket.swift": "Shop"]
-        )
-        #expect(try #require(output["Pay"]).contains("@testable public import Core\n"))
-        #expect(try #require(output["Shop"]).contains("@testable import Core\n"))
     }
 
     /// A member inherited from another module's protocol names that module's type, not the own one of that name.
@@ -706,9 +518,9 @@ struct ScopedImportsTests {
         #expect(!shop.contains("func stamp("))
     }
 
-    /// A public mock's selected module is imported publicly.
+    /// A member inherited from another module names that module's type with a module selector.
     @Test
-    func aSelectedModuleOfAPublicMockIsImportedPublicly() async throws {
+    func aSelectedModuleNamesAnInheritedMembersType() async throws {
         let output = try await generate(
             moduleKeys: """
                 sources = { Core = ["Core/*.swift"], Shop = ["Shop/*.swift"] }
@@ -721,8 +533,8 @@ struct ScopedImportsTests {
             splitModules: ["Core", "Shop"]
         )
         let shop = try #require(output["Shop"])
-        #expect(shop.contains("public func print(_ p0: Core::Receipt)"))
-        #expect(shop.contains("@testable public import Core\n"))
+        #expect(shop.contains("\n    func print(_ p0: Core::Receipt)"))
+        #expect(shop.contains("@testable import Core\n"))
     }
 
     /// A grandparent's name keeps the module that declares it, through a parent module that only refines it.
@@ -746,8 +558,9 @@ struct ScopedImportsTests {
     }
 
     /// The sources of a test target's mocks from three modules, as a SwiftPM package with `InternalImportsByDefault`
-    /// lays them out: a public protocol whose file publicly imports an SDK module it needs only elsewhere, a public
-    /// protocol naming no SDK type, and an internal one refining another module's public protocol.
+    /// lays them out (from a report against 3.0.0-beta.9): a public protocol whose file publicly imports an SDK
+    /// module it needs only elsewhere, a public protocol naming no SDK type, and an internal one refining another
+    /// module's public protocol.
     private let threeModules = [
         "Formatting/Formatting.swift": """
             public import Foundation
@@ -776,96 +589,20 @@ struct ScopedImportsTests {
         )
     }
 
-    /// A module of the `sources` that the public mocks name is imported publicly from whichever list names it.
-    @Test
-    func aSourcesModuleInImportsIsPublicWhereAPublicMockNamesIt() async throws {
-        let output = try await generateThreeModules(imports: """
-            imports = ["Foundation", "Formatting"]
-            testableImports = ["Persistence", "Storage"]
-            """)
-        let formatting = try #require(output["Formatting"])
-        #expect(formatting.contains("\npublic import Formatting\n"))
-        #expect(formatting.contains("\npublic import protocol Formatting.Formatting"))
-    }
-
-    /// Foundation's value types are Foundation's, so a source's other public SDK import isn't needed by the mocks.
-    @Test
-    func aFoundationTypeDoesNotKeepAnotherSDKImportPublic() async throws {
-        let output = try await generateThreeModules(imports: """
-            imports = ["Foundation"]
-            testableImports = ["Formatting", "Persistence", "Storage"]
-            """)
-        let formatting = try #require(output["Formatting"])
-        #expect(formatting.contains("\npublic import Foundation\n"))
-        #expect(formatting.contains("\nimport SwiftUI\n"))
-    }
-
-    /// An internal mock's parents from another module don't make that module's file's public imports public.
-    @Test
-    func anInternalMocksParentDoesNotMakeImportsPublic() async throws {
-        let output = try await generateThreeModules(imports: """
-            imports = ["Foundation"]
-            testableImports = ["Formatting", "Persistence", "Storage"]
-            """)
-        let storage = try #require(output["Storage"])
-        #expect(storage.contains("\nimport Foundation\n"))
-        #expect(storage.contains("@testable public import Storage\n"))
-        #expect(storage.contains("@testable import Persistence\n"))
-    }
-
-    /// A class's member typealias, which its public mock names, is a name the sources declare, not an SDK type's.
-    @Test
-    func aMemberTypealiasDoesNotKeepAnSDKImportPublic() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"] }
-                testableImports = ["Core"]
-                """,
-            extraFiles: [
-                "Core/Base.swift": "public import Dispatch\nopen class Base {\n    public typealias Value = Int\n    public let queue: DispatchQueue? = nil\n    open func handle(_ value: Value) {}\n}\n",
-            ],
-            splitModules: ["Core"]
-        )
-        let core = try #require(output["Core"])
-        #expect(core.contains("class MockBase"))
-        #expect(core.contains("\nimport Dispatch\n"))
-    }
-
-    /// A typealias that a module the mocked type can't see declares, or that no mocked type inherits, isn't what a
-    /// name means, which may be an SDK type's, so the source's public SDK import stays public.
-    @Test
-    func anUnrelatedTypealiasDoesNotExplainAName() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Formatting = ["Formatting/*.swift"], Storage = ["Storage/*.swift"] }
-                testableImports = ["Formatting", "Storage"]
-                """,
-            extraFiles: [
-                "Storage/Icon.swift": "public typealias Text = String\npublic struct Icon {\n    public typealias Image = String\n}\n",
-                "Formatting/Titled.swift": "public import SwiftUI\npublic protocol Titled {\n    func title() -> Text\n    func icon() -> Image\n}\n",
-            ],
-            splitModules: ["Formatting", "Storage"]
-        )
-        let formatting = try #require(output["Formatting"])
-        #expect(formatting.contains("\npublic import SwiftUI\n"))
-    }
-
-    /// The generated `any Swift.Error` names the standard library, which needs no import.
-    @Test
-    func aThrowingPublicMockDoesNotKeepAnSDKImportPublic() async throws {
-        let output = try await generate(
-            moduleKeys: """
-                sources = { Core = ["Core/*.swift"] }
-                testableImports = ["Core"]
-                """,
-            extraFiles: [
-                "Core/Loading.swift": "public import Foundation\npublic protocol Loading {\n    func load() throws -> Int\n}\npublic struct Loader: Loading {\n    public let url: URL\n    public func load() throws -> Int { 0 }\n}\n",
-            ],
-            splitModules: ["Core"]
-        )
-        let core = try #require(output["Core"])
-        #expect(core.contains("any Swift.Error"))
-        #expect(core.contains("\nimport Foundation\n"))
+    /// Mocks are internal, so none of their imports is public, whichever list names the source modules, and a
+    /// public import of the sources isn't repeated.
+    @Test(arguments: [
+        #"imports = ["Foundation"]\#ntestableImports = ["Formatting", "Persistence", "Storage"]"#,
+        #"imports = ["Foundation", "Formatting"]\#ntestableImports = ["Persistence", "Storage"]"#,
+    ])
+    func noImportIsPublic(imports: String) async throws {
+        let output = try await generateThreeModules(imports: imports)
+        for name in ["Formatting", "Persistence", "Storage"] {
+            let file = try #require(output[name])
+            #expect(file.contains("class Mock"))
+            #expect(!file.contains("public "))
+        }
+        #expect(try #require(output["Formatting"]).contains("import Formatting\n"))
     }
 
     private func scopedImports(in output: String) -> [String] {

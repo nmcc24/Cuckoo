@@ -20,8 +20,6 @@ struct ClassDeclaration: ContainerToken, HasEnclosingCompilationConditions {
     var selfRequirementsLeftOut: [String] = []
     /// Attributes the generator couldn't classify, which the mock names in a comment; see `Crawler.unknownAttributes`.
     var unknownAttributes: [String] = []
-    /// The non-public type whose use by a non-public member made a public class's mock internal, if any.
-    var internalMockReason: String?
     /// Whether the class, or an extension of it, is declared `@unchecked Sendable`, which a subclass, its mock
     /// included, has to restate.
     var isUncheckedSendable = false
@@ -51,7 +49,6 @@ struct ClassDeclaration: ContainerToken, HasEnclosingCompilationConditions {
             unmockedMembers: unmockedMembers,
             selfRequirementsLeftOut: selfRequirementsLeftOut,
             unknownAttributes: unknownAttributes,
-            internalMockReason: internalMockReason,
             isUncheckedSendable: isUncheckedSendable,
             shadowedMembers: shadowedMembers,
             unmockedGenericSuperclass: unmockedGenericSuperclass

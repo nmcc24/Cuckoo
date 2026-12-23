@@ -1,7 +1,7 @@
 import Testing
 import Cuckoo
-import CuckooMocks // not @testable
-import CuckooTestSources // not @testable
+@testable import CuckooMocks
+import CuckooTestSources
 
 struct OpenClassTest {
     @Test

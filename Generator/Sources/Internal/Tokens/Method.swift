@@ -36,12 +36,7 @@ struct Method: Token, HasAttributes, HasAccessibility, HasName {
     }
 
     var fullSignature: String {
-        [
-            accessibility.sourceName,
-            "\(name)\(signature.description)",
-        ]
-        .compactMap { $0.nilIfEmpty }
-        .joined(separator: " ")
+        "\(name)\(signature.description)"
     }
 }
 

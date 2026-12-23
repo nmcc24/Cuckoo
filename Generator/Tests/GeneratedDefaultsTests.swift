@@ -327,8 +327,8 @@ struct GeneratedDefaultsTests {
         #expect(try await defaults(in: source) == [quiet("Feature.MockEngine"), quiet("MockEngine"), quiet("MockWheel")])
     }
 
-    /// An internal initializer, an implicit one included, is the mocks' to call only with the module's internals in
-    /// sight: in the mock of an internal type, or when the Cuckoofile imports the sources' module with `@testable`.
+    /// An internal initializer, an implicit one included, is the mocks' to call unless the Cuckoofile imports the
+    /// sources' module without `@testable`: the mocks are internal, and test targets import their sources with it.
     @Test
     func anInternalInitializerNeedsTheModulesInternals() async throws {
         let source = """
@@ -344,7 +344,7 @@ struct GeneratedDefaultsTests {
                 func summary() -> Summary
             }
             """
-        #expect(try await defaults(in: source) == ["Report()", "Level.low", "Summary()"])
+        #expect(try await defaults(in: source) == ["Summary()", "Report()", "Level.low", "Summary()"])
 
         // The table form of `sources` names the file's Swift module.
         let inApp = #"{ App = ["Source.swift"] }"#

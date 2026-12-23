@@ -1,4 +1,4 @@
-public import Cuckoo
+import Cuckoo
 import Foundation
 
 // MARK: - Mocks generated from file: 'Tests/Swift/Source/TestedProtocol.swift'
@@ -1651,24 +1651,22 @@ final class MockOnlyLabelClass: OnlyLabelClass, nonisolated Cuckoo.ClassMock {
     }
 }
 
-public nonisolated final class MockPublicoProtocolo<InternaloTypo>: PublicoProtocolo, nonisolated Cuckoo.ProtocolMock {
-    public typealias CuckooMocksType = __DefaultImplCaller
-    public typealias CuckooStubbing = __StubbingProxy_PublicoProtocolo
-    public typealias CuckooVerification = __VerificationProxy_PublicoProtocolo
+nonisolated final class MockPublicoProtocolo<InternaloTypo>: PublicoProtocolo, nonisolated Cuckoo.ProtocolMock {
+    typealias CuckooMocksType = __DefaultImplCaller
+    typealias CuckooStubbing = __StubbingProxy_PublicoProtocolo
+    typealias CuckooVerification = __VerificationProxy_PublicoProtocolo
 
     // Original typealiases
 
-    public nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
-    public nonisolated init() {
-    }
+    nonisolated let cuckooManager = Cuckoo.MockManager(hasParent: false)
 
-    public nonisolated final class __DefaultImplCaller: PublicoProtocolo, Sendable {
+    nonisolated final class __DefaultImplCaller: PublicoProtocolo, Sendable {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooReference: @Sendable () -> any PublicoProtocolo
 
         private let _getter_storage$$stringoStar: @Sendable () -> String
         private let _setter_storage$$stringoStar: @Sendable (inout String) -> Void
-        public var stringoStar: String {
+        var stringoStar: String {
             get {
                 return _getter_storage$$stringoStar()
             }
@@ -1697,24 +1695,24 @@ public nonisolated final class MockPublicoProtocolo<InternaloTypo>: PublicoProto
             }
         }
         /// MARK:- ignored required initializers
-        public required init(hola p0: String) {
+        required init(hola p0: String) {
             fatalError("`__DefaultImplCaller` class is only used for calling default implementation and can't be initialized on its own.")
         }
 
         private let _storage$1$internalMethod: @Sendable () -> Void
-        public func internalMethod() {
+        func internalMethod() {
             return _storage$1$internalMethod()
         }
     }
 
     nonisolated private let cuckooDefaultImplementation = Cuckoo.__CuckooDefaultImplementation<__DefaultImplCaller>()
 
-    public nonisolated func enableDefaultImplementation<_CUCKOO$$GENERIC: PublicoProtocolo & SendableMetatype>(_ stub: _CUCKOO$$GENERIC) where _CUCKOO$$GENERIC.InternaloTypo == InternaloTypo, InternaloTypo: SendableMetatype {
+    nonisolated func enableDefaultImplementation<_CUCKOO$$GENERIC: PublicoProtocolo & SendableMetatype>(_ stub: _CUCKOO$$GENERIC) where _CUCKOO$$GENERIC.InternaloTypo == InternaloTypo, InternaloTypo: SendableMetatype {
         cuckooDefaultImplementation.value = __DefaultImplCaller(stub, manager: cuckooManager)
         cuckooManager.enableDefaultImplementation()
     }
 
-    public var stringoStar: String {
+    var stringoStar: String {
         get {
             return cuckooManager.getter(
                 "stringoStar",
@@ -1738,10 +1736,10 @@ public nonisolated final class MockPublicoProtocolo<InternaloTypo>: PublicoProto
         }
     }
 
-    public required init(hola p0: String) {
+    required init(hola p0: String) {
     }
 
-    public func internalMethod() {
+    func internalMethod() {
         return cuckooManager.call(
             "internalMethod()",
             parameters: (),
@@ -1754,18 +1752,18 @@ public nonisolated final class MockPublicoProtocolo<InternaloTypo>: PublicoProto
         )
     }
 
-    public nonisolated struct __StubbingProxy_PublicoProtocolo: Cuckoo.StubbingProxy {
+    nonisolated struct __StubbingProxy_PublicoProtocolo: Cuckoo.StubbingProxy {
         private let cuckooManager: Cuckoo.MockManager
 
-        public init(manager: Cuckoo.MockManager) {
+        init(manager: Cuckoo.MockManager) {
             self.cuckooManager = manager
         }
 
-        public var stringoStar: Cuckoo.ProtocolToBeStubbedProperty<MockPublicoProtocolo, String, (()) -> String, (String) -> Void, Cuckoo.StubSharing.Confined> {
+        var stringoStar: Cuckoo.ProtocolToBeStubbedProperty<MockPublicoProtocolo, String, (()) -> String, (String) -> Void, Cuckoo.StubSharing.Confined> {
             return .init(manager: cuckooManager, name: "stringoStar")
         }
 
-        public func internalMethod() -> Cuckoo.ProtocolStubNoReturnFunction<(), (()) -> Void, Cuckoo.StubSharing.Confined> {
+        func internalMethod() -> Cuckoo.ProtocolStubNoReturnFunction<(), (()) -> Void, Cuckoo.StubSharing.Confined> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return .init(stub: cuckooManager.createStub(for: MockPublicoProtocolo.self,
                 method: "internalMethod()",
@@ -1774,23 +1772,23 @@ public nonisolated final class MockPublicoProtocolo<InternaloTypo>: PublicoProto
         }
     }
 
-    public nonisolated struct __VerificationProxy_PublicoProtocolo: Cuckoo.VerificationProxy {
+    nonisolated struct __VerificationProxy_PublicoProtocolo: Cuckoo.VerificationProxy {
         private let cuckooManager: Cuckoo.MockManager
         private let cuckooCallMatcher: Cuckoo.CallMatcher
         private let cuckooSourceLocation: Cuckoo.CuckooSourceLocation
 
-        public init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
+        init(manager: Cuckoo.MockManager, callMatcher: Cuckoo.CallMatcher, sourceLocation: Cuckoo.CuckooSourceLocation) {
             self.cuckooManager = manager
             self.cuckooCallMatcher = callMatcher
             self.cuckooSourceLocation = sourceLocation
         }
 
-        public var stringoStar: Cuckoo.VerifyProperty<String> {
+        var stringoStar: Cuckoo.VerifyProperty<String> {
             return .init(manager: cuckooManager, name: "stringoStar", callMatcher: cuckooCallMatcher, sourceLocation: cuckooSourceLocation)
         }
 
         @discardableResult
-        public func internalMethod() -> Cuckoo.VerifiedCall<(), Void> {
+        func internalMethod() -> Cuckoo.VerifiedCall<(), Void> {
             let matchers: [Cuckoo.ParameterMatcher<Void>] = []
             return cuckooManager.verify(
                 "internalMethod()",

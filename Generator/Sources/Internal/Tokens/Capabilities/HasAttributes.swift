@@ -47,15 +47,9 @@ extension HasAttributes {
         attributes.contains(where: \.introducesInPlatformVersion)
     }
 
-    /// The attributes every generated copy of the declaration repeats. `@_spi` isn't one of them: see ``spiAttributes(at:)``.
+    /// The attributes every generated copy of the declaration repeats. `@_spi` isn't one of them: a mock is internal,
+    /// and the mocked module's `@_spi` import lets it name SPI declarations.
     var repeatedAttributes: [Attribute] {
         attributes.filter { $0.spiGroup == nil }
-    }
-
-    /// The declaration's `@_spi` attributes, for a copy the mocks declare at `accessibility`. Only public and open
-    /// declarations can be SPI. The proxies' members of an SPI member are internal and go without; the `@_spi`
-    /// import of the mocked module lets them use SPI types.
-    func spiAttributes(at accessibility: Accessibility) -> [Attribute] {
-        accessibility == .public || accessibility == .open ? attributes.filter { $0.spiGroup != nil } : []
     }
 }

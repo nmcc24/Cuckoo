@@ -32,10 +32,3 @@ struct MemberList {
         member.hasCompilationCondition ? [member.compilationConditionCheck, source, "#endif"].joined(separator: "\n") : source
     }
 }
-
-extension Accessibility {
-    /// The keyword followed by a space, or nothing for the default access level.
-    var spaced: String {
-        sourceName.isEmpty ? "" : "\(sourceName) "
-    }
-}

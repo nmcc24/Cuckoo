@@ -10,18 +10,17 @@ enum StubbingProxyBuilder {
     static func build(_ container: any ContainerToken, isStatic: Bool) throws -> String {
         let name = container.derivedName(isStatic ? "__StaticStubbingProxy_" : "__StubbingProxy_")
         let mockName = container.mockName
-        let access = container.accessibility.spaced
         var members = MemberList()
 
         try members.append("private let cuckooManager: Cuckoo.MockManager", of: name)
         members.separate()
         try members.append(lines([
-            "\(access)init(manager: Cuckoo.MockManager) {",
+            "init(manager: Cuckoo.MockManager) {",
             "    self.cuckooManager = manager",
             "}",
         ]), of: name)
         for property in container.mockedProperties where property.isStatic == isStatic {
-            try members.append(property, source: source(of: property, mockName: mockName, access: GeneratorHelper.proxyAccess(of: property, in: container)), of: "\(container.name).\(property.name)")
+            try members.append(property, source: source(of: property, mockName: mockName), of: "\(container.name).\(property.name)")
         }
         let methods = container.mockedMethods.filter { $0.isStatic == isStatic }
         // An async method with a sync overload of the same signature would make `when(stub.load())` ambiguous: the
@@ -37,15 +36,15 @@ enum StubbingProxyBuilder {
                 asyncOverloads.append(method)
                 continue
             }
-            try members.append(method, source: source(of: method, mockName: mockName, access: GeneratorHelper.proxyAccess(of: method, in: container), isAsync: isOverload), of: "\(container.name).\(method.name)")
+            try members.append(method, source: source(of: method, mockName: mockName, isAsync: isOverload), of: "\(container.name).\(method.name)")
         }
         if !asyncOverloads.isEmpty {
             var overloads = MemberList()
             try overloads.append("fileprivate let cuckooManager: Cuckoo.MockManager", of: name)
             for method in asyncOverloads {
-                try overloads.append(method, source: source(of: method, mockName: mockName, access: GeneratorHelper.proxyAccess(of: method, in: container), isAsync: false), of: "\(container.name).\(method.name)")
+                try overloads.append(method, source: source(of: method, mockName: mockName, isAsync: false), of: "\(container.name).\(method.name)")
             }
-            let namespace = "\(access)nonisolated struct \(GeneratorHelper.asyncNamespaceType) {\n}"
+            let namespace = "nonisolated struct \(GeneratorHelper.asyncNamespaceType) {\n}"
             guard var namespaceDeclaration = try Fragment.declaration(namespace, of: name).as(StructDeclSyntax.self) else {
                 throw FragmentError.unparsable(declaration: name, source: namespace)
             }
@@ -53,7 +52,7 @@ enum StubbingProxyBuilder {
             members.separate()
             try members.append(lines([
                 "/// The async overloads of the methods that have a sync one too, for a synchronous block.",
-                "\(access)var async: \(GeneratorHelper.asyncNamespaceType) {",
+                "var async: \(GeneratorHelper.asyncNamespaceType) {",
                 "    return .init(cuckooManager: cuckooManager)",
                 "}",
             ]), of: name)
@@ -63,7 +62,7 @@ enum StubbingProxyBuilder {
         let subscripts = container.mockedSubscripts.filter { $0.isStatic == isStatic }
         for (index, subscriptDeclaration) in subscripts.enumerated() {
             let declaration = "\(container.name)[]"
-            let (accessor, type) = sources(of: subscriptDeclaration, number: index + 1, mockName: mockName, access: GeneratorHelper.proxyAccess(of: subscriptDeclaration, in: container))
+            let (accessor, type) = sources(of: subscriptDeclaration, number: index + 1, mockName: mockName)
             if subscriptDeclaration.hasCompilationCondition {
                 try members.append(subscriptDeclaration, source: lines([accessor, "", type]), of: declaration)
             } else {
@@ -73,7 +72,7 @@ enum StubbingProxyBuilder {
             }
         }
 
-        let header = "\(access)nonisolated struct \(name): Cuckoo.StubbingProxy {\n}"
+        let header = "nonisolated struct \(name): Cuckoo.StubbingProxy {\n}"
         guard var structDeclaration = try Fragment.declaration(header, of: name).as(StructDeclSyntax.self) else {
             throw FragmentError.unparsable(declaration: name, source: header)
         }
@@ -81,17 +80,17 @@ enum StubbingProxyBuilder {
         return structDeclaration.description
     }
 
-    private static func source(of property: Variable, mockName: String, access memberAccess: Accessibility) -> String {
+    private static func source(of property: Variable, mockName: String) -> String {
         var source = property.repeatedAttributes.map(\.description)
         let arguments = GeneratorHelper.genericSafeType(from: property.stubGenericArguments)
         source.append(contentsOf: isolation(property.stubIsolation))
-        source.append("\(memberAccess.spaced)var \(property.name): Cuckoo.\(property.stubType)<\(mockName), \(arguments)> {")
+        source.append("var \(property.name): Cuckoo.\(property.stubType)<\(mockName), \(arguments)> {")
         source.append("    return .init(manager: cuckooManager, name: \(Fragment.literal(property.name)))")
         source.append("}")
         return lines(source)
     }
 
-    private static func source(of method: Method, mockName: String, access memberAccess: Accessibility, isAsync: Bool) -> String {
+    private static func source(of method: Method, mockName: String, isAsync: Bool) -> String {
         let types = method.proxyStubTypes
         var arguments = ["(\(GeneratorHelper.genericSafeType(from: types.input)))"]
         if (method.returnType?.description ?? "") != "Void" {
@@ -113,7 +112,7 @@ enum StubbingProxyBuilder {
         }
         // The async member runs on its caller's actor: a plain `async` one would send the proxy, which isn't
         // `Sendable`, off a caller on the main actor.
-        source.append("\(memberAccess.spaced)\(isAsync ? "nonisolated(nonsending) " : "")func \(method.proxyName)\(generics)(\(parameters))\(isAsync ? " async" : "") -> \(method.stubFunction)<\(arguments.joined(separator: ", "))>\(whereClause) {")
+        source.append("\(isAsync ? "nonisolated(nonsending) " : "")func \(method.proxyName)\(generics)(\(parameters))\(isAsync ? " async" : "") -> \(method.stubFunction)<\(arguments.joined(separator: ", "))>\(whereClause) {")
         source.append("    \(GeneratorHelper.parameterMatchers(for: method.signature.parameters, sendable: sendable))")
         source.append(contentsOf: createStub(for: method, mockName: mockName))
         source.append("}")
@@ -122,7 +121,7 @@ enum StubbingProxyBuilder {
 
     /// The subscript, which takes the keys' matchers, and the type it returns, `__Subscript<number>`, whose `get`
     /// and `set(_:)` return the accessors' stubs.
-    private static func sources(of subscriptDeclaration: Subscript, number: Int, mockName: String, access memberAccess: Accessibility) -> (accessor: String, type: String) {
+    private static func sources(of subscriptDeclaration: Subscript, number: Int, mockName: String) -> (accessor: String, type: String) {
         let getter = subscriptDeclaration.getter
         let getterTypes = getter.proxyStubTypes
         let getterInput = GeneratorHelper.genericSafeType(from: getterTypes.input)
@@ -135,7 +134,7 @@ enum StubbingProxyBuilder {
         let whereClause = GeneratorHelper.matchableGenericsWhereClause(from: getter)
         var accessor = attributes
         accessor.append(contentsOf: isolation(getter.stubIsolation))
-        accessor.append("\(memberAccess.spaced)subscript\(generics)(\(parameters)) -> __Subscript\(number)\(subscriptDeclaration.genericArgumentsClause)\(whereClause) {")
+        accessor.append("subscript\(generics)(\(parameters)) -> __Subscript\(number)\(subscriptDeclaration.genericArgumentsClause)\(whereClause) {")
         accessor.append("    \(GeneratorHelper.parameterMatchers(for: keys, sendable: sendable))")
         accessor.append("    return .init(cuckooManager: cuckooManager, matchers: matchers)")
         accessor.append("}")
@@ -148,12 +147,12 @@ enum StubbingProxyBuilder {
         getterArguments.append(getter.stubIsolation.sharingType)
 
         var type = attributes
-        type.append("\(memberAccess.spaced)nonisolated struct __Subscript\(number)\(subscriptDeclaration.genericParametersClause)\(subscriptDeclaration.whereClause) {")
+        type.append("nonisolated struct __Subscript\(number)\(subscriptDeclaration.genericParametersClause)\(subscriptDeclaration.whereClause) {")
         type.append("    fileprivate let cuckooManager: Cuckoo.MockManager")
         type.append("    fileprivate let matchers: [\(GeneratorHelper.matcherType(sendable: sendable))<(\(getterInput))>]")
         type.append("")
         type.append(contentsOf: isolation(getter.stubIsolation).map { "    \($0)" })
-        type.append("    \(memberAccess.spaced)var get: \(getter.stubFunction)<\(getterArguments.joined(separator: ", "))> {")
+        type.append("    var get: \(getter.stubFunction)<\(getterArguments.joined(separator: ", "))> {")
         type.append(contentsOf: createStub(for: getter, mockName: mockName).map { "    \($0)" })
         type.append("    }")
         if !subscriptDeclaration.isReadOnly {
@@ -168,7 +167,7 @@ enum StubbingProxyBuilder {
             let index = subscriptDeclaration.newValueMatcherIndex
             type.append("")
             type.append(contentsOf: isolation(setter.stubIsolation).map { "    \($0)" })
-            type.append("    \(memberAccess.spaced)func set<\(subscriptDeclaration.newValueMatcherGeneric(sendable: sendable))>(_ \(subscriptDeclaration.newValueName): \(GeneratorHelper.matcherPrefix)\(index)) -> \(setter.stubFunction)<\(setterArguments.joined(separator: ", "))> where \(subscriptDeclaration.newValueMatcherConstraint) {")
+            type.append("    func set<\(subscriptDeclaration.newValueMatcherGeneric(sendable: sendable))>(_ \(subscriptDeclaration.newValueName): \(GeneratorHelper.matcherPrefix)\(index)) -> \(setter.stubFunction)<\(setterArguments.joined(separator: ", "))> where \(subscriptDeclaration.newValueMatcherConstraint) {")
             type.append("        let matchers: [\(GeneratorHelper.matcherType(sendable: sendable))<(\(setterInput))>] = \(subscriptDeclaration.keyMatchers(sendable: sendable))[\(subscriptDeclaration.newValueMatcher(sendable: sendable))]")
             type.append(contentsOf: createStub(for: setter, mockName: mockName).map { "    \($0)" })
             type.append("    }")

@@ -1,10 +1,9 @@
 import Testing
 import Cuckoo
-import CuckooMocks
+@testable import CuckooMocks
 import CuckooTestSources
 
-/// A `package` type's mock is `package` too, so another module of the package can use it: this file imports the
-/// mocks without `@testable`.
+/// `package` and public types get internal mocks, like every other type.
 @Suite(.cuckoo(defaultValues: .zeros))
 struct PackageAccessTest {
     @Test

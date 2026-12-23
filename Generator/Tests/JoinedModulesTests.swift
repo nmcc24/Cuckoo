@@ -47,11 +47,11 @@ struct JoinedModulesTests {
         // Core's mock is public, so Cuckoo and Core are imported publicly; App's, internal, stays a plain import.
         #expect(importLines == [
             "import Foundation",
-            "@testable public import Cuckoo",
+            "@testable import Cuckoo",
             "@testable import App",
-            "@testable public import Core",
+            "@testable import Core",
             "@testable import protocol App.Screen",
-            "@testable public import protocol Core.Store",
+            "@testable import protocol Core.Store",
         ])
     }
 

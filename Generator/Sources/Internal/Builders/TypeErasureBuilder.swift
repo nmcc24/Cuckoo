@@ -14,7 +14,6 @@ enum TypeErasureBuilder {
         let name = GeneratedNames.typeErasureClassName
         let globalActor = container.asProtocol?.globalActor
         let context = Context(
-            access: container.accessibility.spaced,
             sendable: globalActor == nil ? "@Sendable " : "",
             protocolName: container.name,
             primaryArguments: container.genericPrimaryAssociatedTypeArguments ?? "",
@@ -26,7 +25,7 @@ enum TypeErasureBuilder {
         var members = MemberList()
 
         if container.declaresSelfTypealias {
-            try members.append("\(context.access)typealias \(SelfResolution.typealiasName) = \(name)", of: name)
+            try members.append("typealias \(SelfResolution.typealiasName) = \(name)", of: name)
         }
         try members.append("private let cuckooManager: Cuckoo.MockManager", of: name)
         try members.append("private let cuckooReference: \(context.sendable)() -> any \(container.name)\(context.primaryArguments)", of: name)
@@ -45,10 +44,9 @@ enum TypeErasureBuilder {
         members.separate()
         try members.append(initializer(container, properties: properties, subscripts: subscripts, methods: methods, globalActor: globalActor, context), of: "\(name).init")
         for (index, initializer) in container.mockedInitializers.enumerated() {
-            let access = initializer.parent?.asProtocol?.accessibility ?? initializer.accessibility
             var source = index == 0 ? ["/// MARK:- ignored required initializers"] : []
-            var declaration = (initializer.repeatedAttributes + initializer.spiAttributes(at: access)).map(\.description)
-            declaration.append("\(context.access)required init\(initializer.signature.description) {")
+            var declaration = initializer.repeatedAttributes.map(\.description)
+            declaration.append("required init\(initializer.signature.description) {")
             declaration.append("    fatalError(\"`\(name)` class is only used for calling default implementation and can't be initialized on its own.\")")
             declaration.append("}")
             source.append(members.conditional(initializer, lines(declaration)))
@@ -76,9 +74,9 @@ enum TypeErasureBuilder {
         let ignoringDeprecations = hasDeprecatedRequirement
             ? "#if hasAttribute(diagnose)\n@diagnose(DeprecatedDeclaration, as: ignored)\n#endif\n" : ""
         let header = if let globalActor {
-            "\(ignoringDeprecations)@\(globalActor) \(context.access)final class \(name): \(container.name) {\n}"
+            "\(ignoringDeprecations)@\(globalActor) final class \(name): \(container.name) {\n}"
         } else {
-            "\(ignoringDeprecations)\(context.access)nonisolated final class \(name): \(container.name), Sendable {\n}"
+            "\(ignoringDeprecations)nonisolated final class \(name): \(container.name), Sendable {\n}"
         }
         guard var classDeclaration = try Fragment.declaration(header, of: name).as(ClassDeclSyntax.self) else {
             throw FragmentError.unparsable(declaration: name, source: header)
@@ -88,8 +86,6 @@ enum TypeErasureBuilder {
     }
 
     private struct Context {
-        /// The container's access level, spaced.
-        var access: String
         /// `@Sendable ` for a nonisolated caller's closures.
         var sendable: String
         var protocolName: String
@@ -182,9 +178,9 @@ enum TypeErasureBuilder {
     }
 
     /// A member's attributes: its `@available` ones, which let it name a requirement available only from some
-    /// platform version, and its `@_spi` ones.
-    private static func attributes(of member: any HasAttributes & HasAccessibility) -> [String] {
-        (member.repeatedAttributes + member.spiAttributes(at: member.accessibility)).map(\.description)
+    /// platform version.
+    private static func attributes(of member: any HasAttributes) -> [String] {
+        member.repeatedAttributes.map(\.description)
     }
 
     /// The name of a member's stored closure, without the backticks a keyword-named member is written with. A raw
@@ -225,7 +221,7 @@ enum TypeErasureBuilder {
         let storage = storageName(property.name)
         let getterEffects = property.effects.getterDeclaration
         var declaration = attributes(of: property)
-        declaration.append("\(context.access)\(context.modifier(for: property.isolation))var \(property.name): \(type) {")
+        declaration.append("\(context.modifier(for: property.isolation))var \(property.name): \(type) {")
         if let reason = unforwardableReason(of: property, context) {
             declaration.append("    get \(getterEffects){ return \(unforwardableCall("\(context.protocolName).\(property.name)", reason: reason, returning: property.type, of: property)) }")
             if !property.isReadOnly {
@@ -363,7 +359,7 @@ enum TypeErasureBuilder {
         if let reason = unforwardableReason(of: subscriptDeclaration, context) {
             let call = unforwardableCall(subscriptDeclaration.getter.fullyQualifiedName, reason: reason, returning: subscriptDeclaration.returnType, of: subscriptDeclaration)
             var declaration = attributes(of: subscriptDeclaration)
-            declaration.append("\(context.access)\(context.modifier(for: subscriptDeclaration.isolation))subscript\(subscriptDeclaration.signature) {")
+            declaration.append("\(context.modifier(for: subscriptDeclaration.isolation))subscript\(subscriptDeclaration.signature) {")
             declaration.append("    get \(subscriptDeclaration.getterEffects){ return \(call) }")
             if !subscriptDeclaration.isReadOnly {
                 let setterCall = unforwardableCall(subscriptDeclaration.setter.fullyQualifiedName, reason: reason, returning: nil, of: subscriptDeclaration)
@@ -397,7 +393,7 @@ enum TypeErasureBuilder {
         }
         let castNewValue = subscriptDeclaration.returnType.replaceTypes(named: nonPrimary, with: opened).map { "newValue".forceCast(as: $0) } ?? "newValue"
         var declaration = attributes(of: subscriptDeclaration)
-        declaration.append("\(context.access)\(context.modifier(for: subscriptDeclaration.isolation))subscript\(subscriptDeclaration.signature) {")
+        declaration.append("\(context.modifier(for: subscriptDeclaration.isolation))subscript\(subscriptDeclaration.signature) {")
         declaration.append("    get \(effects){")
         let variadicCrash = "Cuckoo.MockManager.crashOnVariadicArgumentForward(\(Fragment.literal(getter.fullyQualifiedName)))"
         let unforwardable = unforwardableCall(getter.fullyQualifiedName, reason: getter.unforwardableWhereClauseReason, returning: subscriptDeclaration.returnType, of: subscriptDeclaration)
@@ -536,7 +532,7 @@ enum TypeErasureBuilder {
             sources.append("private let \(storage): \(context.sendable)(\(method.inputTypes))\(effects) -> \(returnType)")
         }
         var declaration = attributes(of: method)
-        declaration.append("\(context.access)\(context.modifier(for: method.isolation, execution: method.executionAttribute))func \(escapeReservedKeywords(for: method.name))\(method.signature.description) {")
+        declaration.append("\(context.modifier(for: method.isolation, execution: method.executionAttribute))func \(escapeReservedKeywords(for: method.name))\(method.signature.description) {")
         if let unforwardable {
             declaration.append("    return \(unforwardableCall(method.fullyQualifiedName, reason: unforwardable, returning: method.returnType, of: method))")
         } else if method.hasVariadicParams && throughReference {
@@ -575,7 +571,7 @@ enum TypeErasureBuilder {
         let crash = "Cuckoo.MockManager.crashOnStaticDefaultImplementationCall(\(Fragment.literal(property.name)))"
         let effects = property.effects.getterDeclaration
         var source = attributes(of: property)
-        source.append("\(context.access)static var \(property.name): \(property.type.description) {")
+        source.append("static var \(property.name): \(property.type.description) {")
         source.append("    get \(effects){ \(crash) }")
         if !property.isReadOnly {
             source.append("    set { \(crash) as Void }")
@@ -586,7 +582,7 @@ enum TypeErasureBuilder {
 
     private static func staticSource(of method: Method, _ context: Context) -> String {
         var source = attributes(of: method)
-        source.append("\(context.access)static \(method.declaration)\(method.signature.description) {")
+        source.append("static \(method.declaration)\(method.signature.description) {")
         // Returned, so the result type is inferred from the method's, `Void` included.
         source.append("    return Cuckoo.MockManager.crashOnStaticDefaultImplementationCall(\(Fragment.literal(method.fullyQualifiedName)))")
         source.append("}")
@@ -595,7 +591,7 @@ enum TypeErasureBuilder {
 
     private static func staticSource(of subscriptDeclaration: Subscript, _ context: Context) -> String {
         var source = attributes(of: subscriptDeclaration)
-        source.append("\(context.access)static subscript\(subscriptDeclaration.signature) {")
+        source.append("static subscript\(subscriptDeclaration.signature) {")
         source.append("    get \(subscriptDeclaration.getterEffects){ Cuckoo.MockManager.crashOnStaticDefaultImplementationCall(\(Fragment.literal(subscriptDeclaration.getter.fullyQualifiedName))) }")
         if !subscriptDeclaration.isReadOnly {
             source.append("    set { Cuckoo.MockManager.crashOnStaticDefaultImplementationCall(\(Fragment.literal(subscriptDeclaration.setter.fullyQualifiedName))) as Void }")

@@ -9,23 +9,6 @@ enum Accessibility: String, Equatable {
     case `private`
     case `fileprivate`
 
-    var sourceName: String {
-        switch self {
-        case .open:
-            fallthrough
-        case .public:
-            return "public"
-        case .package:
-            return "package"
-        case .internal:
-            return ""
-        case .private:
-            return "private"
-        case .fileprivate:
-            return "fileprivate"
-        }
-    }
-
     var isAccessible: Bool {
         self != .private && self != .fileprivate
     }

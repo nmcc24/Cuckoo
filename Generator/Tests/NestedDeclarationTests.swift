@@ -30,8 +30,9 @@ struct NestedDeclarationTests {
         #expect(output.contains("extension Store {\n    final class MockCache: Cache,"))
     }
 
+    /// A type in a public extension is public, and its mock is internal like every other.
     @Test
-    func aTypeInAPublicExtensionIsPublic() async throws {
+    func aTypeInAPublicExtensionIsMocked() async throws {
         let output = try await generateMocks(source: """
             public class Outer {}
             public extension Outer {
@@ -43,9 +44,9 @@ struct NestedDeclarationTests {
                 class Hidden {}
             }
             """)
-        #expect(output.contains("public final class MockInner: Inner,"))
+        #expect(output.contains("    final class MockInner: Inner,"))
         #expect(output.contains("    final class MockHidden: Hidden,"))
-        #expect(!output.contains("public final class MockHidden"))
+        #expect(!output.contains("public "))
     }
 
     @Test

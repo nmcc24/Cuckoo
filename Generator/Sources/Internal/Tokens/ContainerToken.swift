@@ -8,43 +8,33 @@ struct OuterScopeTypealias: Sendable {
     let declaration: String
     let conditions: [String]
 
-    /// The declaration at `access`, inside its `#if` when it has one.
-    func source(access: String) -> String {
-        let alias = "\(access)typealias \(declaration)"
+    /// The declaration, inside its `#if` when it has one.
+    var source: String {
+        let alias = "typealias \(declaration)"
         return conditions.isEmpty ? alias : "#if \(conditions.joined(separator: " && "))\n\(alias)\n#endif"
     }
 }
 
 extension ContainerToken {
-    /// The members, with the access level of each accessible one raised to the type's when it's lower.
-    var accessibilityAdjustedMembers: [any Token] {
-        members.map { child -> any Token in
-            guard var member = child as? any Token & HasAccessibility,
-                  member.accessibility.isAccessible, member.accessibility < accessibility else { return child }
-            member.accessibility = accessibility
-            return member
-        }
-    }
-
     /// The members a mock declares, instance members first, then `static` and `class` ones.
     var mockedProperties: [Variable] {
-        let variables = accessibilityAdjustedMembers.compactMap { $0 as? Variable }.filter { !$0.isConstant }
+        let variables = members.compactMap { $0 as? Variable }.filter { !$0.isConstant }
         return variables.filter { !$0.isStatic } + variables.filter(\.isStatic)
     }
 
     var mockedMethods: [Method] {
-        let methods = accessibilityAdjustedMembers.compactMap { $0 as? Method }
+        let methods = members.compactMap { $0 as? Method }
         return methods.filter { !$0.isStatic } + methods.filter(\.isStatic)
     }
 
     var mockedSubscripts: [Subscript] {
-        let subscripts = accessibilityAdjustedMembers.compactMap { $0 as? Subscript }
+        let subscripts = members.compactMap { $0 as? Subscript }
         return subscripts.filter { !$0.isStatic } + subscripts.filter(\.isStatic)
     }
 
     /// A class's initializers are inherited, so only a protocol's are declared.
     var mockedInitializers: [Initializer] {
-        isClass ? [] : accessibilityAdjustedMembers.compactMap { $0 as? Initializer }
+        isClass ? [] : members.compactMap { $0 as? Initializer }
     }
 
     /// With a default isolation, a class's mock would inherit its `nonisolated init` as an initializer of
@@ -53,16 +43,15 @@ extension ContainerToken {
     /// declaring a designated initializer has only its own; otherwise it has its superclass's.
     var nonisolatedInitializerOverrides: [String] {
         guard isClass, GeneratorHelper.defaultIsolation != nil else { return [] }
-        let inherited = accessibilityAdjustedMembers.compactMap { $0 as? Initializer }.filter { !$0.isConvenience }
+        let inherited = members.compactMap { $0 as? Initializer }.filter { !$0.isConvenience }
         let own = inherited.filter { ($0.parent?.value as? any HasName)?.fullyQualifiedName == fullyQualifiedName }
         let designated = own.isEmpty ? inherited : own
         guard designated.contains(where: \.isNonisolated) else { return [] }
         return designated.map { initializer in
-            let access = min(initializer.accessibility, accessibility).spaced
             let effects = (initializer.signature.throwType == nil ? "" : "try ") + (initializer.signature.asyncType == nil ? "" : "await ")
             let call = effects + "super.init(\(initializer.signature.parameters.map(\.call).joined(separator: ", ")))"
             let modifiers = (initializer.isNonisolated ? "nonisolated " : "") + (initializer.isRequired ? "required" : "override")
-            return "\(access)\(modifiers) init\(initializer.isOptional ? "?" : "")\(initializer.signature.description) {\n    \(call)\n}"
+            return "\(modifiers) init\(initializer.isOptional ? "?" : "")\(initializer.signature.description) {\n    \(call)\n}"
         }
     }
 
@@ -70,19 +59,6 @@ extension ContainerToken {
     /// to restate, or nothing.
     var restatedUncheckedSendable: String {
         asClass?.isUncheckedSendable == true || asProtocol?.isSuperclassUncheckedSendable == true ? ", @unchecked Sendable" : ""
-    }
-
-    /// The initializer a public or package protocol's mock declares so another module can create it, which
-    /// can't see the implicit internal one, or nil when it needs none. It's `nonisolated`, as the implicit one is,
-    /// unless it's an actor's, whose initializer can't be. A mock that subclasses a class inherits the class's
-    /// initializers: a class whose only one is its implicit, internal `init()` can't be created from another module
-    /// either, and needs a `public init()` of its own.
-    func crossModuleInitializer(isActor: Bool) -> String? {
-        guard accessibility >= .package, let protocolDeclaration = asProtocol,
-              (protocolDeclaration.superclass ?? "").isEmpty else { return nil }
-        let access = accessibility.spaced
-        guard !mockedInitializers.contains(where: { $0.signature.parameters.isEmpty }) else { return nil }
-        return "\(access)\(isActor ? "" : "nonisolated ")init() {}"
     }
 
     /// A protocol's members name `Self` through this typealias; see `Token.resolvingSelf()`.
