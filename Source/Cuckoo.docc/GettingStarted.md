@@ -105,7 +105,8 @@ sources = ["App/**/*.swift"]
 
 ### Write a test
 
-Each mocked type `Greeter` gets a mock `MockGreeter`, with the same initializers:
+Each mocked type `Greeter` gets a mock `MockGreeter`, with the same initializers. Mocks are internal, like the
+test's own code, and the test imports the mocked module with `@testable`:
 
 ```swift
 import Cuckoo

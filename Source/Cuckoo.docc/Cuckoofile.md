@@ -160,26 +160,25 @@ out with `exclude`, or mock a protocol that doesn't refine it.
 ### Imports
 
 - term `imports`: Modules the generated file imports, such as `["Foundation"]`.
-- term `publicImports`: Modules imported with `public import`, for mocks whose public API uses their types.
-  Imports are internal by default in Swift 6.
 - term `testableImports`: Modules imported with `@testable import`, which mocks of internal types need. If the
   mocked declarations use `@_spi(Group)`, these imports get the same groups, since a testable import doesn't make
   SPI visible.
 
 The generated file always imports `Cuckoo`.
 
-Where the mocks are public, as those of public types are, an import is `public` only where a public declaration of
-the mocks uses the module: Swift warns about a `public import` that none uses, such as a source's `public import
-SwiftUI` that only the protocol's concrete type needs. Only the public mocks count, with the members they inherit, not
-an internal mock's. A module of the `sources` is public where the mocks name one of its types, also through a typealias
-of one, whichever of `imports` and `testableImports` lists it. Foundation, which a source imports publicly, is public
-where they name one of its types, such as `Locale` or `Data`, which then don't keep another module public: a
-dependency's type named like one of Foundation's needs the dependency in `publicImports`. Another module, such as the SDK's, stays public where
-they name a type that neither the standard library, Foundation nor the `sources`' modules declare, which may be that
-module's, and every import stays public where a value the declarations name, such as a default argument's, is
-unknown. The build plugin passes
-every file of the modules it can see. Outside it, only the files `sources` lists are read, so a module that a source
-imports publicly stays public where the mocks name a type it may declare in another file.
+Every mock is internal, whatever its type's access level, so none of the imports is public, and a source's `public
+import` is a plain one in the mocks. A test reaches the mocks the way it reaches its own internal code; a test target
+sees a shared library's internal types, mocks included, by importing it with `@testable`. Cuckoo 2's `publicImports`
+is gone: the generator stops with an error that says to move those modules to `imports`, or to `testableImports`.
+
+A source module that `sources` names and `testableImports` doesn't list shows the mocks only its public declarations,
+and only its `open` classes and members can be overridden there. Its other types aren't mocked, each with a warning,
+and a class mock leaves out the members that aren't `open`, which run the real implementation: the mock lists the
+public ones in a comment. Where the module isn't known, as with a list of `sources`, the mocks are taken to import the
+sources with `@testable`, as a test target does.
+
+A mock imports each type of the `sources`' modules by name, so a same-named type of another import isn't ambiguous.
+An SPI type's import names its `@_spi` groups.
 
 ### Output
 

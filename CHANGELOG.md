@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+Every mock is internal, which replaces beta.10's rules for which of the mocks' imports are public, and ends the
+import-access problems of per-module mocks under `InternalImportsByDefault`. This is a breaking change for a mocks
+module that other modules import: import it with `@testable`, or generate the mocks into each test target.
+
+### Changed
+- **Breaking:** every mock is internal, whatever its type's access level, and repeats no `@_spi`: the mock, its
+  members, its stubbing and verification proxies and its default-implementation caller declare no access level. A
+  public type's mock was public, for a mocks module other modules import, which needed its imports worked out to
+  avoid both errors and unused-import warnings. A test target can't be imported, and a test target sees a shared
+  library's internal mocks by importing it with `@testable`. A protocol mock no longer declares a public `init()`.
+- None of the mocks' imports is public: a source's `public import` is plain in them. The generator no longer infers
+  which modules a public mock names, as beta.10 did, so no import is public where nothing public uses it.
+- An internal initializer builds a default value where the mocks import the sources' module with `@testable`, or
+  where its module isn't known.
+
+### Removed
+- **Breaking:** the Cuckoofile's `publicImports` key. A leftover one fails with the advice to move its modules to
+  `imports`, or to `testableImports`.
+
+### Fixed
+- In a source module that the Cuckoofile names and imports without `@testable`, a class mock overrode every member,
+  which failed to compile for a public one that isn't `open` ("overriding non-open instance method outside of its
+  defining module"). It now overrides only the `open` members, and lists the public ones it leaves out in a comment;
+  a class that isn't `open`, and a type the mocks can't see, aren't mocked, each with a warning.
+- A mocks file's import of another source module's SPI type by name, `import struct Core.Token`, failed to compile
+  ("struct 'Token' does not exist in module 'Core'") where the module's import lacked the type's `@_spi` group. The
+  import now names the type's groups.
+
 ## 3.0.0-beta.10
 
 With `InternalImportsByDefault`, the per-module mocks files import a module publicly only where their public

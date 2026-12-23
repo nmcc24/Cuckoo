@@ -39,6 +39,8 @@ tests, then the behaviour changes, which show up as test failures.
   Xcode project, the entry is named after the test target, since that's the one the plugin generates; in a
   package, the plugin can leave `sources` out to mock the files of a dependency. A leftover `xcodeproj` table fails
   with the `sources` line to write; <doc:Cuckoofile> shows the change.
+- The `publicImports` key is removed, since every mock is internal: move its modules to `imports`, or to
+  `testableImports`. A leftover `publicImports` fails with that advice.
 - The two build plugins are now one, `CuckooPlugin`. Replace `CuckooPluginModular` with it, as is. With
   `CuckooPluginSingleFile`, the plugin generates one file per dependency, from the entry with that dependency's
   target name, plus one from the entry named after the test target, instead of every entry into one file. Rename entries
@@ -169,6 +171,11 @@ behaviour on top.
   captured every argument its matcher saw, also from a failing `verify` and from calls another matcher rejected, so
   a test that read `allValues` after those may see fewer values.
 - Failure messages list the calls a member received, and the argument each stub or `verify` rejected.
+- Every mock is internal. Cuckoo 2 gave a public type's mock its access level, for a mocks module that other modules
+  import. Import such a module with `@testable`, or generate the mocks into each test target.
+- In a source module that `sources` names and `testableImports` doesn't list, a class's mock overrides only its
+  `open` members, which is all a subclass outside the module can override, and a class that isn't `open` isn't
+  mocked. Add the module to `testableImports` to mock the rest.
 
 ### Swift 7 features
 
