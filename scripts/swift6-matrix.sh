@@ -41,7 +41,8 @@ if [[ -n "$MOD_DIR" ]]; then
 else
   MOD_FLAGS=(-I "$BIN" -I "$BIN/Modules" -F "$BIN")
 fi
-if [[ -d "$ROOT/.build/out/Products/Debug" ]]; then
+# Only for a swiftbuild run: a native one finds its own products, also where an earlier swiftbuild run left its own.
+if [[ "$BIN" == "$ROOT/.build/out/"* && -d "$ROOT/.build/out/Products/Debug" ]]; then
   MOD_FLAGS+=(-I "$ROOT/.build/out/Products/Debug" -F "$ROOT/.build/out/Products/Debug")
 fi
 if command -v xcrun >/dev/null; then

@@ -23,8 +23,11 @@ permissions:
 # The macOS jobs run on the xcode-27 image with its default Xcode: Xcode 27 is the minimum on Apple platforms, and
 # Swift 6.3 is the minimum toolchain, tested on Linux.
 # Swift 6.4 made swiftbuild the default build system; Swift 6.3 uses the native one.
-# SwiftPM 6.4 deprecates native, so Linux tests 6.4 with swiftbuild only. macOS runs only its image's default build
-# system, because macOS runners queue far longer than Linux ones.
+# SwiftPM 6.4 deprecates native, so Linux tests 6.4 with swiftbuild only. On 6.3, the fixture matrix and the plugin's
+# test targets build with native, but `swift test` runs on swiftbuild: native links the plugin's own copy of the
+# generator into the package's one test product, beside the copy the generator's tests link (on any platform),
+# which fails with thousands of duplicate symbols.
+# macOS runs only its image's default build system, because macOS runners queue far longer than Linux ones.
 # Package.resolved pins the newest swift-syntax; Linux jobs also pin the first release of every older major
 # Package.swift allows, so each one the generator can build with stays tested.
 # Each job's timeout is about three times its usual run, so a hung job fails rather than running for six hours.
@@ -60,12 +63,14 @@ jobs:
           fi
 
   generator_linux:
-    name: SwiftPM tests and Swift 6 matrix on Linux (Swift ${{ matrix.swift }}, ${{ matrix.build-system }}${{ matrix.swift-syntax && format(', swift-syntax {0}', matrix.swift-syntax) || '' }})
+    name: SwiftPM tests and Swift 6 matrix on Linux (Swift ${{ matrix.swift }}, ${{ matrix.build-system == 'native' && 'tests on swiftbuild, matrix on native' || matrix.build-system }}${{ matrix.swift-syntax && format(', swift-syntax {0}', matrix.swift-syntax) || '' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     container: swift:${{ matrix.swift }}
     strategy:
       fail-fast: false
+      # `swift test` runs on swiftbuild (see the header). The native legs build the plugins' test targets without
+      # linking them, and run the matrix.
       matrix:
         include:
           - { swift: "6.3", build-system: native, swift-syntax: "603.0.0" }
@@ -83,7 +88,13 @@ jobs:
           swift package resolve
           swift package resolve swift-syntax --version ${{ matrix.swift-syntax }}
       - name: Generator and runtime tests
-        run: swift test $SWIFT_BUILD_FLAGS
+        run: swift test --build-system swiftbuild
+      - name: The plugins' test targets with the native build system, without linking them
+        if: matrix.build-system == 'native'
+        run: |
+          for target in CuckooTests CuckooSingleFileTests CuckooSplitTests; do
+            swift build $SWIFT_BUILD_FLAGS --target "$target"
+          done
       - name: Swift 6 matrix
         run: scripts/swift6-matrix.sh
       - name: Swift 6 matrix with default MainActor isolation
@@ -97,12 +108,13 @@ jobs:
   # (since Xcode 26) builds its code (default MainActor isolation plus Approachable Concurrency). Each list of expected
   # failures is the one its configuration shares with the generator_linux job.
   swift7_linux:
-    name: Swift 7 upcoming features on Linux (Swift ${{ matrix.swift }}, ${{ matrix.build-system }})
+    name: Swift 7 upcoming features on Linux (Swift ${{ matrix.swift }}, ${{ matrix.build-system == 'native' && 'tests on swiftbuild, matrix on native' || matrix.build-system }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     container: swift:${{ matrix.swift }}
     strategy:
       fail-fast: false
+      # As in generator_linux, `swift test` runs on swiftbuild.
       matrix:
         include:
           - { swift: "6.3", build-system: native }
@@ -116,7 +128,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Generator and runtime tests with every feature on
-        run: CUCKOO_UPCOMING_FEATURES="$(echo $FEATURES | tr ' ' ',')" swift test $SWIFT_BUILD_FLAGS
+        run: CUCKOO_UPCOMING_FEATURES="$(echo $FEATURES | tr ' ' ',')" swift test --build-system swiftbuild
       - name: Swift 6 matrix with every feature on
         run: scripts/swift6-matrix.sh $(printf -- '-enable-upcoming-feature %s ' $FEATURES)
       - name: Swift 6 matrix as a new Xcode project
