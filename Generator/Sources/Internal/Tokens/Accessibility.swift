@@ -11,13 +11,8 @@ enum Accessibility: String, Equatable {
 
     var sourceName: String {
         switch self {
-        case .open:
-            fallthrough
-        case .public:
-            return "public"
-        case .package:
-            return "package"
-        case .internal:
+        // PROTOTYPE: mocks are always internal.
+        case .open, .public, .package, .internal:
             return ""
         case .private:
             return "private"

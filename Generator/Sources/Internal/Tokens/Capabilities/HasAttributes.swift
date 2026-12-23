@@ -56,6 +56,6 @@ extension HasAttributes {
     /// declarations can be SPI. The proxies' members of an SPI member are internal and go without; the `@_spi`
     /// import of the mocked module lets them use SPI types.
     func spiAttributes(at accessibility: Accessibility) -> [Attribute] {
-        accessibility == .public || accessibility == .open ? attributes.filter { $0.spiGroup != nil } : []
+        [] // PROTOTYPE: internal mocks carry no @_spi
     }
 }
