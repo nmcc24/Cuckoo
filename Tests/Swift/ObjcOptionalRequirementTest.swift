@@ -1,7 +1,6 @@
 #if canImport(ObjectiveC)
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 struct ObjcOptionalRequirementTests {

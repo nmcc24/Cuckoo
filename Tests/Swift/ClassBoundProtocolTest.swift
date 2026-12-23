@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A protocol that requires a superclass gets a mock that subclasses it. The class's own members keep their

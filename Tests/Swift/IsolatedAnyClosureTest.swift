@@ -1,6 +1,5 @@
 import Cuckoo
 import Testing
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A non-escaping `@isolated(any)` closure is recorded as a placeholder, which `any()` matches, and a `then`

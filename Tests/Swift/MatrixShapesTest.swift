@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// The shapes the fixture matrix only compiles, stubbed, called and verified.

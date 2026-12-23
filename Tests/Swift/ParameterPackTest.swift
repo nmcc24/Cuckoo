@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A parameter pack is recorded as one `ParameterPack`, matched with `any()`, `equal(to:)` or a closure.

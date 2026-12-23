@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Mocks of classes nested in other types and extensions. `NestedClassTest` runs the whole `TestedClass` suite on

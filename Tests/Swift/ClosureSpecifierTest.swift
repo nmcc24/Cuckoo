@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A `then` closure gets a non-escaping closure written with a specifier and can call it during the call.

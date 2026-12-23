@@ -1,13 +1,12 @@
 import Cuckoo
-@testable import CuckooSplitMocks
 @testable import CuckooSplitCore
 @testable import CuckooSplitPay
 @testable import CuckooSplitShop
 import Foundation
 import Testing
 
-/// The mocks of an entry whose sources span modules, one file per module, which `CuckooSplitMocks` builds with no
-/// warning: a public import that no public declaration uses would be one, and it treats warnings as errors.
+/// The mocks of an entry whose sources span modules, one file per module, which this target builds with no warning
+/// in Swift 5 mode, treating warnings as errors: an unused import's access level, for one, would be a warning.
 @Suite
 struct SplitMocksTests {
     @Test

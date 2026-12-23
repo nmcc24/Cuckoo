@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Enabling the superclass spy or a default implementation, and how a failed `verify` leaves its calls.

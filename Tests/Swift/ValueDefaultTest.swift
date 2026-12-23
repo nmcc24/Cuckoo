@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// An unstubbed call returning one of the sources' own structs or enums records its failure and answers with a

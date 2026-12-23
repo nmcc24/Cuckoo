@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooPluginTestSources
 
 /// `CuckooPluginTestSources` has a Cuckoofile entry without `sources`, so its mocks come from the files

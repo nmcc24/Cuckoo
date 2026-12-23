@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 import CuckooTestSources
 
 /// `package` and public types get internal mocks, like every other type.

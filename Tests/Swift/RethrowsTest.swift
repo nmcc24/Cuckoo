@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A rethrowing member answers an unstubbed call with a default value, never by throwing: a caller that passes a

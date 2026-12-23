@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Stubbing and verifying operators, which the proxies name `operator` plus a word for each character.

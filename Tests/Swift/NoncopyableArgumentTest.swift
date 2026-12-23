@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A `~Copyable` argument is recorded as a `NoncopyableArgument` placeholder, matched with `any()`, and a `then` closure

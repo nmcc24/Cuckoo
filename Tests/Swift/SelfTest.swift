@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A protocol mock stands for `Self` wherever the protocol names it: as a parameter, inside an array or an

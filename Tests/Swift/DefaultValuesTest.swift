@@ -1,6 +1,5 @@
 @testable import Cuckoo
 import Testing
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A mock with default values answers every unstubbed call with the default value the test injected, without a

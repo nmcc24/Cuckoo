@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Stubbing and verifying subscripts, which mirror properties: `stub[key].get`, `stub[key].set(value)`.

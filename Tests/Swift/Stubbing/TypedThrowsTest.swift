@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Members declared `throws(E)`: the mock throws only `E`, from `thenThrow` or a `then` closure, and an unstubbed

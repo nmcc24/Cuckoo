@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A protocol's mock takes the associated types it inherits as generic parameters, unless the protocol fixes them.

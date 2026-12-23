@@ -1,7 +1,6 @@
 #if canImport(ObjectiveC)
 import XCTest
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A failure outside a Swift Testing test goes to XCTest, through `XCTFail`. Only Apple's XCTest can expect a

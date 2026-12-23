@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// Mocks used from the body of a task group, rather than from its child tasks. The Swift runtime of iOS 17,

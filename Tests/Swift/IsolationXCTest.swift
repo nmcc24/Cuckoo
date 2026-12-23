@@ -1,6 +1,5 @@
 import XCTest
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// The isolated mocks from `IsolationTests`, used from XCTest.

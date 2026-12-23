@@ -1,6 +1,5 @@
 import Testing
 import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// A class's member that writes `Self` or an associated type as a concrete type is the one the mock overrides, so a

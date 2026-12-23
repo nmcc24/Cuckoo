@@ -1,6 +1,5 @@
 import Testing
 @testable import Cuckoo
-@testable import CuckooMocks
 @testable import CuckooTestSources
 
 /// The failures `verify` and `verifyNoMoreInteractions` report, through a configuration's failure handler. Every
