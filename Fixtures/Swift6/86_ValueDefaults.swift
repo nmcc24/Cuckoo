@@ -199,8 +199,8 @@ protocol Desk {
     #endif
 }
 
-// A public mock sees an internal initializer, such as an implicit one, only through `@testable`, which nothing here
-// promises.
+// An internal initializer, such as an implicit one, builds a default: the mocks are internal, and here in the same
+// module as the source.
 public struct Summary {
     public var total = 0
 }

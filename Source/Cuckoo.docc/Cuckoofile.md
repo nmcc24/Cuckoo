@@ -171,10 +171,11 @@ import` is a plain one in the mocks. A test reaches the mocks the way it reaches
 sees a shared library's internal types, mocks included, by importing it with `@testable`. Cuckoo 2's `publicImports`
 is gone: the generator stops with an error that says to move those modules to `imports`, or to `testableImports`.
 
-A source module that `sources` names and `testableImports` doesn't list shows the mocks only its public declarations,
-and only its `open` classes and members can be overridden there. Its other types aren't mocked, each with a warning,
+A source module that `sources` names, or the build plugin passes, and that `testableImports` doesn't list shows the
+mocks only its public and `package` declarations, and only its `open` classes and members can be overridden there. Its other types aren't mocked, each with a warning,
 and a class mock leaves out the members that aren't `open`, which run the real implementation: the mock lists the
-public ones in a comment. Where the module isn't known, as with a list of `sources`, the mocks are taken to import the
+public ones in a comment. A setter it can't see makes the property read-only in the mock. A member a class inherits
+from such a module is judged the same way, whatever the class's own module. Where the module isn't known, as with a list of `sources`, the mocks are taken to import the
 sources with `@testable`, as a test target does.
 
 A mock imports each type of the `sources`' modules by name, so a same-named type of another import isn't ambiguous.

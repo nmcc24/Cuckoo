@@ -71,7 +71,7 @@ protocol SharedLoading: Sendable {
     func load(_ id: Int) async -> String
 }
 
-// A public mock's proxies aren't `Sendable`, as an internal one's are implicitly.
+// A public protocol's mock is internal like any other, so its proxies are implicitly `Sendable`.
 public protocol PublicLoading {
     func value() -> Int
     func value() async -> Int

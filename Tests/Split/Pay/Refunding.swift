@@ -1,5 +1,4 @@
-// An internal protocol refining Core's public one, whose file imports Foundation publicly: the internal mock's
-// members don't make the mocks import Foundation publicly.
+// An internal protocol refining Core's public one, whose mock repeats the inherited members from Core's file.
 import CuckooSplitCore
 
 protocol Refunding: ItemStore {

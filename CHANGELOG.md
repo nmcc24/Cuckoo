@@ -25,7 +25,8 @@ module that other modules import: import it with `@testable`, or generate the mo
 - In a source module that the Cuckoofile names and imports without `@testable`, a class mock overrode every member,
   which failed to compile for a public one that isn't `open` ("overriding non-open instance method outside of its
   defining module"). It now overrides only the `open` members, and lists the public ones it leaves out in a comment;
-  a class that isn't `open`, and a type the mocks can't see, aren't mocked, each with a warning.
+  a class that isn't `open`, and a type the mocks can't see, aren't mocked, each with a warning. A member inherited
+  from such a module, by a class of a module imported with `@testable`, is judged the same way.
 - A mocks file's import of another source module's SPI type by name, `import struct Core.Token`, failed to compile
   ("struct 'Token' does not exist in module 'Core'") where the module's import lacked the type's `@_spi` group. The
   import now names the type's groups.
