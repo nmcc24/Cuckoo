@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## 3.0.0-beta.11
 
 Every mock is internal, which replaces beta.10's rules for which of the mocks' imports are public, and ends the
 import-access problems of per-module mocks under `InternalImportsByDefault`. This is a breaking change for a mocks
 module that other modules import: import it with `@testable`, or generate the mocks into each test target.
+
+To try it:
+
+```swift
+.package(url: "https://github.com/nmcc24/Cuckoo.git", exact: "3.0.0-beta.11"),
+```
 
 ### Changed
 - **Breaking:** every mock is internal, whatever its type's access level, and repeats no `@_spi`: the mock, its
