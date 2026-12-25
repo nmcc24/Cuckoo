@@ -26,7 +26,7 @@ enum GeneratorBinary {
     case local(path: String)
 }
 
-let prebuiltGenerator: GeneratorBinary? = nil
+let prebuiltGenerator: GeneratorBinary? = .remote(url: "https://github.com/nmcc24/Cuckoo/releases/download/3.0.0-beta.11/CuckooGenerator.artifactbundle.zip", checksum: "7a970dbb7aa7995f0a39508f98b95fabff2397509dadea6f32c8a145ad1a939c")
 
 /// A local bundle the runtime tests use instead of building the generator, as a path inside the package, such as
 /// `bundle/CuckooGenerator.artifactbundle`: a sanitized build would otherwise build and instrument the generator and
